@@ -85,6 +85,12 @@ def run_audit(raw, *, enabled=False, local_available=False, watchdog=None,
               "dispatch_performed": False,
               "narrative_status": "not_requested", "narrative_source": None}
     if decision == "local_candidate":
+        if observed["eligible_aggregates"] == 0:
+            result.update(
+                narrative_status="insufficient_observations",
+                narrative_source="deterministic",
+                narrative="本次沒有達樣本門檻的可用觀察群組；不足以判定策略好壞。公開觀察統計，非獨立樣本外或實盤績效。")
+            return result
         try:
             if job_store is None:
                 result["narrative"] = summarize(observed)
