@@ -28,7 +28,9 @@ def local_summary(aggregate):
               ("eligible_aggregates", "underperforming_aggregates")}
     if any(type(v) is not int or v < 0 for v in counts.values()):
         raise ValueError("invalid counts")
-    body = {"model": MODEL, "stream": False, "messages": [
+    # Qwen3 otherwise spends the short generation budget on reasoning and
+    # can return done=True with empty content, forcing an avoidable fallback.
+    body = {"model": MODEL, "stream": False, "think": False, "messages": [
         {"role": "system", "content": "用繁體中文簡短解釋統計，不得推測勝率或提供買賣建議。這不是獨立樣本外回測。"},
         {"role": "user", "content": json.dumps(counts)}],
         "options": {"num_predict": 160}}
