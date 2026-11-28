@@ -30,10 +30,12 @@ def local_summary(aggregate):
         raise ValueError("invalid counts")
     # Qwen3 otherwise spends the short generation budget on reasoning and
     # can return done=True with empty content, forcing an avoidable fallback.
-    body = {"model": MODEL, "stream": False, "think": False, "messages": [
-        {"role": "system", "content": "用繁體中文簡短解釋統計，不得推測勝率或提供買賣建議。這不是獨立樣本外回測。"},
+    body = {"model": MODEL, "stream": False, "think": False,
+        "format": {"type": "object", "properties": {"summary": {"type": "string"}},
+                   "required": ["summary"], "additionalProperties": False}, "messages": [
+        {"role": "system", "content": "只輸出符合schema的JSON。summary用繁體中文一至兩句直接摘要，不描述作答過程。eligible_aggregates是達樣本門檻的觀察群組數；underperforming_aggregates是未達預設基準的群組數。只使用提供的整數，不推測勝率、不提供買賣建議，註明不是獨立樣本外回測。"},
         {"role": "user", "content": json.dumps(counts) + "\n/no_think"}],
-        "options": {"num_predict": 160}}
+        "options": {"temperature": 0, "num_ctx": 2048, "num_predict": 160}}
     request = Request("http://127.0.0.1:11434/api/chat",
                       data=json.dumps(body).encode(), method="POST",
                       headers={"Content-Type": "application/json"})
@@ -45,9 +47,17 @@ def local_summary(aggregate):
             or result.get("done_reason") == "length"):
         raise ValueError("unexpected model or incomplete reply")
     answer = result["message"]["content"]
+    if not isinstance(answer, str):
+        raise ValueError("invalid structured reply")
+    parsed = json.loads(answer)
+    if not isinstance(parsed, dict) or set(parsed) != {"summary"}:
+        raise ValueError("invalid summary structure")
+    answer = parsed["summary"]
     if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:
         raise ValueError("invalid reply")
-    return answer.strip()
+    # Schema validity does not certify factual model prose. Keep this boundary
+    # visible even when the model omits the requested research-only qualifier.
+    return "AI 未驗證摘要：" + answer.strip() + "\n公開觀察統計；不是獨立樣本外回測或實盤績效。"
 
 def run_audit(raw, *, enabled=False, local_available=False, watchdog=None,
               summarize=local_summary, job_store=None):

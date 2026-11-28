@@ -10,7 +10,7 @@ class ThinkingBudgetTests(unittest.TestCase):
     def test_summary_disables_thinking_to_reserve_answer_budget(self):
         response = io.BytesIO(json.dumps({
             'model': 'qwen3:4b', 'done': True,
-            'message': {'content': '這是公開觀察統計，並非獨立樣本外回測。'}
+            'message': {'content': json.dumps({'summary': '這是公開觀察統計，並非獨立樣本外回測。'})}
         }).encode())
         with patch('tools.jei_hybrid_audit.build_opener') as opener:
             opener.return_value.open.return_value = response
