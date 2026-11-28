@@ -1,0 +1,1189 @@
+{
+  "round": "2026-11-29 06:00",
+  "timezone": "Asia/Taipei",
+  "started_at_utc": "2026-11-28T21:57:55Z",
+  "checked_at_utc": "2026-11-28T22:09:25Z",
+  "starting_main": "c12ed8a00a1744beafe27adef469ee0b513fa9b3",
+  "ending_main": "43af279ec832d8bde3d81d0e836c179d5a46e316",
+  "merge_sha": "26c2d9b346b7ca966962603e5dcd26e7d5ea7dbd",
+  "main_merged_repairs": 1,
+  "new_prs": [
+    "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/250"
+  ],
+  "main_source_or_test_files_modified": [
+    "scripts/update_pick_validation.py",
+    "tests/test_pick_horizon_closures.py"
+  ],
+  "merged_deployed_this_round": true,
+  "pilot_source_repairs": 0,
+  "pilot_source_or_test_files_modified": [],
+  "previous_round": {
+    "report": "docs/verification-20261129-0500.json",
+    "main_repairs": 0,
+    "pilot_repairs": 1,
+    "not_counted_as_current": true
+  },
+  "source_reads_this_round": [
+    "main/recentcommits/openPRs/Actions/failure/schedule",
+    "remote/system.json",
+    "remote/brief.json",
+    "remote/line_status.json",
+    "remote/update.json",
+    "remote/pick_validation.json",
+    "remote/colab_coordination.json",
+    "jei-latest release",
+    "prior audit JSON",
+    "AGENTS.md/QA gates",
+    "forward_pick_score.py",
+    "paper_report.py",
+    "validated_paper_report.py",
+    "export_daily_picks.py",
+    "update_pick_validation.py",
+    "test_pick_closed_session.py",
+    "test_pick_validation.py",
+    "test_pick_session_gaps.py",
+    "test_export_daily_picks.py"
+  ],
+  "diagnosis": {
+    "priority": "P1 forward-horizon trading-session integrity",
+    "root_cause": "compile_report() treated any archive date with500 valid prices as an official trading session. close_verified() already excluded closures for new frozen cohorts, but report-only recomputation did not.",
+    "reproduction": {
+      "scope": "Isolated corrupted archive, not a claim current production prices were bad",
+      "frozen_day": "2026-11-19",
+      "inserted_closed_day": "2026-11-21",
+      "before_three_day_exit": "2026-11-23",
+      "correct_exit": "2026-11-24",
+      "other_effects": "Closure row could alter returns/drawdowns/latest_official_day or become an observed old cohort"
+    },
+    "fix": "Use existing shared closure_reason guard before constructing official_days; preserve raw frozen ledger/count and existing missing-session semantics",
+    "red": {
+      "test_methods": 3,
+      "failed_cases": 6
+    },
+    "green": {
+      "pick_tests": 39,
+      "full_tests": 1027,
+      "seconds": 17.249,
+      "full_log_sha256": "30f7ffea8830f64067cdd53f263c7f30b77f574f4e699b0df98cdb675db4ef7e"
+    },
+    "production_replay": {
+      "records": 570,
+      "baseline_equals_fixed": true,
+      "input_files_unchanged": true,
+      "input_sha256": {
+        "remote/pick_history.json": "2b21333c7c8057eb4affb029d7538ad9c774a079f841ca886441bcbc2e8267f6",
+        "remote/daily_prices.json": "ba1851ecb9542126e349b3b1ee5e72960feb0e1470ed5f1366ab9ec685a8d801"
+      },
+      "official_day": "2026-11-27"
+    },
+    "known_closed_days_in_current_production_archive": [],
+    "review": {
+      "scope": "One calendar guard and regression tests; no frozen-signal rewrite, prices, fills, fees, thresholds or LINE behavior changed",
+      "concurrent_main_changes": "Intervening commits read and verified as public LINE/brief data changes; isolated source branch and expected-head merge",
+      "rollback": "Revert PR250; no migration required"
+    }
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tests -p 'test_*.py'",
+    "main_passed": 1027,
+    "pick_passed": 39,
+    "pr_ci_full_passed": 1027,
+    "pr_ci_full_seconds": 11.888,
+    "diff_check": "passed",
+    "production_replay_input_hashes_unchanged": true
+  },
+  "ci": {
+    "pr_head": "0ac512d363d31d57bff70d5c86fd179486980653",
+    "pr_checks": [
+      {
+        "name": "Vercel Preview Comments",
+        "status": "completed",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/runs/141132728494"
+      },
+      {
+        "name": "node-tests",
+        "status": "completed",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194560194/job/141132716476"
+      },
+      {
+        "name": "smoke",
+        "status": "completed",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194560206/job/141132716272"
+      },
+      {
+        "name": "smoke",
+        "status": "completed",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194556013/job/141132703507"
+      },
+      {
+        "name": "node-tests",
+        "status": "completed",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194555974/job/141132703473"
+      }
+    ],
+    "pr_vercel_commit_status": "success",
+    "merge_checks": [
+      {
+        "name": "generate",
+        "result": "skipped",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194668115/job/141133093113"
+      },
+      {
+        "name": "optional_colab_review",
+        "result": "skipped",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640716/job/141133062962"
+      },
+      {
+        "name": "publish_coordination",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640716/job/141133061661"
+      },
+      {
+        "name": "policy-tests",
+        "result": "skipped",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194668115/job/141133052373"
+      },
+      {
+        "name": "tests",
+        "result": "skipped",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194668038/job/141133051767"
+      },
+      {
+        "name": "recover",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194668038/job/141133050448"
+      },
+      {
+        "name": "daily-paper",
+        "result": "failure",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640747/job/141132967734"
+      },
+      {
+        "name": "node-tests",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640681/job/141132967652"
+      },
+      {
+        "name": "audit",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640716/job/141132967648"
+      },
+      {
+        "name": "smoke",
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640710/job/141132967426"
+      }
+    ],
+    "paper_still_blocked": {
+      "run": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640747",
+      "job": 141132967734,
+      "result": "failure",
+      "fresh_log_read": true,
+      "error": "ValueError: Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+      "baseline_same_error": true
+    },
+    "scheduled_compute": {
+      "run": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46193676784",
+      "event": "schedule",
+      "source_sha": "4e9e36666762b1d602ed584fac8e713b4fbda2a3",
+      "created_at_utc": "2026-11-28T21:51:09Z",
+      "result": "success",
+      "artifact_id": 15283010709,
+      "evidence": {
+        "manifest": {
+          "schema": 1,
+          "provider": "github_actions",
+          "event": "schedule",
+          "run_id": "46193676784",
+          "run_attempt": "1",
+          "source_commit": "4e9e36666762b1d602ed584fac8e713b4fbda2a3",
+          "files": {
+            "colab_watchdog.json": {
+              "sha256": "9e012e2b5fe919af3ed49d4920054dbe393fe416c2ffd204a8284c4f5d01f0a3",
+              "bytes": 310
+            },
+            "compute_provenance.json": {
+              "sha256": "f8c8b28170ac6bd69e3c504a4dd6c5de3b78afda8af4bb15c1c14433158bd9cb",
+              "bytes": 920
+            },
+            "jei_audit.json": {
+              "sha256": "33e7a86b60be80d61e9c4d2c2ee1c00d36e4d744495f1a651f33b894d6e34fb1",
+              "bytes": 899
+            },
+            "jei_observed_compute.json": {
+              "sha256": "1bf44d2c28e0c0837710f0c4b81d526141053fc94d76199debcd5b9a63ab5069",
+              "bytes": 5304
+            },
+            "observed_checkpoint.json": {
+              "sha256": "df040927c718b1fc7c83abd89c3fb13d86d6f2dbef8b535dc0519dcbda39ee66",
+              "bytes": 5670
+            },
+            "pick_quality.json": {
+              "sha256": "e7c258aa95f8b13fc48ab224a7bbe5760145e3158f7fe063f1bf368a3c133d6a",
+              "bytes": 6116
+            },
+            "resumable_observed.json": {
+              "sha256": "195b443c0367b5afbb37b9b47970ba36b64b2bd4708bf83de9ac88291a20bd69",
+              "bytes": 5079
+            },
+            "working_31_item_checklist.json": {
+              "sha256": "84f9fcba45298dc50bdba7e80ac1ba9b9bf4aecb88f1d835dcf65c85b865fcce",
+              "bytes": 5356
+            }
+          },
+          "missing": []
+        },
+        "zip_sha256": "bec33d863fa8ea43eb7079f71b82f77f4f8d833bf7edd1df6e18b9e7f6fba734",
+        "verified": {
+          "colab_watchdog.json": true,
+          "compute_provenance.json": true,
+          "jei_audit.json": true,
+          "jei_observed_compute.json": true,
+          "observed_checkpoint.json": true,
+          "pick_quality.json": true,
+          "resumable_observed.json": true,
+          "working_31_item_checklist.json": true
+        },
+        "watchdog": {
+          "status": "STALE",
+          "reason": "heartbeat_expired",
+          "minutes_since_heartbeat": 2434,
+          "restart_possible": false,
+          "fallback": "github_actions",
+          "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+          "drive_access": "authenticated"
+        },
+        "provenance": {
+          "schema": 1,
+          "checked_at_utc": "2026-11-28T21:51:17.581565+00:00",
+          "compute_provider": "github_actions",
+          "google_colab_runtime_verified": false,
+          "google_colab_helpfulness_verified": false,
+          "github_run_id": "46193676784",
+          "github_run_attempt": "1",
+          "github_sha": "4e9e36666762b1d602ed584fac8e713b4fbda2a3",
+          "github_workflow": "JEI Compute Provenance Audit (GitHub Actions)",
+          "quality_status": "REPORTED",
+          "quality_source_updated_at": "2026-11-27 16:02",
+          "quality_source_official_day": "2026-11-27",
+          "short_horizon_risk": {
+            "assessment": "REVIEW_ALL_SHORT_HORIZON_SIGNALS",
+            "evaluated": 10,
+            "underperforming": 10,
+            "advisory_only": true,
+            "automatic_trade_block": false
+          },
+          "independent_oos_verified": false,
+          "meaningful_new_strategy_improvement_verified": false,
+          "note": "This proves a GitHub Actions audit ran, not an active Colab session or profitable OOS trades."
+        }
+      }
+    },
+    "merged_source_compute": {
+      "run": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194640716",
+      "event": "push",
+      "source_sha": "26c2d9b346b7ca966962603e5dcd26e7d5ea7dbd",
+      "result": "success",
+      "artifact_id": 15282614523,
+      "evidence": {
+        "manifest": {
+          "schema": 1,
+          "provider": "github_actions",
+          "event": "push",
+          "run_id": "46194640716",
+          "run_attempt": "1",
+          "source_commit": "26c2d9b346b7ca966962603e5dcd26e7d5ea7dbd",
+          "files": {
+            "colab_watchdog.json": {
+              "sha256": "8c2b510f7f62fb8df8a1f8cd59fd9a0f2c81f0498c0f6652a60d8a3d56901f17",
+              "bytes": 310
+            },
+            "compute_provenance.json": {
+              "sha256": "6f843455a26ed6b296e4d4ae89074a007557f55f5002f6e1a0bb0601a1b6284c",
+              "bytes": 920
+            },
+            "jei_audit.json": {
+              "sha256": "aac7274d62d11aed5f916102df77a3ae0e56b2b9ca4dc5f1b7477bccc8a830ab",
+              "bytes": 899
+            },
+            "jei_observed_compute.json": {
+              "sha256": "ff4f6caa1e1a20059f85d41e827385bd79d37f20dee2632c07ed00f5d16e8ebe",
+              "bytes": 5304
+            },
+            "observed_checkpoint.json": {
+              "sha256": "df040927c718b1fc7c83abd89c3fb13d86d6f2dbef8b535dc0519dcbda39ee66",
+              "bytes": 5670
+            },
+            "pick_quality.json": {
+              "sha256": "d51a4938156b9aa078815ff857e572d392e48097ca547cc236c38f28e8da811a",
+              "bytes": 6116
+            },
+            "resumable_observed.json": {
+              "sha256": "195b443c0367b5afbb37b9b47970ba36b64b2bd4708bf83de9ac88291a20bd69",
+              "bytes": 5079
+            },
+            "working_31_item_checklist.json": {
+              "sha256": "84f9fcba45298dc50bdba7e80ac1ba9b9bf4aecb88f1d835dcf65c85b865fcce",
+              "bytes": 5356
+            }
+          },
+          "missing": []
+        },
+        "zip_sha256": "4e1850333b3a92a4d321b22c3861f754e21d6135df82ef7515a0216ec60c9bfb",
+        "verified": {
+          "colab_watchdog.json": true,
+          "compute_provenance.json": true,
+          "jei_audit.json": true,
+          "jei_observed_compute.json": true,
+          "observed_checkpoint.json": true,
+          "pick_quality.json": true,
+          "resumable_observed.json": true,
+          "working_31_item_checklist.json": true
+        },
+        "watchdog": {
+          "status": "STALE",
+          "reason": "heartbeat_expired",
+          "minutes_since_heartbeat": 2445.7,
+          "restart_possible": false,
+          "fallback": "github_actions",
+          "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+          "drive_access": "authenticated"
+        },
+        "provenance": {
+          "schema": 1,
+          "checked_at_utc": "2026-11-28T22:03:01.392643+00:00",
+          "compute_provider": "github_actions",
+          "google_colab_runtime_verified": false,
+          "google_colab_helpfulness_verified": false,
+          "github_run_id": "46194640716",
+          "github_run_attempt": "1",
+          "github_sha": "26c2d9b346b7ca966962603e5dcd26e7d5ea7dbd",
+          "github_workflow": "JEI Compute Provenance Audit (GitHub Actions)",
+          "quality_status": "REPORTED",
+          "quality_source_updated_at": "2026-11-27 16:02",
+          "quality_source_official_day": "2026-11-27",
+          "short_horizon_risk": {
+            "assessment": "REVIEW_ALL_SHORT_HORIZON_SIGNALS",
+            "evaluated": 10,
+            "underperforming": 10,
+            "advisory_only": true,
+            "automatic_trade_block": false
+          },
+          "independent_oos_verified": false,
+          "meaningful_new_strategy_improvement_verified": false,
+          "note": "This proves a GitHub Actions audit ran, not an active Colab session or profitable OOS trades."
+        }
+      }
+    },
+    "scheduler_status": "One new verified scheduled audit succeeded; sustained hourly continuity not established"
+  },
+  "deployment": {
+    "main_sha": "43af279ec832d8bde3d81d0e836c179d5a46e316",
+    "state": "READY",
+    "inspector_url": "https://vercel.com/good-d475/jei-stock-radar/4cnduGg8AihmrQ2PdmvUSzpvsdDo",
+    "production_json_byte_checks": {
+      "system": {
+        "match": true,
+        "sha256": "7f8efca78962ee6c4de5ffe660f0e17bf2bf318fb608104cf1fcb7c43000cc87"
+      },
+      "brief": {
+        "match": true,
+        "sha256": "39d9ea56dab8b389045bd2ba93cdee1fe165ca9d0c43d3c59c8860f54c05cd20"
+      },
+      "line_status": {
+        "match": true,
+        "sha256": "79ef879e42b80f073241d5101824d094217ab706a516ce9513f0e66ca4e74380"
+      },
+      "update": {
+        "match": true,
+        "sha256": "e0b24d5b58153ded6baa074c7308e8832fc775637809d8bb40962a18228f30e6"
+      },
+      "pick_validation": {
+        "match": true,
+        "sha256": "76aaefba2b28a616fe4185b18ef2c8323ce6aa46b3cd8485a118f734acc78ce6"
+      },
+      "colab_coordination": {
+        "match": true,
+        "sha256": "f5792d93d52cb7b8830c30162f44b53c667843bf166fbb9157352952c5fc07e1"
+      },
+      "free_research": {
+        "match": true,
+        "sha256": "7be549e34199a580a0170454705a7c2c40048284625e1ca192e5ba0c63b390a5"
+      },
+      "working_capital": {
+        "match": true,
+        "sha256": "bc13b19dbbc1d1ac83793a2afd6df6380bb12ac501cdcc68d080ea60e9cd62e4"
+      }
+    },
+    "superseded_merge_deployment_state": "CANCELED; subsequent43af279e deployment READY"
+  },
+  "market": {
+    "updated_at": "2026-11-27 23:00",
+    "market": {
+      "status": "偏空",
+      "mode": "最近收盤",
+      "last_checked_at": "2026-11-28 10:00",
+      "index": {
+        "change_pct": 0.4,
+        "data_date": "2026-11-27",
+        "source": "TWSE MI_INDEX dated response",
+        "date_verified": true,
+        "checked_at": "2026-11-27 23:00"
+      },
+      "live_count": 0,
+      "close_count": 1953,
+      "live_coverage_pct": 0,
+      "live_valid": false,
+      "stale": true,
+      "historical_readonly": true,
+      "post_close_refresh": false,
+      "live_diagnostics": {
+        "attempted": false,
+        "market_open": false,
+        "quote_refresh_window": false,
+        "updater_time_taipei": "2026-11-28 10:00",
+        "valid_trades": 0,
+        "mis_stats": {},
+        "required_trades": 500,
+        "required_coverage_pct": 35,
+        "errors": [],
+        "reason": "官方休市，不更新即時行情"
+      },
+      "analysis_scope": {
+        "mode": "official_close",
+        "count": 1953,
+        "universe_count": 1953
+      },
+      "brief": "今日休市（週末例假日）｜最近有效收盤 2026-11-27｜歷史候選僅供研究，不是今日選股",
+      "market_data_as_of": "2026-11-27",
+      "session_status": "休市",
+      "no_new_picks": true,
+      "partial_live": {
+        "asof": "2026-11-28 10:00",
+        "verified_count": 0,
+        "coverage_pct": 0,
+        "complete": false,
+        "quotes": []
+      },
+      "candidate_readiness": "research_only",
+      "status_updated_at": "2026-11-28 10:00",
+      "session_reason": "週末例假日",
+      "next_expected_session": "2026-11-30"
+    },
+    "feed_update_age_minutes": 1869,
+    "quote_latency": "Exact execution timestamps not inferred from file refresh; official close day11/27 and valid live0"
+  },
+  "line": {
+    "schema": 1,
+    "updated_at": "2026-11-29T06:03:14+08:00",
+    "editions": {
+      "morning": {
+        "date": "2026-11-27",
+        "edition": "morning",
+        "checked_at": "2026-11-27T12:42:15+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45941457289",
+        "http_status": 200,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-27",
+          "edition": "morning",
+          "checked_at": "2026-11-27T12:42:15+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45941457289",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "close": {
+        "date": "2026-11-27",
+        "edition": "close",
+        "checked_at": "2026-11-27T22:35:28+08:00",
+        "status": "already_accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46017252005",
+        "http_status": 409,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-27",
+          "edition": "close",
+          "checked_at": "2026-11-27T19:03:13+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45825566989",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday": {
+        "date": "2026-11-29",
+        "edition": "intraday",
+        "checked_at": "2026-11-29T06:03:14+08:00",
+        "status": "blocked",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46194668038",
+        "reason_code": "live_gate"
+      },
+      "intraday_risk": {
+        "date": "2026-11-25",
+        "edition": "intraday_risk",
+        "checked_at": "2026-11-25T10:58:58+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45536137670",
+        "http_status": 200,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-25",
+          "edition": "intraday_risk",
+          "checked_at": "2026-11-25T10:58:58+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45536137670",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday_momentum": {
+        "date": "2026-11-26",
+        "edition": "intraday_momentum",
+        "checked_at": "2026-11-26T11:56:41+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45751690781",
+        "http_status": 200,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-26",
+          "edition": "intraday_momentum",
+          "checked_at": "2026-11-26T11:56:41+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45751690781",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday_index": {
+        "date": "2026-11-28",
+        "edition": "intraday_index",
+        "checked_at": "2026-11-28T14:59:57+08:00",
+        "status": "no_alert",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46119125366",
+        "reason_code": "market_closed_or_outside_window"
+      }
+    },
+    "policy_checks": {
+      "morning": {
+        "date": "2026-11-27",
+        "edition": "morning",
+        "checked_at": "2026-11-27T17:10:05+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/45971397166",
+        "record_kind": "policy_check",
+        "policy_code": "morning_window_expired"
+      },
+      "close": {
+        "date": "2026-11-28",
+        "edition": "close",
+        "checked_at": "2026-11-28T03:26:02+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46056637092",
+        "record_kind": "policy_check",
+        "policy_code": "non_weekday"
+      }
+    }
+  },
+  "android": {
+    "manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "release_assets": [
+      {
+        "name": "JEI_Stock_Radar_V3.apk",
+        "bytes": 2315398,
+        "digest": "sha256:d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8",
+        "updated_at": "2026-11-11T16:08:45Z"
+      }
+    ],
+    "new_build": 0,
+    "phone_ota": "UNVERIFIED"
+  },
+  "colab": {
+    "public": {
+      "schema": 1,
+      "colab_status": "STALE",
+      "reason": "heartbeat_expired",
+      "evidence": "authenticated_google_drive_heartbeat",
+      "fallback": "github_actions",
+      "restart_possible": false,
+      "requested_action": "inspect_colab_manually_actions_fallback_active",
+      "colab_task": {
+        "kind": "audit_observed_picks",
+        "task_id": "observed-2026-11-27-79ee42d150bd6c916068e21072b610d6f56ad87c369b277065ed8f3d5fc298c6",
+        "official_day": "2026-11-27"
+      },
+      "colab_task_ack": null,
+      "colab_requested_audit": null,
+      "status_changed_at_utc": "2026-11-27T08:05:41.669380+00:00"
+    },
+    "fresh_drive_probe": {
+      "status": "STALE",
+      "reason": "heartbeat_expired",
+      "minutes_since_heartbeat": 2445.7,
+      "restart_possible": false,
+      "fallback": "github_actions",
+      "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+      "drive_access": "authenticated"
+    },
+    "checked_at_utc": "2026-11-28T22:03:01.392643+00:00",
+    "task_ack": null,
+    "requested_audit": null,
+    "optional_review": "skipped",
+    "github_actions_fallback": "New scheduled audit plus merged-source checkpoint/publication success",
+    "colab_restarted": false
+  },
+  "performance": {
+    "records": 570,
+    "official_day": "2026-11-27",
+    "since_20261119": {
+      "records": 109,
+      "unique_day_code": 94,
+      "origins": [
+        "recovered_mainline_close_observation"
+      ],
+      "horizons": {
+        "3": {
+          "complete": 57,
+          "missing_price": 1,
+          "pending": 51
+        },
+        "7": {
+          "pending": 109
+        },
+        "15": {
+          "pending": 109
+        },
+        "30": {
+          "pending": 109
+        }
+      }
+    },
+    "new_independent_oos": 0,
+    "real_trades": 0,
+    "classification": "Recovered historical close observations, not independent OOS/live trading"
+  },
+  "ollama": {
+    "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/226",
+    "head": "3b17d8aaa46742a1a28d4ea1f1bac2188dd04357",
+    "source_changes_this_round": 0,
+    "default_enabled": false,
+    "merged": false,
+    "router_tests": 7,
+    "branch_local_full_tests": 1071,
+    "seconds": 16.577,
+    "log_sha256": "dc14fa14a163c6f16e4364b0ce71957471d4c51b0e5293a107ec544e2a8bd6c7",
+    "latest_head_checks": "Freshly read: success; no new source CI triggered",
+    "real_model_comparison": {
+      "comparison": {
+        "environment": "cloud CPU, not user PC",
+        "public_synthetic_only": true,
+        "cases": [
+          {
+            "model": "qwen3:4b",
+            "counts": {
+              "eligible_aggregates": 2,
+              "underperforming_aggregates": 1
+            },
+            "ok": true,
+            "first_including_load": true,
+            "seconds": 16.474,
+            "raw_content": "{\n  \"summary\": \"樣本中2組觀察群組達門檻，1組未達預設基準。注意：非獨立樣本外回測。\"\n}",
+            "output": "AI 未驗證摘要：樣本中2組觀察群組達門檻，1組未達預設基準。注意：非獨立樣本外回測。\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+            "done_reason": "stop",
+            "eval_count": 41,
+            "structure_ok": true,
+            "limited_traditional_character_check": true
+          },
+          {
+            "model": "qwen3:4b",
+            "counts": {
+              "eligible_aggregates": 0,
+              "underperforming_aggregates": 0
+            },
+            "ok": true,
+            "first_including_load": false,
+            "seconds": 7.34,
+            "raw_content": "{\n  \"summary\": \"樣本門檻未達標，無符合觀察群組與未達預設基準群組。\"\n  \t}",
+            "output": "AI 未驗證摘要：樣本門檻未達標，無符合觀察群組與未達預設基準群組。\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+            "done_reason": "stop",
+            "eval_count": 36,
+            "structure_ok": true,
+            "limited_traditional_character_check": true
+          },
+          {
+            "model": "qwen3:4b",
+            "counts": {
+              "eligible_aggregates": 8,
+              "underperforming_aggregates": 3
+            },
+            "ok": true,
+            "first_including_load": false,
+            "seconds": 10.177,
+            "raw_content": "{\n  \"summary\": \"符合樣本門檻的觀察群組有8組，未達預設基準的群組有3組。注意：此為非獨立樣本外回測結果，不提供買賣建議。\"\n}",
+            "output": "AI 未驗證摘要：符合樣本門檻的觀察群組有8組，未達預設基準的群組有3組。注意：此為非獨立樣本外回測結果，不提供買賣建議。\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+            "done_reason": "stop",
+            "eval_count": 55,
+            "structure_ok": true,
+            "limited_traditional_character_check": true
+          },
+          {
+            "model": "qwen3:8b",
+            "counts": {
+              "eligible_aggregates": 2,
+              "underperforming_aggregates": 1
+            },
+            "ok": true,
+            "first_including_load": true,
+            "seconds": 28.818,
+            "raw_content": "{\"summary\": \"達樣本門檻的觀察群組有2個，未達預設基準的群組有1個。”, \"\n\n}",
+            "output": "AI 未驗證摘要：達樣本門檻的觀察群組有2個，未達預設基準的群組有1個。”,\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+            "done_reason": "stop",
+            "eval_count": 37,
+            "structure_ok": true,
+            "limited_traditional_character_check": true
+          },
+          {
+            "model": "qwen3:8b",
+            "counts": {
+              "eligible_aggregates": 0,
+              "underperforming_aggregates": 0
+            },
+            "ok": true,
+            "first_including_load": false,
+            "seconds": 9.645,
+            "raw_content": "{\"summary\": \"無符合門檻的觀察群組，也無未達預設基準的群組。”, \"\n\n}",
+            "output": "AI 未驗證摘要：無符合門檻的觀察群組，也無未達預設基準的群組。”,\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+            "done_reason": "stop",
+            "eval_count": 32,
+            "structure_ok": true,
+            "limited_traditional_character_check": true
+          },
+          {
+            "model": "qwen3:8b",
+            "counts": {
+              "eligible_aggregates": 8,
+              "underperforming_aggregates": 3
+            },
+            "ok": true,
+            "first_including_load": false,
+            "seconds": 11.215,
+            "raw_content": "{\"summary\": \"達樣本門檻的觀察群組有8個，其中未達預設基準的群組有3個。”, \"\n\n}",
+            "output": "AI 未驗證摘要：達樣本門檻的觀察群組有8個，其中未達預設基準的群組有3個。”,\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+            "done_reason": "stop",
+            "eval_count": 38,
+            "structure_ok": true,
+            "limited_traditional_character_check": true
+          }
+        ],
+        "models": {
+          "qwen3:4b": {
+            "available_memory_gib": 9.08,
+            "free_disk_gib": 12.44,
+            "metadata": {
+              "name": "qwen3:4b",
+              "model": "qwen3:4b",
+              "modified_at": "2026-11-29T05:08:56.696574408+08:00",
+              "size": 2497293931,
+              "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+              "details": {
+                "parent_model": "",
+                "format": "gguf",
+                "family": "qwen3",
+                "families": [
+                  "qwen3"
+                ],
+                "parameter_size": "4.0B",
+                "quantization_level": "Q4_K_M",
+                "context_length": 262144,
+                "embedding_length": 2560,
+                "runner": "ggml"
+              },
+              "capabilities": [
+                "completion",
+                "tools",
+                "thinking"
+              ]
+            }
+          },
+          "qwen3:8b": {
+            "available_memory_gib": 6.37,
+            "free_disk_gib": 12.44,
+            "metadata": {
+              "name": "qwen3:8b",
+              "model": "qwen3:8b",
+              "modified_at": "2026-11-29T06:06:14.464937048+08:00",
+              "size": 5225388164,
+              "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+              "details": {
+                "parent_model": "",
+                "format": "gguf",
+                "family": "qwen3",
+                "families": [
+                  "qwen3"
+                ],
+                "parameter_size": "8.2B",
+                "quantization_level": "Q4_K_M",
+                "context_length": 40960,
+                "embedding_length": 4096,
+                "runner": "ggml"
+              },
+              "capabilities": [
+                "completion",
+                "tools",
+                "thinking"
+              ]
+            }
+          }
+        },
+        "runtime": {
+          "version": "0.40.19"
+        },
+        "server_stopped": true
+      },
+      "sha256": "5244e25d1aa5120b1205ec3f288b44400362843bf3c29d0ce7504479264540c3"
+    },
+    "summary": {
+      "qwen3_4b": {
+        "accepted_schema": 3,
+        "total": 3,
+        "limited_traditional_character_check": 3,
+        "first_including_load_seconds": 16.474,
+        "warm_seconds": [
+          7.34,
+          10.177
+        ]
+      },
+      "qwen3_8b": {
+        "accepted_schema": 3,
+        "total": 3,
+        "limited_traditional_character_check": 3,
+        "first_including_load_seconds": 28.818,
+        "warm_seconds": [
+          9.645,
+          11.215
+        ]
+      },
+      "semantic_accuracy": "UNVERIFIED;4B zero-count phrasing debatable,8B has stray punctuation. Small fixture checks are not general language/finance accuracy."
+    },
+    "scope": "Same public-count-only helper;8B selected only by temporary in-process benchmark model override. Production routing remains disabled; no paid service/new schedule/user-PC probing.",
+    "all_test_servers_stopped": true,
+    "remaining_gate": "Broader semantic/adversarial acceptance before any merge or enablement"
+  },
+  "acceptance": {
+    "denominator": 31,
+    "rows": [
+      {
+        "id": 1,
+        "requirement": "手機瀏覽器逾時處理",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 2,
+        "requirement": "休市與假日判斷",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 3,
+        "requirement": "開盤後自動恢復更新",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 4,
+        "requirement": "盤中每5分鐘更新及新鮮度",
+        "status": "FAIL",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "current_round_partial_only",
+        "previous_evidence_report": "docs/verification-20261129-0500.json",
+        "evidence_or_blocker": "收盤1953/live0，最近官方收盤11/27；週末歷史唯讀，不是盤中5分鐘驗收。檔案更新時間不當作成交時間。"
+      },
+      {
+        "id": 5,
+        "requirement": "TWSE／TPEx／MIS交叉驗證",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 6,
+        "requirement": "缺漏、過期、異常資料保護",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "current_round_partial_only",
+        "previous_evidence_report": "docs/verification-20261129-0500.json",
+        "evidence_or_blocker": "PR250排除高覆蓋但位於既有休市表的封存列。隔離污染重現6失敗案例轉綠；實際570筆重算與baseline完全一致，帳本及封存SHA不變。"
+      },
+      {
+        "id": 7,
+        "requirement": "每日選股封存與歷史紀錄",
+        "status": "PASS",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 8,
+        "requirement": "模擬績效及交易日計算",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 9,
+        "requirement": "LINE盤前、盤中、盤後推播",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 10,
+        "requirement": "GitHub、Vercel、Android串接",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 11,
+        "requirement": "持股成本、股數與分類",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 12,
+        "requirement": "持股權重與集中度",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 13,
+        "requirement": "營收、毛利與獲利品質",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 14,
+        "requirement": "EPS與自由現金流",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 15,
+        "requirement": "存貨、應收帳款異常",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 16,
+        "requirement": "同業、產業與估值",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 17,
+        "requirement": "法人與大戶資金流",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 18,
+        "requirement": "強勢、震盪、轉弱情境",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 19,
+        "requirement": "模擬勝率、盈虧與回撤",
+        "status": "FAIL",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "current_round_partial_only",
+        "previous_evidence_report": "docs/verification-20261129-0500.json",
+        "evidence_or_blocker": "合併後daily-paper再次因Historical strategy rules differ失敗，已讀取新日誌確認為既有b4472a2b歷史規則阻擋；不宣稱解除。"
+      },
+      {
+        "id": 20,
+        "requirement": "每日續抱／減碼理由",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 21,
+        "requirement": "主流資金與族群輪動",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 22,
+        "requirement": "突破、妖股與潛力妖股",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 23,
+        "requirement": "3–5個獨立來源財經新聞",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 24,
+        "requirement": "券商報告、目標價與催化劑自動取得",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 25,
+        "requirement": "AI多模型會診及失敗復原",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "current_round_partial_only",
+        "previous_evidence_report": "docs/verification-20261129-0500.json",
+        "evidence_or_blocker": "本輪Ollama源碼變更0，router7/full1071通過；實際4B與8B各3/3結構及有限繁中字元通過，但有措辭/標點問題，仍Draft停用。"
+      },
+      {
+        "id": 26,
+        "requirement": "個股決策儀表板與手機首頁",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 27,
+        "requirement": "大盤修正與逃命警示",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 28,
+        "requirement": "現金與當沖分開模擬",
+        "status": "FAIL",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      },
+      {
+        "id": 29,
+        "requirement": "3／7／15／30／60交易日績效及策略調整",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "current_round_partial_only",
+        "previous_evidence_report": "docs/verification-20261129-0500.json",
+        "evidence_or_blocker": "PR250修正休市封存列會縮短3/7/15/30日視窗的實作缺口；未改既有凍結訊號。11/19起109筆僅屬歷史觀察，3日57complete/1missing/51pending，7/15/30各109pending，不是獨立OOS。"
+      },
+      {
+        "id": 30,
+        "requirement": "自動測試、部署與缺陷追蹤",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "current_round_partial_only",
+        "previous_evidence_report": "docs/verification-20261129-0500.json",
+        "evidence_or_blocker": "PR250相關PRCI全部成功並安全合併；正式站43af279e READY及8JSON逐位元一致；新schedule與合併後audit成功，各8產物核驗。既有daily-paper歷史規則失敗仍保留。"
+      },
+      {
+        "id": 31,
+        "requirement": "推薦顯示八大指標、AI與全球市場影響",
+        "status": "BLOCKED",
+        "current_round_full_e2e_reverified": false,
+        "evidence_scope": "historical_carried_forward_not_reverified",
+        "previous_evidence_report": "docs/verification-20261129-0500.json"
+      }
+    ],
+    "historical_carried_forward_status_counts": {
+      "PASS": 1,
+      "FAIL": 3,
+      "BLOCKED": 27
+    },
+    "new_full_pass": 0,
+    "status_changes_this_round": [],
+    "full_31_revalidation_completed": false,
+    "completion90_claimed": false,
+    "partial_progress": [
+      "Confirmed closure rows cannot shorten forward horizons",
+      "Main source fix merged and deployed with production parity",
+      "Actual4B/8B structured-output comparison"
+    ]
+  },
+  "next_blockers": [
+    "Historical strategy snapshot mismatch still blocks paper benchmark; do not relax provenance or invent frozen signals",
+    "11/30 live5-minute and dual-market session validation pending",
+    "Actual phone LINE delivery and signed Android OTA tests pending",
+    "Ollama semantic/adversarial acceptance still incomplete",
+    "New scheduled audit success does not prove uninterrupted hourly cadence"
+  ]
+}
