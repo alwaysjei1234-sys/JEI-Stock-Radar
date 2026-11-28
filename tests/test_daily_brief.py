@@ -254,4 +254,43 @@ class BriefTests(unittest.TestCase):
         finally:
             line.api_get=real
 
+class PrecloseAttestationTests(unittest.TestCase):
+    def test_same_day_close_metadata_cannot_attest_an_unfinished_session(self):
+        feed = copy.deepcopy(FEED)
+        feed['data_date'] = '2026-11-27'
+        for clock in ('08:59:00', '09:00:00', '10:00:00', '13:29:59'):
+            for edition in ('morning', 'close'):
+                with self.subTest(clock=clock, edition=edition):
+                    now = datetime.fromisoformat('2026-11-27T' + clock + '+08:00')
+                    ok, note = b.quality(feed, edition, now)
+                    self.assertFalse(ok)
+                    self.assertIn('收盤', note)
+
+    def test_completed_session_and_previous_morning_baseline_still_qualify(self):
+        feed = copy.deepcopy(FEED)
+        feed['data_date'] = '2026-11-27'
+        for clock in ('13:30:00', '18:10:00'):
+            now = datetime.fromisoformat('2026-11-27T' + clock + '+08:00')
+            self.assertTrue(b.quality(feed, 'close', now)[0])
+        feed['data_date'] = '2026-11-26'
+        self.assertTrue(b.quality(feed, 'morning',
+            datetime.fromisoformat('2026-11-27T08:55:00+08:00'))[0])
+
+    def test_preclose_build_keeps_previous_verified_close_and_pending_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            feed = copy.deepcopy(FEED)
+            feed['data_date'] = '2026-11-27'
+            prior = {'close': {'date': '2026-11-26', 'status': 'ready',
+                               'title': 'previous verified close'}}
+            for name, data in [('feed', feed), ('paper', {}), ('archive', {}), ('brief', prior)]:
+                (root / name).write_text(json.dumps(data))
+            now = datetime.fromisoformat('2026-11-27T10:00:00+08:00')
+            checked = b.build('close', now, root/'feed', root/'paper', root/'brief', root/'archive')
+            published = json.loads((root/'brief').read_text())
+            self.assertEqual(checked['status'], 'pending')
+            self.assertEqual(published['checks']['close']['status'], 'pending')
+            self.assertEqual(published['close'], prior['close'])
+            self.assertFalse(line.can_send(checked, 'close', now, 'true', 'fake', 'fake')[0])
+
 if __name__=="__main__": unittest.main()
