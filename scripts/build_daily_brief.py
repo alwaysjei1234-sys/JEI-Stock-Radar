@@ -118,6 +118,10 @@ def quality(feed,edition,now,archive=None):
     if closure_reason(source_day) is not None:
         return False,"資料日為交易所休市日："+raw
     lag=(now.date()-source_day).days
+    # Metadata cannot establish a completed same-day session before the
+    # closing auction. Apply this to both editions, including manual builds.
+    if lag==0 and now.hour*60+now.minute<13*60+30:
+        return False,"今日尚未收盤，不能驗證今日官方收盤："+raw
     if edition=="morning" and retained_close_verified(feed,archive,now):
         return True,"已核對封存收盤基準日 "+raw+"；歷史唯讀，非今日即時行情或新選股"
     if edition=="morning" and lag>0:
@@ -128,8 +132,6 @@ def quality(feed,edition,now,archive=None):
     if market.get("mode")!="今日收盤" or market.get("stale") is not False or not has_close_coverage(market):
         return False,"官方收盤行情尚未驗證："+raw
     if edition=="close" and lag!=0: return False,"今日官方收盤尚未就緒；最新 "+raw
-    if edition=="morning" and lag==0 and now.hour<9:
-        return False,"早報異常：開盤前不應已有今日收盤"
     return True,"官方收盤基準日 "+raw+"；非即時行情"
 
 def fetch_market_symbols(symbols,now):
