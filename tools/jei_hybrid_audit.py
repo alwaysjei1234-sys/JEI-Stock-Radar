@@ -32,7 +32,7 @@ def local_summary(aggregate):
     # can return done=True with empty content, forcing an avoidable fallback.
     body = {"model": MODEL, "stream": False, "think": False, "messages": [
         {"role": "system", "content": "用繁體中文簡短解釋統計，不得推測勝率或提供買賣建議。這不是獨立樣本外回測。"},
-        {"role": "user", "content": json.dumps(counts)}],
+        {"role": "user", "content": json.dumps(counts) + "\n/no_think"}],
         "options": {"num_predict": 160}}
     request = Request("http://127.0.0.1:11434/api/chat",
                       data=json.dumps(body).encode(), method="POST",
@@ -41,7 +41,8 @@ def local_summary(aggregate):
     with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=45) as res:
         raw = read_response(res, deadline, 65536)
     result = json.loads(raw)
-    if result.get("model") != MODEL or result.get("done") is not True:
+    if (result.get("model") != MODEL or result.get("done") is not True
+            or result.get("done_reason") == "length"):
         raise ValueError("unexpected model or incomplete reply")
     answer = result["message"]["content"]
     if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:

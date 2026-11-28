@@ -20,7 +20,8 @@ class ThinkingBudgetTests(unittest.TestCase):
         body = json.loads(request.data)
         self.assertIs(body.get('think'), False)
         self.assertEqual(body['options']['num_predict'], 160)
-        self.assertEqual(json.loads(body['messages'][1]['content']), {
+        self.assertTrue(body['messages'][1]['content'].endswith('\n/no_think'))
+        self.assertEqual(json.loads(body['messages'][1]['content'].removesuffix('\n/no_think')), {
             'eligible_aggregates': 10, 'underperforming_aggregates': 10})
         self.assertIn('公開觀察統計', answer)
 
@@ -42,3 +43,14 @@ class ThinkingBudgetTests(unittest.TestCase):
                          'local_failed_deterministic_audit_retained')
         self.assertNotIn('narrative', result)
         self.assertFalse(result['dispatch_performed'])
+
+    def test_truncated_visible_answer_is_rejected(self):
+        response = io.BytesIO(json.dumps({
+            'model': 'qwen3:4b', 'done': True, 'done_reason': 'length',
+            'message': {'content': '這是一段尚未完成的摘要'}
+        }).encode())
+        with patch('tools.jei_hybrid_audit.build_opener') as opener:
+            opener.return_value.open.return_value = response
+            with self.assertRaises(ValueError):
+                local_summary({'eligible_aggregates': 10,
+                               'underperforming_aggregates': 10})
