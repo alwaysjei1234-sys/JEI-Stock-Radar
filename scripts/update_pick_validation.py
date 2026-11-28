@@ -122,11 +122,13 @@ def compile_report(frozen, archive, updated_at):
     corporate_actions=validated_actions(archive)
     official_days = sorted(k for k,v in days_data.items()
                   if isinstance(k,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",k)
+                  and closure_reason(k) is None
                   and isinstance(v,dict)
                   and sum(quote(v,c) is not None for c in v)>=500)
     # A whole missing/low-coverage session cannot shorten a fixed horizon.
     # The calendar supplies missing slots, never invented prices. Existing
-    # verified observations remain the authority for actual archived dates.
+    # verified observations remain the authority for actual archived prices,
+    # but coverage alone cannot turn a confirmed closure into a trading day.
     days_data={day:days_data[day] for day in official_days}
     session_days=set(official_days)
     for left,right in zip(official_days,official_days[1:]):
