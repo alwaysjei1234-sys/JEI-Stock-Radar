@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 import time
 from pathlib import Path
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import Request, build_opener
 
 from jei_local_ai_router import NoRedirect, local_ready, read_response
 from tools.jei_colab_heartbeat import read_github_coordination
@@ -26,7 +26,9 @@ def fetch_public_picks():
     request = Request(PICKS_URL, headers={"User-Agent": "JEI-Hybrid-Worker/1.0",
                                          "Cache-Control": "no-cache"})
     deadline = time.monotonic() + 20
-    with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=20) as response:
+    # This fixed public GET may use the environment's normal HTTPS proxy.
+    # Loopback model calls keep their separate no-proxy/no-redirect policy.
+    with build_opener(NoRedirect()).open(request, timeout=20) as response:
         return read_response(response, deadline, MAX_BYTES)
 
 def atomic_receipt(folder, result):
