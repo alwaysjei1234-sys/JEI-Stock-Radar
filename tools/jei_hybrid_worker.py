@@ -4,6 +4,7 @@ One-shot by default; suitable for an explicitly installed local scheduled task.
 Never uploads anything or accepts arbitrary instructions or URLs.
 """
 import argparse
+import hashlib
 from http.client import HTTPException
 import json
 import os
@@ -35,7 +36,14 @@ def atomic_receipt(folder, result):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     suffix = "-summary" if "narrative" in result else "-deterministic"
-    target = folder / (result["task_id"] + suffix + ".json")
+    # The task identifies input data, not the implementation/model result.
+    # Keep changed outputs distinct while reconnects reuse the first receipt.
+    identity = dict(result)
+    if identity.get("narrative_source") == "cache":
+        identity["narrative_source"] = "model"
+    digest = hashlib.sha256(json.dumps(identity, sort_keys=True,
+        ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()).hexdigest()
+    target = folder / (result["task_id"] + "-" + digest + suffix + ".json")
     # Separate deterministic and narrative receipts. A busy worker cannot
     # overwrite a completed narrative with its deterministic-only fallback.
     fd, temp = tempfile.mkstemp(prefix=".receipt-", suffix=".tmp", dir=folder)
