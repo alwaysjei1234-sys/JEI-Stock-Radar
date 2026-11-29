@@ -14,7 +14,7 @@ from scripts.pick_risk_metrics import max_close_drawdown, duplicate_signal_summa
 from scripts.public_holding_signals import is_safe_public_holdings
 from scripts.corporate_actions import validated_actions, actions_between
 from scripts.market_sessions import closure_reason, next_expected_session
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -117,12 +117,22 @@ def net_percent(start, finish):
     return 100 * (finish*(1-FEE-SELL_TAX) / (start*(1+FEE)) - 1)
 
 
+def archive_session_day(key):
+    """Accept canonical real dates before consulting the closure calendar."""
+    if not isinstance(key, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", key):
+        return False
+    try:
+        day = date.fromisoformat(key)
+    except ValueError:
+        return False
+    return closure_reason(day) is None
+
+
 def compile_report(frozen, archive, updated_at):
     days_data = archive["days"]
     corporate_actions=validated_actions(archive)
     official_days = sorted(k for k,v in days_data.items()
-                  if isinstance(k,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",k)
-                  and closure_reason(k) is None
+                  if archive_session_day(k)
                   and isinstance(v,dict)
                   and sum(quote(v,c) is not None for c in v)>=500)
     # A whole missing/low-coverage session cannot shorten a fixed horizon.
