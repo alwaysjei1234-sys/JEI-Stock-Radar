@@ -21,8 +21,20 @@ class PickRefreshWorkflowTests(unittest.TestCase):
         publish = writer.index('git add remote/pick_validation.json remote/pick_history.json')
         self.assertLess(recovery, update)
         self.assertLess(update, publish)
-        self.assertNotIn('--report-only', writer)
+        self.assertIn("if: github.event_name != 'push'", writer)
+        self.assertIn('if [ "$EVENT_NAME" = push ]; then', writer)
+        self.assertIn('python -m scripts.update_pick_validation --report-only', writer)
+        self.assertIn('else\n            python -m scripts.update_pick_validation', writer)
         self.assertIn("if: github.event_name == 'pull_request'", workflow)
+
+
+    def test_restored_official_archive_wakes_report_rebuild_without_self_trigger(self):
+        workflow = Path('.github/workflows/refresh-pick-validation.yml').read_text()
+        push = workflow.split('  push:', 1)[1].split('  pull_request:', 1)[0]
+        self.assertIn("- 'remote/daily_prices.json'", push)
+        self.assertNotIn("- 'remote/pick_validation.json'", push)
+        self.assertNotIn("- 'remote/pick_history.json'", push)
+        self.assertIn('EVENT_NAME: ${{ github.event_name }}', workflow)
 
 
 if __name__ == '__main__':

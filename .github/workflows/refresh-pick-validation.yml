@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/refresh-pick-validation.yml'
       - 'tests/test_pick_refresh_workflow.py'
+      - 'remote/daily_prices.json'
   pull_request:
     paths:
       - '.github/workflows/refresh-pick-validation.yml'
@@ -60,9 +61,17 @@ jobs:
           python -m unittest discover -s tests -p 'test_pick*.py'
           python -m unittest discover -s tests -p 'test_empty_pick_sessions.py'
       - name: Recover missing sessions from contemporaneous main publications
+        if: github.event_name != 'push'
         run: python -m scripts.recover_pick_history --ref HEAD --write
       - name: Rebuild verified report from immutable history
-        run: python -m scripts.update_pick_validation
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = push ]; then
+            python -m scripts.update_pick_validation --report-only
+          else
+            python -m scripts.update_pick_validation
+          fi
       - name: Commit public report and any newly frozen picks
         run: |
           git config user.name "github-actions[bot]"
