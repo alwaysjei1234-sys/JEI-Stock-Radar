@@ -176,9 +176,15 @@ class OffhoursArchiveTests(unittest.TestCase):
                                       market["market"].get("last_checked_at") or
                                       market["updated_at"],"%Y-%m-%d %H:%M").replace(tzinfo=TAIPEI)
             self.assertGreaterEqual(checked,updated)
-            self.assertEqual(market["market"]["historical_readonly"],checked.date()!=data_day)
-            self.assertEqual(market["market"]["stale"],checked.date()!=data_day)
-            if checked.date()!=data_day:
+            failed_recheck=market["market"].get("session_status")=="收盤重驗失敗"
+            if failed_recheck:
+                self.assertEqual(checked.date(),data_day)
+                self.assertEqual(market["market"]["mode"],"最近收盤")
+                self.assertIs(market["market"]["live_valid"],False)
+            readonly=checked.date()!=data_day or failed_recheck
+            self.assertEqual(market["market"]["historical_readonly"],readonly)
+            self.assertEqual(market["market"]["stale"],readonly)
+            if readonly:
                 self.assertTrue(market["market"]["no_new_picks"])
                 self.assertFalse(market["risk"]["actionable"])
                 self.assertEqual(market["risk"]["as_of"],market["data_date"])
@@ -189,6 +195,26 @@ class OffhoursArchiveTests(unittest.TestCase):
             retained=MOD.validated_previous_close(market,checked+timedelta(minutes=1))
             self.assertIsNotNone(retained)
             self.assertEqual(retained["attack"],market["attack"])
+            self.assertEqual(retained["market"]["historical_readonly"],readonly)
+
+    def test_same_day_failed_recheck_cannot_restore_freshness(self):
+        old=verified()
+        old["market"].update(mode="最近收盤",session_status="收盤重驗失敗",
+                            stale=True,historical_readonly=True,live_valid=False,no_new_picks=True)
+        old["risk"].update(actionable=False,as_of=old["data_date"])
+        original=json.loads(json.dumps(old))
+        again=MOD.validated_previous_close(old,FRIDAY+timedelta(hours=1))
+        self.assertIsNotNone(again)
+        self.assertTrue(again["market"]["stale"])
+        self.assertTrue(again["market"]["historical_readonly"])
+        self.assertTrue(again["market"]["no_new_picks"])
+        self.assertFalse(again["risk"]["actionable"])
+        self.assertEqual(again["updated_at"],old["updated_at"])
+        self.assertEqual(old,original)
+        for key,value in (("stale",False),("historical_readonly",False),("live_valid",True),("no_new_picks",False),("mode","今日收盤")):
+            with self.subTest(key=key):
+                self.assertIsNone(MOD.validated_previous_close({**old,"market":{**old["market"],key:value}},FRIDAY+timedelta(hours=1)))
+        self.assertIsNone(MOD.validated_previous_close({**old,"risk":{"actionable":True}},FRIDAY+timedelta(hours=1)))
 
     def test_no_weekend_candle_in_published_history(self):
         history=json.loads((ROOT/"remote/history.json").read_text(encoding="utf-8"))

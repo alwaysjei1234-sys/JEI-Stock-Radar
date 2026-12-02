@@ -1338,8 +1338,16 @@ def validated_previous_close(previous, now, max_age_days=7):
         return None
     # Old snapshots are never counted as live trades on the new calendar day.
     out=dict(previous)
-    out["market"]={**market,"stale":verified_day!=now.date(),"historical_readonly":verified_day!=now.date(),
+    same_day_failed=(verified_day==now.date() and market.get("session_status")=="收盤重驗失敗")
+    if same_day_failed and (market.get("mode")!="最近收盤" or market.get("stale") is not True
+            or market.get("historical_readonly") is not True or market.get("live_valid") is not False
+            or market.get("no_new_picks") is not True or (previous.get("risk") or {}).get("actionable") is not False):
+        return None
+    readonly=verified_day!=now.date() or same_day_failed
+    out["market"]={**market,"stale":readonly,"historical_readonly":readonly,
                    "last_checked_at":now.strftime("%Y-%m-%d %H:%M")}
+    # A failed same-day recheck does not become fresh simply because its date
+    # matches the clock. Only a newly validated source can restore freshness.
     if verified_day!=now.date():
         # Every consumer of a retained snapshot must see the same read-only
         # contract, including Android clients that inspect risk.actionable.

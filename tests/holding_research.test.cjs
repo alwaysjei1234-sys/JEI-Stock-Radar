@@ -16,6 +16,17 @@ assert.ok(sourceLinks.some(item => item.name.includes('第一金')));
 assert.ok(sourceLinks.some(item => item.name.includes('華南永昌')));
 assert.ok(sourceLinks.some(item => item.name.includes('元大')));
 assert.ok(sourceLinks.some(item => item.name.includes('XQ 全球贏家')));
+const goodinfo = sourceLinks.find(item => item.name.startsWith('Goodinfo!'));
+const histock = sourceLinks.find(item => item.name.startsWith('HiStock'));
+assert.equal(goodinfo.href, 'https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID=2330');
+assert.equal(histock.href, 'https://histock.tw/stock/2330');
+const otcLinks=research.sourceQueries(sourceDirectory, '6488', 'otc');
+assert.equal(otcLinks.find(item=>item.name.startsWith('Goodinfo!')).href,'https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID=6488');
+assert.equal(otcLinks.find(item=>item.name.startsWith('HiStock')).href,'https://histock.tw/stock/6488');
+assert.equal(new Set(sourceDirectory.sources.map(item=>item.id)).size,sourceDirectory.sources.length);
+assert.ok(addedSourcesAreReferenceOnly());
+function addedSourcesAreReferenceOnly(){return sourceDirectory.sources.filter(item=>['goodinfo','histock'].includes(item.id)).every(item=>item.automation.includes('僅提供原站個股連結'));}
+
 assert.ok(sourceLinks.some(item => item.name.includes('AI 智慧產業地圖') && item.category.includes('交叉查證')));
 assert.ok(sourceLinks.some(item => item.name.includes('籌碼K線')));
 assert.ok(sourceLinks.some(item => item.name.includes('PChome') && item.category.includes('選股')));
