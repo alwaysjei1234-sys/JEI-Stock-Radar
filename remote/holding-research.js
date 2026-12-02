@@ -81,7 +81,8 @@
       : freshness(financials && financials.publishedAt, today, 150);
     const marginFreshness = freshness(margin && margin.marketDate, today);
     const valuationFreshness = freshness(valuation && valuation.marketDate, today);
-    return { market, revenue, margin, valuation, financials, revenueFreshness, financialFreshness, marginFreshness, valuationFreshness,
+    const sblFreshness = freshness(margin && margin.sblMarketDate, today);
+    return { market, revenue, margin, valuation, financials, revenueFreshness, financialFreshness, marginFreshness, valuationFreshness, sblFreshness,
       sources: feed.sources || {}, generatedAt: feed.generatedAt || null,
       status: !revenue && !margin && !valuation ? '官方免費資料尚未提供此股可用欄位。' : null };
   }
@@ -474,7 +475,7 @@
       if (evidence && evidence.margin) {
         const item = evidence.margin;
         parts.push(`融資餘額 ${item.marginBuyBalance ?? '缺值'}｜日增減 ${item.marginBuyChange ?? '缺值'}｜融券餘額 ${item.marginShortBalance ?? '缺值'}｜融資使用率 ${item.marginUsagePct == null ? '缺值' : `${item.marginUsagePct}%`}｜資料日 ${item.marketDate || '未知'}${evidence.marginFreshness.state === 'dated' ? '' : '（過期／未驗證）'}`);
-        if (item.sblShortBalance != null) parts.push(`借券賣出餘額 ${item.sblShortBalance}｜借券資料日 ${item.sblMarketDate || '未知'}${freshness(item.sblMarketDate, today).state === 'dated' ? '' : '（過期／未驗證）'}`);
+        if (item.sblShortBalance != null) parts.push(`借券賣出餘額 ${item.sblShortBalance}｜借券資料日 ${item.sblMarketDate || '未知'}${evidence.sblFreshness.state === 'dated' ? '' : '（過期／未驗證）'}`);
       }
       if (evidence && evidence.valuation) {
         const item = evidence.valuation;
