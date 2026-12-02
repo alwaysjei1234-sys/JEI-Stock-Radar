@@ -1,0 +1,29 @@
+name: JEI Technical Wave Diagnostics
+on:
+  pull_request:
+    paths:
+      - 'tools/jei_wave_diagnostics.py'
+      - 'tests/test_jei_wave_diagnostics.py'
+      - '.github/workflows/jei-wave-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regression tests
+        run: python -m unittest tests.test_jei_wave_diagnostics -v
+      - name: Evaluate actual archived candles (retrospective, not OOS)
+        run: |
+          python -m tools.jei_wave_diagnostics --cutoff 2026-12-01 --out wave-diagnostic.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave-diagnostic-20261201
+          path: wave-diagnostic.json
+          if-no-files-found: error
