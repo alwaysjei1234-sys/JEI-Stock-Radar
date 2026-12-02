@@ -398,7 +398,7 @@ def fetch_tpex_daily(date_obj):
         raise RuntimeError(f"TPEx daily close unavailable: dated({modern_problem}); historical({old_problem}); latest({type(exc).__name__}: {str(exc)[:125]})") from exc
 
 
-def fetch_latest_offhours_close(rows, now, previous_data_date):
+def fetch_latest_offhours_close(rows, now, previous_data_date, diagnostics=None):
     """Backfill a newer shared TWSE/TPEx official close after the live session."""
     minutes=now.hour*60+now.minute
     if now.weekday()<5 and 540<=minutes<810:
@@ -423,7 +423,9 @@ def fetch_latest_offhours_close(rows, now, previous_data_date):
             if complete:
                 break
         try:
+            exchange="TWSE"
             twse=fetch_twse_daily(day.strftime("%Y%m%d"))
+            exchange="TPEX"
             tpex=fetch_tpex_daily(day)
             twse_count=len(twse)
             tpex_count=len(tpex)
@@ -445,6 +447,19 @@ def fetch_latest_offhours_close(rows, now, previous_data_date):
                               "tpex_count":tpex_count},ensure_ascii=False))
             return base+twse+tpex,day_key
         except Exception as exc:
+            if diagnostics is not None:
+                # Retained snapshots must explain source failures without
+                # exposing URLs, arbitrary API bodies or exception messages.
+                cause=exc
+                timeout=False
+                for _ in range(4):
+                    timeout=timeout or isinstance(cause,TimeoutError)
+                    cause=getattr(cause,"__cause__",None)
+                    if cause is None:break
+                failure={"market":exchange,"day":day_key,
+                    "code":"request_timeout" if timeout else "source_unavailable_or_unverified"}
+                diagnostics.setdefault("failures",[]).append(failure)
+                diagnostics["failures"]=diagnostics["failures"][:8]
             print(json.dumps({"offhours_close_error":day_key,"error":f"{type(exc).__name__}: {str(exc)[:140]}"},ensure_ascii=False))
             continue
     return rows,None
@@ -1513,7 +1528,8 @@ def main():
             previous_data_date=candidate_date
     except (OSError,ValueError,TypeError):
         pass
-    rows,offhours_close=fetch_latest_offhours_close(rows,now,previous_data_date)
+    official_close_refresh={}
+    rows,offhours_close=fetch_latest_offhours_close(rows,now,previous_data_date,official_close_refresh)
     today_ymd=now.strftime("%Y%m%d")
     today_roc=f"{now.year-1911:03d}{now.month:02d}{now.day:02d}"
     source_dates={re.sub(r"[^0-9]","",str(x.get("date",""))) for x in rows if x.get("date")}
@@ -1893,6 +1909,8 @@ def main():
             "errors":list(dict.fromkeys(str(e)[:160] for e in live_errors))[:8],
             "reason":("本次盤中成交價覆蓋未達驗證門檻，暫停新判讀" if market_open
                       else "雙市場同日官方收盤未通過驗證，暫停新判讀")}
+        if official_close_refresh:
+            diagnostic["official_close_refresh"]=official_close_refresh
         # The same-day, validated sample remains useful read-only after 13:30
         # until both exchanges publish a verified close. Never promote it to a candle.
         retained_live=retained_intraday_snapshot(previous_feed,datetime.now(TZ),diagnostic)
@@ -2003,6 +2021,8 @@ def main():
             live_sample.sort(key=lambda x:(x["code"] not in tracked_codes,x["code"]))
             retained["market"]["partial_live"]={"asof":stamp,"verified_count":live_count,"coverage_pct":round(live_coverage*100,1),"complete":False,"quotes":[{"code":x["code"],"price":x["close"],"quote_time":x.get("quote_time")} for x in live_sample[:250]]}
             retained["market"]["live_diagnostics"]={"attempted":quote_refresh_window,"market_open":market_open,"quote_refresh_window":quote_refresh_window,"updater_time_taipei":stamp,"valid_trades":live_count,"mis_stats":live_stats,"required_trades":500,"required_coverage_pct":35,"errors":list(dict.fromkeys(str(e)[:160] for e in live_errors))[:8],"reason":("官方休市，不更新即時行情" if known_closure else session_reason)}
+            if official_close_refresh:
+                retained["market"]["live_diagnostics"]["official_close_refresh"]=official_close_refresh
             retained["holdings"]=refresh_public_etf_references(
                 retained.get("holdings"),holdings_by_code,retained["data_date"])
             financial_snapshot=load_recent_financial_snapshot(retained["data_date"])
