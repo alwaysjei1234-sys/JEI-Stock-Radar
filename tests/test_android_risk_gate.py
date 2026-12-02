@@ -113,8 +113,26 @@ public class NativeRiskGateHarness {
     check(!trustedLiveFeed(blocked,now),"yesterday still alerts");
     check(!trustedLiveFeed(feed(),taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 14:00").getTime()),"closed session still alerts");
     JSONObject trade=new JSONObject().set("d","20261110").set("t","10:04:00")
-      .set("z","90").set("y","100").set("v","1234");
+      .set("z","90").set("y","100").set("v","1234")
+      .set("c","2330").set("ex","tse").set("ch","2330.tw");
     check(trustedExecutedTrade(trade,now),"valid executed trade rejected");
+    JSONObject misbound=new JSONObject();misbound.putAll(trade);misbound.set("ch","2603.tw");
+    check(unambiguousTrades(new JSONArray().put(misbound),now).length()==0,
+        "standalone mismatched instrument admitted to holding alerts");
+    for(String field:new String[]{"c","ex","ch"}) {
+      for(String value:new String[]{"", "wrong", field.equals("c")?"2603":
+          field.equals("ex")?"TWSE":"2603.tw"}) {
+        JSONObject bad=new JSONObject();bad.putAll(trade);bad.set(field,value);
+        check(!trustedExecutedTrade(bad,now),"mismatched trade identity accepted: "+field+"="+value);
+      }
+      JSONObject missing=new JSONObject();missing.putAll(trade);missing.remove(field);
+      check(!trustedExecutedTrade(missing,now),"missing identity accepted: "+field);
+    }
+    for(String[] identity:new String[][]{{"6150","otc"},{"006208","tse"},{"00637L","tse"}}) {
+      JSONObject validIdentity=new JSONObject();validIdentity.putAll(trade);
+      validIdentity.set("c",identity[0]).set("ch",identity[0]+".tw").set("ex",identity[1]);
+      check(trustedExecutedTrade(validIdentity,now),"valid stock/ETF identity rejected");
+    }
     for(String volume:new String[]{"0","-1","-","NaN","Infinity","1e309",""}){
       trade.set("v",volume);
       check(!trustedExecutedTrade(trade,now),"unexecuted/nonfinite volume accepted: "+volume);
@@ -134,6 +152,7 @@ public class NativeRiskGateHarness {
     check(!trustedExecutedTrade(trade,now),"yesterday execution accepted");
     JSONObject book=new JSONObject().set("d","20261110").set("t","10:04:30")
       .set("z","-").set("y","100").set("v","99999")
+      .set("c","2330").set("ex","tse").set("ch","2330.tw")
       .set("trade",new JSONObject().set("t","10:04:00").set("z","90").set("v","1"));
     check(trustedExecutedTrade(book,now),"fresh nested execution skipped");
     check("90".equals(lastExecution(book).optString("z","")),"holding price not nested execution");
@@ -166,13 +185,17 @@ public class NativeRiskGateHarness {
     }
     check(unambiguousTrades(new JSONArray().put(trade).put(conflict).put(trade),now).length()==0,
         "later matching duplicate revived conflicted symbol");
-    for(String field:new String[]{"y","t","ex","ch"}) {
+    for(String field:new String[]{"y","t","ex"}) {
       JSONObject changed=new JSONObject();changed.putAll(trade);
-      changed.set(field,field.equals("y")?"99":field.equals("t")?"10:03:00":
-          field.equals("ex")?"otc":"9999.tw");
+      changed.set(field,field.equals("y")?"99":field.equals("t")?"10:03:00":"otc");
       check(unambiguousTrades(new JSONArray().put(trade).put(changed),now).length()==0,
           "conflicting identity/execution admitted: "+field);
     }
+    JSONObject wrongChannel=new JSONObject();wrongChannel.putAll(trade);wrongChannel.set("ch","9999.tw");
+    check(unambiguousTrades(new JSONArray().put(wrongChannel),now).length()==0,
+        "standalone mismatched channel admitted");
+    check(unambiguousTrades(new JSONArray().put(wrongChannel).put(trade),now).length()==1,
+        "invalid identity displaced valid trade");
     JSONObject identical=new JSONObject();identical.putAll(trade);identical.set("z","90.0");
     check(unambiguousTrades(new JSONArray().put(trade).put(identical),now).length()==1,
         "equivalent duplicate rejected");

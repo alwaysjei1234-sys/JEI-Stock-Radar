@@ -140,6 +140,13 @@ public class RiskWorker extends Worker {
 
     static boolean trustedExecutedTrade(JSONObject row, long now) {
         if (row == null || !taipeiMarketOpen(now)) return false;
+        // Bind the execution to the stock/ETF channel before using its price
+        // for a holding. A fresh date alone does not identify the instrument.
+        String code = row.optString("c", "").trim();
+        String exchange = row.optString("ex", "");
+        if (!code.matches("[0-9]{4,6}[A-Za-z]?")
+                || !("tse".equals(exchange) || "otc".equals(exchange))
+                || !(code + ".tw").equals(row.optString("ch", ""))) return false;
         if (!taipeiFormat("yyyyMMdd", now).equals(row.optString("d", ""))) return false;
         // A quoted price without positive executed volume is not a trade.
         // Keep all alert arithmetic finite; parseDouble also accepts Infinity.
