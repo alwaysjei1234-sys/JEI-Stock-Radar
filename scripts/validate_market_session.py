@@ -47,6 +47,12 @@ def validate_session(feed, today):
             raise ValueError("Stale holiday label carried into an open trading date")
         if market.get("next_expected_session") == today.isoformat():
             raise ValueError("Today's session cannot still be labeled as the next session")
+    if market.get("session_status") == "收盤重驗失敗":
+        if (price_day != today or market.get("mode") != "最近收盤"
+                or market.get("stale") is not True or market.get("historical_readonly") is not True
+                or market.get("live_valid") is not False or market.get("no_new_picks") is not True
+                or (feed.get("risk") or {}).get("actionable") is not False):
+            raise ValueError("Failed close recheck must preserve read-only, no-new-pick and non-actionable gates")
     if price_day == today and market.get("mode") == "今日收盤":
         if (market.get("stale") is not False or market.get("historical_readonly") is not False
                 or market.get("live_valid") is True):

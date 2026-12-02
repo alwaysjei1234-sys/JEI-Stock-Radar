@@ -85,6 +85,18 @@ class MarketSessionValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Historical prices"):
             validate_session(feed, date(2026, 10, 27))
 
+    def test_failed_same_day_close_recheck_requires_all_safety_gates(self):
+        today=date(2026,10,27)
+        feed=self.feed(today.isoformat())
+        feed["market"].update(session_status="收盤重驗失敗",mode="最近收盤",
+                              stale=True,historical_readonly=True,live_valid=False,no_new_picks=True)
+        self.assertTrue(validate_session(feed,today))
+        for key,value in (("stale",False),("historical_readonly",False),("live_valid",True),("no_new_picks",False),("mode","今日收盤")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError,"Failed close recheck"):
+                validate_session({**feed,"market":{**feed["market"],key:value}},today)
+        with self.assertRaisesRegex(ValueError,"Failed close recheck"):
+            validate_session({**feed,"risk":{"actionable":True}},today)
+
     def test_current_verified_close(self):
         feed = self.feed("2026-10-27")
         feed["market"].update({"mode": "今日收盤", "stale": False, "historical_readonly": False})
