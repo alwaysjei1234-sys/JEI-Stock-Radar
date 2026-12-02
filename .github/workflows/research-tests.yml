@@ -128,8 +128,19 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_jei_strategy_evolution.py' -v
       - name: Verify immutable signal ledger and official close cohorts
         run: python3 -m unittest discover -s tests -p 'test_jei_strategy_cohort_audit.py' -v
+      - name: Test fail-closed strategy comparison CI classifications
+        run: python3 -m unittest discover -s tests -p 'test_jei_strategy_evolution_ci_gate.py' -v
       - name: Run preregistered radar comparison (NO automatic policy promotion)
-        run: python3 -m tools.jei_strategy_evolution --input remote/pick_validation.json --ledger remote/pick_history.json --prices remote/daily_prices.json --out audit-output/strategy_evolution.json
+        shell: bash
+        run: |
+          # Preserve the core CLI's nonzero exit on missing/invalid cohorts.
+          # A separate strict classifier lets known missing *signal* days be
+          # published as BLOCKED research evidence, not verified strategy P&L.
+          set +e
+          python3 -m tools.jei_strategy_evolution --input remote/pick_validation.json --ledger remote/pick_history.json --prices remote/daily_prices.json --out audit-output/strategy_evolution.json
+          audit_exit=$?
+          set -e
+          python3 -m tools.jei_strategy_evolution_ci_gate --cli-exit "$audit_exit" --input audit-output/strategy_evolution.json --ledger remote/pick_history.json --prices remote/daily_prices.json
       - name: Archive prospective strategy research evidence
         uses: actions/upload-artifact@v4
         with:
