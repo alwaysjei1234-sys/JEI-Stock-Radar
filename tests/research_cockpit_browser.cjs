@@ -1,0 +1,65 @@
+// Synthetic fixtures only: exercise real cockpit code, not evidence of live trades.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require('playwright');
+const {parseQuote}=require('../api/live-quote.js');
+const {summarize}=require('../api/market-pulse.js');
+const {parseOfficial}=require('../api/official-close.js');
+const day='2026-12-01',now=Date.parse('2026-12-02T12:10:00+08:00');
+const tw=[...Array.from({length:499},(_,i)=>({Code:String(1000+i),Date:'1151201',ClosingPrice:'100'})),{Code:'2330',Date:'1151201',ClosingPrice:'2280'}];
+const otc=[...Array.from({length:499},(_,i)=>({SecuritiesCompanyCode:String(5000+i),Date:'1151201',Close:'20'})),{SecuritiesCompanyCode:'6488',Date:'1151201',Close:'618'}];
+const close={ok:true,kind:'official_daily_close',source:'TWSE STOCK_DAY_ALL + TPEx tpex_mainboard_quotes',actionable:false,...parseOfficial(tw,otc,day)};
+const archive={schema:1,kind:'official_daily_close',days:{'2026-11-30':{'2330':2200,'6488':600}}};
+const row={c:'2330',ex:'tse',ch:'2330.tw',d:'20261202',t:'12:09:00',z:'2310',y:'2280'};
+const quote=(code,market)=>{const r=code==='2330'?row:{...row,c:'6488',ch:'6488.tw',ex:'otc',z:'581',y:'618'};return {ok:true,...parseQuote({rtcode:'0000',msgArray:[r]},code,market,now)}};
+assert.equal(quote('2330','TWSE').price,2310);
+for(const r of [{...row,d:'20261201'},{...row,z:'-',a:'2310'},{...row,t:'11:59:00'},{...row,c:'2317'}])assert.throws(()=>parseQuote({rtcode:'0000',msgArray:[r]},'2330','TWSE',now));
+assert.throws(()=>parseOfficial(tw.slice(0,499),otc,day));
+assert.throws(()=>parseOfficial(tw,otc,'2026-12-02'));
+assert.throws(()=>parseOfficial([...tw,tw[0]],otc,day));
+assert.equal(close.counts.TWSE,500);assert.equal(close.counts.TPEX,500);
+const basket=Array.from({length:75},(_,i)=>({code:String(1000+i),name:'Fixture '+i,market:'TWSE',sector:'S'+Math.floor(i/7)}));
+const quotes=basket.slice(0,5).map(x=>({...x,price:101,previous_close:100,trade_at:'2026-12-02T12:09:00+08:00'}));
+const pulse={ok:true,kind:'sector_sample',source:'TWSE MIS',actionable:false,checked_at:new Date(now).toISOString(),...summarize(basket,quotes,now)};
+assert.equal(pulse.valid,5);assert.equal(pulse.usable_sectors,1);assert.equal(summarize(basket,quotes,now+360000).valid,0);
+assert.throws(()=>summarize(basket,[quotes[0],quotes[0]],now));
+const html=fs.readFileSync('remote/research-cockpit.html','utf8');
+(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ for(const width of [390,1440]){
+  const page=await browser.newPage({viewport:{width,height:844},timezoneId:'Asia/Taipei'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.install({time:new Date(now)});
+  await page.route('**/*',async route=>{
+   const u=new URL(route.request().url());const json=body=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+   if(u.pathname==='/remote/research-cockpit.html')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
+   if(u.pathname.endsWith('/remote/daily_prices.json'))return json(archive);
+   if(u.pathname.endsWith('/remote/system.json'))return json({data_date:'2026-11-30',market:{market_data_as_of:'2026-11-30'},universe:[]});
+   if(u.pathname==='/api/official-close')return json(close);
+   if(u.pathname==='/api/live-quote')return json(quote(u.searchParams.get('code'),u.searchParams.get('market')));
+   if(u.pathname==='/api/market-pulse')return json(pulse);
+   return route.abort();
+  });
+  await page.goto('http://jei.test/remote/research-cockpit.html');
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('獨立補核（本頁研究用'));
+  assert.match(await page.locator('#status').innerText(),/2026-12-01/);
+  assert.match(await page.locator('#metrics').innerText(),/2280\.00/);
+  await page.waitForFunction(()=>document.querySelector('#quoteMetrics').textContent.includes('2310'));
+  assert.match(await page.locator('#closeCheckStatus').innerText(),/此日尚無共同封存可比對/);
+  await page.locator('#pulseRefresh').click();
+  await page.waitForFunction(()=>document.querySelector('#pulseStatus').textContent.includes('5/75'));
+  assert.match(await page.locator('#pulseStatus').innerText(),/1\/11/);
+  await page.locator('#quoteAuto').uncheck();
+  await page.locator('#code').fill('6488');
+  await page.locator('#quoteExchange').selectOption('TPEX');
+  await page.waitForFunction(()=>document.querySelector('#quoteMetrics').textContent.includes('581'));
+  await page.locator('#lookup button.primary').click();
+  await page.waitForFunction(()=>document.querySelector('#metrics').textContent.includes('618'));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflows '+width);
+  await page.clock.fastForward(11*60*1000);
+  await page.waitForFunction(()=>!document.querySelector('#quoteMetrics').textContent&&!document.querySelector('#pulseRows').textContent);
+  assert.deepEqual(errors,[]);
+  await page.close();
+ }
+ console.log('PASS actual cockpit browser at 390/1440 px: dated supplemental archive, live symbol switch, sector coverage, expiry');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
