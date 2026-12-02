@@ -44,14 +44,14 @@ function lineAttemptText(document,selected,today){
  const accepted=prior&&prior.date===row.date&&prior.edition===row.edition&&
   ((prior.status==='accepted'&&prior.http_status===200)||(prior.status==='already_accepted'&&prior.http_status===409))&&
   typeof prior.checked_at==='string'&&Number.isFinite(Date.parse(prior.checked_at))&&Date.parse(prior.checked_at)<=Date.parse(row.checked_at)&&
-  typeof prior.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]*$/.test(prior.evidence_url);
+  typeof prior.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]{0,23}(?:\/attempts\/[1-9][0-9]{0,8})?$/.test(prior.evidence_url);
  const history=accepted&&!['accepted','already_accepted'].includes(row.status)?'｜同日同版先前已獲 API 接受 '+prior.checked_at:'';
  return current+'｜'+type+'｜最近嘗試：'+labels[row.status]+'｜檢查 '+row.checked_at+history+'｜手機實收尚未確認。';
 }
 function linePolicyText(document,selected){
  const row=document?.schema===1&&document.policy_checks?.[selected];
  const labels={non_weekday:'非平日發送時段',market_closed:'台股休市',morning_window_expired:'早報發送時段已結束',dispatch_window_not_open:'本日發送時段未開始（可能為跨日延遲排程）',brief_failed_before_send:'報告產生或發布未完成'};
- if(!row||row.edition!==selected||row.status!=='policy_skipped'||row.record_kind!=='policy_check'||!Object.hasOwn(labels,row.policy_code)||typeof row.checked_at!=='string'||!Number.isFinite(Date.parse(row.checked_at))||typeof row.evidence_url!=='string'||!/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]*$/.test(row.evidence_url))return '';
+ if(!row||row.edition!==selected||row.status!=='policy_skipped'||row.record_kind!=='policy_check'||!Object.hasOwn(labels,row.policy_code)||typeof row.checked_at!=='string'||!Number.isFinite(Date.parse(row.checked_at))||typeof row.evidence_url!=='string'||!/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]{0,23}(?:\/attempts\/[1-9][0-9]{0,8})?$/.test(row.evidence_url))return '';
  const attempt=document?.editions?.[selected];
  if(attempt&&Number.isFinite(Date.parse(attempt.checked_at))&&Date.parse(attempt.checked_at)>Date.parse(row.checked_at))return '';
  return '｜排程檢查 '+row.checked_at+'：本次未發送，'+labels[row.policy_code]+'；這不是 API 發送嘗試。';
@@ -63,7 +63,7 @@ function renderLineStatus(){
  const attempt=lineData?.editions?.[edition],policy=lineData?.policy_checks?.[edition];
  const row=linePolicyText(lineData,edition)&&(!attempt||Date.parse(policy.checked_at)>=Date.parse(attempt.checked_at))?policy:attempt;
  $('line-evidence').textContent=row===policy?'查看排程檢查紀錄':'查看發送紀錄';
- const link=row&&typeof row.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]*$/.test(row.evidence_url)?row.evidence_url:null;
+ const link=row&&typeof row.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]{0,23}(?:\/attempts\/[1-9][0-9]{0,8})?$/.test(row.evidence_url)?row.evidence_url:null;
  $('line-evidence').hidden=!link;
  if(link)$('line-evidence').href=link;
  const risk=lineData?.schema===1&&lineData.editions?.intraday_risk;
@@ -75,12 +75,12 @@ function renderLineStatus(){
   typeof risk.checked_at==='string'&&Number.isFinite(Date.parse(risk.checked_at));
  $('line-intraday-status').textContent=lineAttemptText(
   validRisk?{schema:1,editions:{intraday_risk:risk}}:null,'intraday_risk',today);
- const riskLink=validRisk&&typeof risk.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]*$/.test(risk.evidence_url)?risk.evidence_url:null;
+ const riskLink=validRisk&&typeof risk.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]{0,23}(?:\/attempts\/[1-9][0-9]{0,8})?$/.test(risk.evidence_url)?risk.evidence_url:null;
  $('line-intraday-evidence').hidden=!riskLink;
  if(riskLink)$('line-intraday-evidence').href=riskLink;
  for(const slot of ['intraday_index','intraday_index_crash','intraday_index_crash_4pct','intraday_index_crash_6pct']){
   const index=lineData?.schema===1&&lineData.editions?.[slot];
-  const url=index&&typeof index.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]*$/.test(index.evidence_url)?index.evidence_url:null;
+  const url=index&&typeof index.evidence_url==='string'&&/^https:\/\/github\.com\/alwaysjei1234-sys\/JEI-Stock-Radar\/actions\/runs\/[1-9][0-9]{0,23}(?:\/attempts\/[1-9][0-9]{0,8})?$/.test(index.evidence_url)?index.evidence_url:null;
   const valid=index&&index.edition===slot&&url&&
    (['blocked','quota_blocked','failed'].includes(index.status)||
     (slot==='intraday_index'&&['unverified','no_alert','disabled'].includes(index.status))||

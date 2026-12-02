@@ -79,3 +79,23 @@ for(const slot of ['intraday_index','intraday_index_crash','intraday_index_crash
  }
 }
 console.log('Index diagnostics: separate tiers, unverified data, safe evidence and no phone-delivery claim.');
+
+// Rerun evidence must retain the exact attempt across all public diagnostics.
+const attemptUrl='https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/123/attempts/2';
+row.accepted_attempt.evidence_url=attemptUrl;
+assert.match(context.lineStatusText(doc,'close','2026-11-04'),/先前已獲 API 接受/);
+doc.policy_checks.close={...policy,evidence_url:attemptUrl};
+assert.match(context.lineStatusText(doc,'close','2026-11-05'),/排程檢查/);
+for(const slot of ['intraday_risk','intraday_index','intraday_index_crash_6pct']){
+ const record={...risk,edition:slot,evidence_url:attemptUrl};
+ vm.runInContext('lineData='+JSON.stringify({schema:1,editions:{[slot]:record}})+';renderLineStatus()',context);
+ const id=slot==='intraday_risk'?'intraday':slot;
+ assert.equal(nodes.get('line-'+id+'-evidence').hidden,false);
+ assert.equal(nodes.get('line-'+id+'-evidence').href,attemptUrl);
+ for(const suffix of ['/extra','?token=SECRET','#fragment']){
+  record.evidence_url=attemptUrl+suffix;
+  vm.runInContext('lineData='+JSON.stringify({schema:1,editions:{[slot]:record}})+';renderLineStatus()',context);
+  assert.equal(nodes.get('line-'+id+'-evidence').hidden,true);
+ }
+}
+console.log('Exact Actions attempt evidence renders without accepting arbitrary URLs.');

@@ -22,6 +22,48 @@ def receipt(**changes):
 
 
 class LineStatusTests(unittest.TestCase):
+    def test_rerun_acceptance_keeps_exact_attempt_after_backup_and_policy_merge(self):
+        from scripts.publish_line_status import merge_policy_status, RUN_BASE
+        accepted = merge_status({}, receipt(edition='intraday_risk'), '123/attempts/2', NOW)
+        later = receipt(edition='intraday_risk', status='failed', http_status=500,
+                        checked_at='2026-11-04T19:56:20+08:00')
+        result = merge_status(accepted, later, '124/attempts/1', NOW)
+        result = merge_policy_status(result, receipt(edition='morning', status='policy_skipped',
+            record_kind='policy_check', policy_code='non_weekday'), '125/attempts/3', NOW)
+        row = result['editions']['intraday_risk']
+        self.assertEqual(row['accepted_attempt']['evidence_url'], RUN_BASE+'123/attempts/2')
+        self.assertEqual(row['evidence_url'], RUN_BASE+'124/attempts/1')
+        self.assertFalse(row['delivery_confirmed'])
+        self.assertEqual(result['policy_checks']['morning']['evidence_url'], RUN_BASE+'125/attempts/3')
+        # Legacy links have unknown attempt identity and must never be relabelled.
+        legacy = merge_status({}, receipt(), '126', NOW)
+        result = merge_status(legacy, later, '124/attempts/1', NOW)
+        self.assertEqual(result['editions']['close']['evidence_url'], RUN_BASE+'126')
+        for identity in ('123/attempts/0', '123/attempts/2?token=PRIVATE',
+                         '123/attempts/2/extra', '123/attempts/-1'):
+            with self.subTest(identity=identity), self.assertRaises(ValueError):
+                merge_status({}, receipt(), identity, NOW)
+
+    def test_cli_binds_actions_attempt_and_rejects_invalid_identity_without_write(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            raw, output = path/'receipt.json', path/'status.json'
+            raw.write_text(json.dumps(receipt()))
+            command = [os.sys.executable, str(root/'scripts/publish_line_status.py'),
+                       '--receipt', str(raw), '--run-id', '123', '--output', str(output)]
+            result = subprocess.run(command, env={**os.environ, 'GITHUB_RUN_ATTEMPT':'2'},
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+            self.assertTrue(json.loads(output.read_text())['editions']['close']['evidence_url'].endswith('/123/attempts/2'))
+            original = output.read_bytes()
+            for attempt in ('0', '2/extra', 'PRIVATE_TOKEN'):
+                result = subprocess.run(command, env={**os.environ, 'GITHUB_RUN_ATTEMPT':attempt},
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(output.read_bytes(), original)
+                self.assertNotIn('PRIVATE_TOKEN', result.stdout+result.stderr)
+
     def test_index_receipts_keep_each_tier_and_strip_private_fields(self):
         from scripts.publish_line_status import merge_policy_status
         result={}
