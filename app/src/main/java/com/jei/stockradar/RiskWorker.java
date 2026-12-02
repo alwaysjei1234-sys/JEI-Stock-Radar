@@ -339,7 +339,7 @@ public class RiskWorker extends Worker {
 
         String url = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
                 + query + "&json=1&delay=0&_=" + System.currentTimeMillis();
-        JSONArray quotes = new JSONObject(get(url)).optJSONArray("msgArray");
+        JSONArray quotes = MisResponse.rows(new JSONObject(get(url)));
         if (quotes == null || quotes.length() == 0) return;
         quotes = unambiguousTrades(quotes, now);
 

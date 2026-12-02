@@ -516,7 +516,7 @@ public class MainActivity extends Activity {
                         String url = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
                                 + q + "&json=1&delay=0&_=" + System.currentTimeMillis();
                         JSONObject part = new JSONObject(httpGet(url));
-                        JSONArray rows = part.optJSONArray("msgArray");
+                        JSONArray rows = MisResponse.rows(part);
                         if (rows != null) {
                             JSONArray batchClean = new JSONArray();
                             for (int k = 0; k < rows.length(); k++) {
