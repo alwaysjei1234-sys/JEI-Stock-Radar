@@ -4,19 +4,19 @@ function parseMonth(payload,code,month,cutoff){
   const labels=["日期","成交股數","開盤價","最高價","最低價","收盤價"],ix=labels.map(k=>payload.fields.indexOf(k));
   if(ix.some(i=>i<0)||new Set(ix).size!==ix.length)throw Error("TWSE fields missing");
   const number=(x)=>{if(typeof x!=="string"&&typeof x!=="number")return null;const s=String(x).trim().replace(/,/g,"");return /^\d+(?:\.\d+)?$/.test(s)&&Number.isFinite(Number(s))?Number(s):null};
-  const rows=[],seen=new Set();let excluded=0;
+  const rows=[],seen=new Set();let excluded=0,afterCutoff=0;
   for(const row of payload.data){
     if(!Array.isArray(row))throw Error("TWSE row invalid");
     const m=String(row[ix[0]]).match(/^(\d{3})\/(\d{2})\/(\d{2})$/);if(!m)throw Error("TWSE date invalid");
     const day=String(Number(m[1])+1911)+"-"+m[2]+"-"+m[3];
     if(!day.startsWith(month+"-")||!Number.isFinite(Date.parse(day+"T00:00:00Z"))||new Date(day+"T00:00:00Z").toISOString().slice(0,10)!==day||seen.has(day))throw Error("TWSE date mismatch or duplicate");
-    seen.add(day);if(day>cutoff){excluded++;continue}
+    seen.add(day);if(day>cutoff){afterCutoff++;continue}
     const [volume,open,high,low,close]=ix.slice(1).map(i=>number(row[i]));
     if([volume,open,high,low,close].some(x=>x===null)||!Number.isSafeInteger(volume)||volume<=0||low<=0||high<Math.max(open,close)||low>Math.min(open,close)){excluded++;continue}
     rows.push({day,open,high,low,close,volume});
   }
   rows.sort((a,b)=>a.day.localeCompare(b.day));if(!rows.length)throw Error("TWSE no usable trades");
-  return {rows,excluded};
+  return {rows,excluded,after_cutoff:afterCutoff};
 }
 function reply(res,status,data,cache=false){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',cache?'public, max-age=300, s-maxage=3600':'no-store');res.end(JSON.stringify(data))}
 module.exports=async function(req,res){
