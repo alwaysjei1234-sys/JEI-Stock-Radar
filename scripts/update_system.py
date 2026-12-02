@@ -64,6 +64,57 @@ def verified_archive_date(value):
     return value
 
 
+def delayed_close_observations(rows, day, today, previous, market_open):
+    """Recover only a newer, fully dated prior session; never an intraday sample."""
+    if (market_open or not verified_archive_date(day) or not verified_archive_date(today)
+            or day >= today or (previous and day <= previous)):
+        return None
+    session = datetime.strptime(day, "%Y-%m-%d").date()
+    if closure_reason(session) or not 1 <= (datetime.strptime(today, "%Y-%m-%d").date()-session).days <= 7:
+        return None
+    eligible = [x for x in rows if x.get("market") in ("TWSE", "TPEX")]
+    if any(x.get("live") is True or normalize_exchange_date(x.get("date")) != day for x in eligible):
+        return None
+    counts = {m: len({x["code"] for x in eligible if x.get("market")==m and stock_only(x)})
+              for m in ("TWSE", "TPEX")}
+    if min(counts.values()) < 500:
+        return None
+    prices, actions = official_close_observations(eligible, day)
+    if len(prices) < 1000:
+        return None
+    return prices, actions, counts
+
+
+def merge_delayed_close_archive(archive, history, day, prices, actions):
+    """Fill a real price session, preserving frozen signals and existing evidence."""
+    if not isinstance(archive, dict) or not isinstance(archive.get("days", {}), dict):
+        raise ValueError("Invalid existing daily close archive")
+    if not isinstance(history, list) or not verified_archive_date(day) or len(prices)<1000:
+        raise ValueError("Invalid delayed close archive inputs")
+    days = dict(archive.get("days", {}))
+    existing = days.get(day, {})
+    if not isinstance(existing, dict) or any(k in prices and prices[k]!=v for k,v in existing.items()):
+        raise ValueError("Delayed close conflicts with frozen daily prices")
+    days[day] = {**existing, **prices}
+    recorded = {d: dict(v) for d,v in validated_actions(archive).items()}
+    if actions:
+        prior = recorded.get(day, {})
+        if any(k in prior and prior[k]!=v for k,v in actions.items()):
+            raise ValueError("Delayed close conflicts with recorded corporate action")
+        recorded[day] = {**prior, **actions}
+    days = dict(sorted(days.items())[-65:])
+    result = {"schema":1,"kind":"official_daily_close","days":days}
+    if recorded:
+        result["corporate_actions"] = {d:v for d,v in recorded.items() if d in days}
+    snaps = {x["date"]: x for x in history if isinstance(x,dict) and verified_archive_date(x.get("date"))}
+    old = snaps.get(day, {"date":day,"prices":{},"signals":[]})
+    old_prices = old.get("prices", {})
+    if not isinstance(old_prices,dict) or any(k in prices and prices[k]!=v for k,v in old_prices.items()):
+        raise ValueError("Delayed close conflicts with historical prices")
+    snaps[day] = {**old,"prices":{**old_prices,**prices}}
+    return result, sorted(snaps.values(), key=lambda x:x["date"])[-90:]
+
+
 def latest_shared_close_date(twse_dates,tpex_dates,today,previous,market_open,now_date):
     """Use a newer, date-matched exchange close on off-hours refreshes only."""
     shared=set(twse_dates)&set(tpex_dates)
@@ -1257,9 +1308,16 @@ def validated_previous_close(previous, now, max_age_days=7):
     lag_days=(now.date()-verified_day).days
     if not 0<=lag_days<=max_age_days:
         return None
-    if stamp.date()!=verified_day and market.get("historical_readonly") is not True:
+    recovered=market.get("recovered_official_close")
+    recovered_valid=(isinstance(recovered,dict) and recovered.get("data_date")==previous["data_date"]
+                     and recovered.get("verified_at")==previous["updated_at"]
+                     and previous.get("source_data_date")==previous["data_date"]
+                     and market.get("historical_readonly") is True and market.get("no_new_picks") is True
+                     and market.get("live_valid") is False and (previous.get("risk") or {}).get("actionable") is False
+                     and all(isinstance(recovered.get(k),int) and recovered[k]>=500 for k in ("TWSE","TPEX")))
+    if stamp.date()<verified_day or (stamp.date()!=verified_day and market.get("historical_readonly") is not True):
         return None
-    if stamp.hour*60+stamp.minute < 13*60+30 or stamp>now:
+    if (stamp.hour*60+stamp.minute < 13*60+30 and not (stamp.date()>verified_day and recovered_valid)) or stamp>now:
         return None
     if not isinstance(previous.get("attack"),list) or not isinstance(previous.get("sectors"),list):
         return None
@@ -1806,10 +1864,13 @@ def main():
         final_twse_dates,final_tpex_dates,today_iso,previous_data_date,market_open,today_iso)
     # A verified exchange closure overrides apparent source dates; never mint a holiday candle.
     # Reject mixed-date snapshots even if one date happens to be shared.
-    source_is_today=(latest_close_date is not None and not known_closure
+    shared_close_verified=(latest_close_date is not None and not known_closure
                      and final_twse_dates=={latest_close_date}
                      and final_tpex_dates=={latest_close_date})
-    if source_is_today:
+    source_is_today=shared_close_verified and latest_close_date==today_iso
+    recovered_close=(delayed_close_observations(rows,latest_close_date,today_iso,previous_data_date,market_open)
+                     if shared_close_verified and not source_is_today and live_count==0 else None)
+    if source_is_today or recovered_close is not None:
         source_data_date=latest_close_date
         raw_date=latest_close_date
     else:
@@ -1823,7 +1884,7 @@ def main():
         raw_date=max(archived_days) if archived_days else source_data_date
     live_coverage=live_count/max(1,len(stocks))
     live_valid=market_open and live_count>=500 and live_coverage>=.35
-    stale_source=not source_is_today
+    stale_source=not source_is_today and recovered_close is None
     if stale_source and not live_valid:
         diagnostic={"attempted":quote_refresh_window,"market_open":market_open,
             "quote_refresh_window":quote_refresh_window,"valid_trades":live_count,
@@ -1978,6 +2039,15 @@ def main():
         reasons=[f"行情來源日期 {source_data_date or '未知'}，不是今天；今日風險與選股訊號暫停判讀"]
         sectors=[]
         flow=[]
+    if recovered_close is not None:
+        # A missed session may recover prices and dated sector observations, not
+        # recommendations fabricated after that session has ended.
+        attack=[];next_list=[];monster=[];tomorrow_monster=[];future_monster=[];rotate=[]
+        label="補登歷史收盤，暫停判讀"
+        cash="暫停判讀"
+        priority=[{"title":"歷史收盤補登","note":f"{raw_date} 雙市場收盤已核對；等待今日盤中成交驗證","action":"唯讀"}]
+        reasons=[f"{raw_date} 官方收盤延遲補登，非今日盤中行情"]
+        flow=[]
     # Add current, already-published financial context to visible candidates.
     # This is display-only: technical scores, eligibility, archives, and backtests
     # remain unchanged until a point-in-time financial strategy is separately tested.
@@ -2099,6 +2169,27 @@ def main():
         "web_recommendations_status":old_web_status,
         "sources":["TWSE OpenAPI STOCK_DAY_ALL","TWSE OpenAPI MI_INDEX","TPEx OpenAPI daily close quotes","TWSE MIS intraday stock/index quotes","TWSE T86 institutional investors","TPEx institutional investors OpenAPI"]
     }
+    if recovered_close is not None:
+        prices, actions, counts = recovered_close
+        checked=out["updated_at"]
+        session_status="盤前準備" if minutes<540 else "交易日資料待驗證"
+        out["summary"]=f"{checked} 補登 {raw_date} 雙市場官方收盤；歷史唯讀，暫停今日新選股。"
+        out["market"].update(mode="最近收盤",status="歷史收盤",stale=True,historical_readonly=True,
+            live_valid=False,post_close_refresh=False,no_new_picks=True,session_status=session_status,
+            session_reason="歷史收盤補登；今日行情尚未驗證",status_updated_at=checked,
+            brief=f"最近有效收盤 {raw_date}｜補登歷史價格，非即時行情",
+            index={"change_pct":None,"data_date":None,"source":None,"date_verified":False,"checked_at":checked},
+            recovered_official_close={"data_date":raw_date,"verified_at":checked,**counts})
+        out["risk"]={"level":"stale","label":label,"score":None,"actionable":False,"as_of":raw_date,
+                     "cash":"暫停判讀","reasons":reasons}
+        out["institutional"]={}
+        out["institutional_status"]={"ok":False,"partial":False,"data_date":None,"count":0,"errors":["補登收盤不沿用今日法人資料"]}
+        archive=json.loads(DAILY_PRICES.read_text(encoding="utf-8")) if DAILY_PRICES.exists() else {"days":{}}
+        recovered_archive,recovered_history=merge_delayed_close_archive(archive,history,raw_date,prices,actions)
+        DAILY_PRICES.parent.mkdir(parents=True,exist_ok=True)
+        HISTORY.parent.mkdir(parents=True,exist_ok=True)
+        DAILY_PRICES.write_text(json.dumps(recovered_archive,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+        HISTORY.write_text(json.dumps(recovered_history,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     # Strategy-quality feedback is added AFTER official historical signals are
     # frozen above. Never rescore history or silently remove losing candidates.
     # A successful current-day quote refresh does not validate strategy returns.
