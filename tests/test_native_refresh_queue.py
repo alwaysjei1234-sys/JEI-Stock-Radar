@@ -124,6 +124,19 @@ public class NativeFeedFallbackHarness {
   static class JSONObject extends HashMap<String,Object> {
     JSONObject(){}
     JSONObject(String content){
+      if(content.startsWith("update:")) {
+        put("versionCode", 43);
+        put("url", "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk");
+        if(content.equals("update:null")) put("versionCode", null);
+        if(content.equals("update:string")) put("versionCode", "43");
+        if(content.equals("update:boolean")) put("versionCode", true);
+        if(content.equals("update:fraction")) put("versionCode", 43.5);
+        if(content.equals("update:zero")) put("versionCode", 0);
+        if(content.equals("update:overflow")) put("versionCode", 2147483648L);
+        if(content.equals("update:wrong-url")) put("url", "https://example.com/other.apk");
+        if(content.equals("update:null-url")) put("url", null);
+        return;
+      }
       put("market", content.equals(WRONG_MARKET) ? new ArrayList<>() : new JSONObject());
       if (!content.equals(EMPTY_MARKET) && optJSONObject("market") != null) optJSONObject("market").put("mode", "最近收盤");
       put("data_date", content.equals(WRONG_DATE) ? "20261111" : "2026-11-11");
@@ -139,6 +152,8 @@ public class NativeFeedFallbackHarness {
 
   String httpGet(String url) {
     calls++;
+    if(url.startsWith(UPDATE_JSON+"?ts=")) return primary;
+    if(url.startsWith("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/update?ts=")) return backup;
     if(url.startsWith(SYSTEM_JSON+"?ts=")) return primary;
     if(url.startsWith("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json?ts=")) return backup;
     throw new AssertionError("Unexpected source");
@@ -153,6 +168,17 @@ public class NativeFeedFallbackHarness {
       if (!GOOD.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
         throw new AssertionError("Incomplete primary must use the repository backup: "+invalid);
     }
+    for(String bad : new String[]{"update:null", "update:string", "update:boolean", "update:fraction", "update:zero", "update:overflow", "update:wrong-url", "update:null-url"}) {
+      h.primary=bad; h.backup="update:valid"; h.calls=0;
+      if(!"update:valid".equals(h.getRemoteStatic(UPDATE_JSON)) || h.calls!=2)
+        throw new AssertionError("Invalid update manifest must use backup: "+bad);
+    }
+    h.primary="update:valid"; h.backup="update:wrong-url"; h.calls=0;
+    if(!"update:valid".equals(h.getRemoteStatic(UPDATE_JSON)) || h.calls!=1)
+      throw new AssertionError("Valid manifest should skip backup");
+    h.primary="update:null"; h.backup="update:wrong-url"; h.calls=0;
+    try { h.getRemoteStatic(UPDATE_JSON); throw new AssertionError("Both invalid manifests must fail"); }
+    catch(Exception e) { if(h.calls!=2 || !e.getMessage().contains("GitHub fallback")) throw e; }
     h.primary=GOOD; h.backup=MISSING; h.calls=0;
     if (!GOOD.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=1)
       throw new AssertionError("Valid primary should skip the backup");

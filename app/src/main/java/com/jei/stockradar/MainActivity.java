@@ -343,7 +343,14 @@ public class MainActivity extends Activity {
                         && (!market.has("market_data_as_of") || day.equals(market.opt("market_data_as_of")))
                         && updatedAt instanceof String && !((String) updatedAt).trim().isEmpty();
             }
-            if (UPDATE_JSON.equals(sourceUrl)) return j.has("versionCode") && j.has("url");
+            if (UPDATE_JSON.equals(sourceUrl)) {
+                Object version = j.opt("versionCode");
+                Object url = j.opt("url");
+                return (version instanceof Integer || version instanceof Long)
+                        && ((Number) version).longValue() > 0
+                        && ((Number) version).longValue() <= Integer.MAX_VALUE
+                        && "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk".equals(url);
+            }
             if (DAILY_JSON.equals(sourceUrl))
                 return j.optInt("schema", 0) == 1
                         && "official_daily_close".equals(j.optString("kind", ""))
