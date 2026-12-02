@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE_PATH = ROOT / "remote/strategy_performance.json"
 SNAPSHOT_DIR = ROOT / "data/pick_snapshots"
 CLOSE_DIR = ROOT / "data/feed_closes"
+from scripts.market_sessions import next_expected_session
+
 TZ = ZoneInfo("Asia/Taipei")
 
 
@@ -83,7 +85,7 @@ def archived_feed(snapshot, archive):
     return feed
 
 
-def recover_pending(state, snapshot_dir=SNAPSHOT_DIR, close_dir=CLOSE_DIR):
+def recover_pending(state, snapshot_dir=SNAPSHOT_DIR, close_dir=CLOSE_DIR, *, stop_at_gap=False):
     last = state.get("last_processed_day")
     if not last:
         return 0
@@ -98,6 +100,12 @@ def recover_pending(state, snapshot_dir=SNAPSHOT_DIR, close_dir=CLOSE_DIR):
         if path.stem not in archive["days"]:
             break
         feed = archived_feed(snapshot, archive)
+        # Main's verified mainline fallback can fill a sparse dated archive.
+        # Never advance across that gap or swallow invalid snapshot errors.
+        current = state.get("last_processed_day")
+        prior = max((day for day in archive["days"] if day < path.stem), default=None)
+        if stop_at_gap and (next_expected_session(current) != path.stem or prior != current):
+            break
         advance(feed, archive, state, path.stem)
         recovered += 1
     return recovered
@@ -105,7 +113,7 @@ def recover_pending(state, snapshot_dir=SNAPSHOT_DIR, close_dir=CLOSE_DIR):
 
 def main():
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    count = recover_pending(state)
+    count = recover_pending(state, stop_at_gap=True)
     # A scheduler outage may leave no dated snapshots at all. Only actual
     # same-day main publications with identical rules/prices can fill that gap.
     from scripts.recover_mainline_paper import recover_checkout
