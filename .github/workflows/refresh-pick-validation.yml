@@ -44,7 +44,14 @@ jobs:
     # A direct main merge that restores verified archived closes does not
     # necessarily correspond to a completed Update Market Feed workflow.
     # Never replay a backdated recommendation: only regrade immutable picks.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Missing contemporaneous signals must not prevent outcomes for already
+    # frozen picks from being regraded. Keep refresh failed; this job neither
+    # recovers nor creates signals, and checks out only trusted main data.
+    needs: refresh
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (needs.refresh.result == 'failure' && github.event_name != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
