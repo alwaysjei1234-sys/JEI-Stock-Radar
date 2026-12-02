@@ -9,6 +9,7 @@ on:
       - 'tests/test_android_update_notification.py'
       - 'tests/test_native_http_body_budget.py'
       - 'tests/test_native_refresh_queue.py'
+      - 'tests/test_native_mis_status.py'
       - '.github/workflows/android-debug.yml'
   push:
     paths:
@@ -52,6 +53,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_native_http_body_budget.py' -v
           python -m unittest discover -s tests -p 'test_native_refresh_queue.py' -v
+          python -m unittest discover -s tests -p 'test_native_mis_status.py' -v
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
       - name: Verify built APK identity
