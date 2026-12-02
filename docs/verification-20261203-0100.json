@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "started_at": "2026-12-03T00:58:26+08:00",
+  "recorded_at": "2026-12-03T01:02:21+08:00",
+  "main_before": "79aa6c9ed02905986709c071c01523cafec05120",
+  "main_after": "79aa6c9ed02905986709c071c01523cafec05120",
+  "source_fixes": 0,
+  "modified_source_files": [],
+  "modified_test_files": [],
+  "pr": null,
+  "merged": false,
+  "deployed": false,
+  "reason": "No new safely repairable source defect established. Missing contemporaneous signal evidence and original Android signer cannot be synthesized; historical rule mismatch remains fail-closed. No meaningless source/test commit created.",
+  "inspected_sources": [
+    "scripts/recover_pick_history.py",
+    "scripts/recover_mainline_paper.py",
+    ".github/workflows/build-apk.yml",
+    ".github/workflows/refresh-pick-validation.yml"
+  ],
+  "tested_sources": [
+    "tests/test_pick_history_recovery.py",
+    "tests/test_mainline_paper_recovery.py",
+    "tests/test_pick_refresh_workflow.py",
+    "tests/test_native_refresh_queue.py"
+  ],
+  "tests": {
+    "main_full": 1063,
+    "main_seconds": 22.488,
+    "node_smoke": "73/73",
+    "source_worktree_diff": "clean"
+  },
+  "actual_diagnosis": {
+    "pick_recovery": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "paper_recovery": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+    "sha256": {
+      "pick_history": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "strategy_performance": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+    },
+    "unchanged": true
+  },
+  "ci": {
+    "latest_pick_run": 46924036227,
+    "refresh_job": 143613510745,
+    "refresh_result": "failure: No contemporaneous verified mainline snapshot: 2026-12-01",
+    "archive_report_job": 143613599918,
+    "archive_report_result": "success; captured=false;595picks/568completed3day; report already current",
+    "android_release_run": 46922849461,
+    "android_release_job": 143609074033,
+    "android_release_result": "failure; Original V42 keystore credentials missing; refusing incompatible update",
+    "audit_rerun": 46909110837,
+    "audit_attempt": 2,
+    "audit_result": "success",
+    "audit_source": "ea0eeaefd1a18fd50c38f6fa6536be329ef0f247",
+    "audit_completed_utc": "2026-12-02T16:12:55Z",
+    "audit_is_latest_main": false
+  },
+  "alternatives_executed": [
+    "Read-only recover() and recover_checkout() both reproduced exact blockers, retaining original ledger hashes",
+    "Regraded existing frozen picks without capturing signals;595/568 and unchanged ledger",
+    "Replayed all main Python/JVM regressions and Node smoke; no formal device claim"
+  ],
+  "audit_artifact": {
+    "source": "ea0eeaefd1a18fd50c38f6fa6536be329ef0f247",
+    "run": "46909110837",
+    "attempt": "2",
+    "verified_files": 8,
+    "zip_sha256": "3fd42d2d11cf321bc77d28b1c0a851764a2c515c2567fefadd204f066deb8cf6",
+    "watchdog": {
+      "status": "STALE",
+      "reason": "heartbeat_expired",
+      "minutes_since_heartbeat": 7855.2,
+      "restart_possible": false,
+      "fallback": "github_actions",
+      "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+      "drive_access": "authenticated"
+    },
+    "resumable": {
+      "schema": 1,
+      "source_sha256": "3c9e5d65b68f80cf24c6c8409b755cb753570580f6f489c5c3a6c1daac607285",
+      "completed_groups": 5,
+      "total_groups": 5,
+      "complete": true,
+      "reused_groups": 5,
+      "checkpoint_recovery": null,
+      "independent_oos_verified": false,
+      "note": "Resumable observed aggregate computation, not independent OOS backtest."
+    }
+  },
+  "quotes": {
+    "official_day": "2026-12-02",
+    "valid": 1961,
+    "TWSE": 1089,
+    "TPEX": 872,
+    "last_checked_at": "2026-12-02 18:10",
+    "age_at_recording_minutes": 412,
+    "live": 0,
+    "meaning": "previous verified close, overnight; not a five-minute intraday acceptance"
+  },
+  "line": {
+    "updated_at": "2026-12-03T00:11:51+08:00",
+    "close": {
+      "date": "2026-12-02",
+      "edition": "close",
+      "checked_at": "2026-12-02T20:09:35+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46878244823/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T18:58:18+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/2",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "intraday": {
+      "date": "2026-12-03",
+      "edition": "intraday",
+      "checked_at": "2026-12-03T00:11:51+08:00",
+      "status": "blocked",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46923233698/attempts/1",
+      "reason_code": "live_gate"
+    },
+    "policy": {
+      "morning": {
+        "date": "2026-12-02",
+        "edition": "morning",
+        "checked_at": "2026-12-02T00:43:46+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46694646149",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      },
+      "close": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T15:54:23+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/1",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      }
+    },
+    "phone_delivery_verified": false
+  },
+  "android": {
+    "manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "assets": [
+      {
+        "name": "JEI_Stock_Radar_V3.apk",
+        "size": 2315398,
+        "digest": "sha256:d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8"
+      }
+    ],
+    "original_signer_missing": true,
+    "formal_ota_verified": false
+  },
+  "colab": {
+    "schema": 1,
+    "colab_status": "STALE",
+    "reason": "heartbeat_expired",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "fallback": "github_actions",
+    "restart_possible": false,
+    "requested_action": "inspect_colab_manually_actions_fallback_active",
+    "colab_task": {
+      "kind": "audit_observed_picks",
+      "task_id": "observed-2026-12-02-ff89b0e566642d209cd9a859b6faf4d1ba5c209def596757d21d61239441e704",
+      "official_day": "2026-12-02"
+    },
+    "colab_task_ack": null,
+    "colab_requested_audit": null,
+    "status_changed_at_utc": "2026-12-02T07:17:49.565927+00:00"
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "draft": true,
+    "route_tests": 7,
+    "full_tests": 1079,
+    "full_seconds": 19.141,
+    "source_changes": 0,
+    "model_runs": 0,
+    "enabled": false,
+    "checks": [
+      {
+        "name": "node-tests",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "name": "smoke",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "name": "hybrid-tests",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "name": "Vercel Preview Comments",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "name": "smoke",
+        "status": "completed",
+        "result": "success"
+      },
+      {
+        "name": "node-tests",
+        "status": "completed",
+        "result": "success"
+      }
+    ]
+  },
+  "formal_31": {
+    "pass_delta": 0,
+    "canonical_mapping_verified": false,
+    "target90_claim": false
+  },
+  "knowledge": {
+    "loaded_page_sequence": 70,
+    "core_read": [
+      "00_README.md",
+      "01_Collaboration.md",
+      "02_Technology_Index.md",
+      "03_Reusable_Tools.md",
+      "04_Engineering_Playbook.md"
+    ],
+    "latest_handoff": "libfile_dff8f2de4af481918b28631947fe2e2e",
+    "new_reusable_items": 0,
+    "coverage": "Existing fail-closed signal/paper recovery, signer gate, report-only recovery, JVM/native regressions and checkpoint/artifact identity reverified; no unrecorded reusable method established.",
+    "library_written": false,
+    "page_appended": false,
+    "reason": "Routine verification and repeated blockers do not qualify for duplicate knowledge/Page writes."
+  },
+  "next": "Original stable signer availability, contemporaneous Dec1 evidence, historical rule compatibility proof, and device acceptance remain outstanding."
+}
