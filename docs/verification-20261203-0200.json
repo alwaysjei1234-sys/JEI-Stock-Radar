@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "record_id": "StockRadar-OllamaCompare-fbf09a79",
+  "started_at": "2026-12-03T02:03:44+08:00",
+  "recorded_at": "2026-12-03T02:14:00+08:00",
+  "main_before": "79aa6c9ed02905986709c071c01523cafec05120",
+  "main_after": "79aa6c9ed02905986709c071c01523cafec05120",
+  "source_fixes": 0,
+  "modified_source_files": [],
+  "modified_test_files": [],
+  "new_pr": null,
+  "merged": false,
+  "deployed": false,
+  "main_reason": "No safe source fix established for absent contemporaneous Dec1 signal or missing original Android signer. Read code/logs and reproduced fail-closed errors; did not fabricate a bug or loosen gates.",
+  "inspected": [
+    "scripts/recover_pick_history.py",
+    "scripts/recover_mainline_paper.py",
+    "tools/jei_hybrid_jobs.py",
+    "tools/jei_hybrid_worker.py",
+    "tools/jei_hybrid_audit.py"
+  ],
+  "main_tests": {
+    "python": 1063,
+    "seconds": 17.99,
+    "node": "73/73"
+  },
+  "main_diagnosis": {
+    "pick_error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "paper_error": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+    "captured": false,
+    "picks": 595,
+    "completed_3day": 568,
+    "hashes": [
+      "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+    ],
+    "unchanged": true
+  },
+  "ci": {
+    "pick_run": 46924036227,
+    "pick_job": 143613510745,
+    "pick_error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "android_run": 46922849461,
+    "android_job": 143609074033,
+    "android_error": "Original V42 keystore credentials missing; refusing incompatible update",
+    "audit_rerun": 46922849539,
+    "audit_source": "0d3b682409e103c0e4a98add89449dbdfdf07189",
+    "rerun_observed_status": "queued",
+    "fresh_drive_probe_completed": false,
+    "previous_completed_audit": 46909110837,
+    "previous_completed_attempt": 2,
+    "previous_completed_utc": "2026-12-02T16:12:55Z",
+    "previous_source": "ea0eeaefd1a18fd50c38f6fa6536be329ef0f247"
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "draft": true,
+    "source_changes": 0,
+    "route_tests": 7,
+    "full_tests": 1079,
+    "full_seconds": 21.112,
+    "actual_model_calls": 4,
+    "structured_pass": "4/4;2per model",
+    "traditional_chinese_manual_pass": "4/4;2per model",
+    "count_accuracy_manual_pass": "4/4",
+    "clean_presentation": "4b2/2;8b1/2",
+    "persistent_cache_pass": "4/4, no extra model call",
+    "enabled": false,
+    "benchmark_path": "docs/ollama-benchmark-20261203-0200.json",
+    "benchmark_sha256": "fbf09a792810702ec91f1f66eb2bc2f0bbdb6750c743f5f9e9f3d44acad66939",
+    "cleanup": {
+      "stopped": true,
+      "returncode": 0
+    },
+    "limits": "Synthetic two cases per model only; not user PC, official stock returns, independent OOS or broad accuracy guarantee. 8B first summary contains trailing quote/comma despite parsable JSON. Initial cross-call loopback refusals were not counted as inference success."
+  },
+  "quotes": {
+    "date": "2026-12-02",
+    "valid": 1961,
+    "TWSE": 1089,
+    "TPEX": 872,
+    "checked_at": "2026-12-02 18:10",
+    "age_at02_14_minutes": 484,
+    "live": 0,
+    "meaning": "previous verified close; overnight, not five-minute intraday acceptance"
+  },
+  "line": {
+    "updated_at": "2026-12-03T00:11:51+08:00",
+    "close": {
+      "date": "2026-12-02",
+      "edition": "close",
+      "checked_at": "2026-12-02T20:09:35+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46878244823/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T18:58:18+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/2",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "intraday": {
+      "date": "2026-12-03",
+      "edition": "intraday",
+      "checked_at": "2026-12-03T00:11:51+08:00",
+      "status": "blocked",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46923233698/attempts/1",
+      "reason_code": "live_gate"
+    },
+    "policy": {
+      "morning": {
+        "date": "2026-12-02",
+        "edition": "morning",
+        "checked_at": "2026-12-02T00:43:46+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46694646149",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      },
+      "close": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T15:54:23+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/1",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      }
+    },
+    "phone_delivery_verified": false
+  },
+  "android": {
+    "manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "assets": [
+      {
+        "name": "JEI_Stock_Radar_V3.apk",
+        "size": 2315398,
+        "digest": "sha256:d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8"
+      }
+    ],
+    "signed_release_blocked": true,
+    "device_ota_verified": false
+  },
+  "colab": {
+    "schema": 1,
+    "colab_status": "STALE",
+    "reason": "heartbeat_expired",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "fallback": "github_actions",
+    "restart_possible": false,
+    "requested_action": "inspect_colab_manually_actions_fallback_active",
+    "colab_task": {
+      "kind": "audit_observed_picks",
+      "task_id": "observed-2026-12-02-ff89b0e566642d209cd9a859b6faf4d1ba5c209def596757d21d61239441e704",
+      "official_day": "2026-12-02"
+    },
+    "colab_task_ack": null,
+    "colab_requested_audit": null,
+    "status_changed_at_utc": "2026-12-02T07:17:49.565927+00:00"
+  },
+  "formal_31": {
+    "full_pass_delta": 0,
+    "canonical_mapping_verified": false,
+    "claim90": false
+  },
+  "knowledge": {
+    "results": [
+      {
+        "local_path": "/workspace/scratch/253d51555246/20261203-0212-StockRadar-Ollama-4B-8B-Comparison.md",
+        "purpose": "create_library_file",
+        "status": "succeeded",
+        "file_id": "file_00000000dad48212b5cd71dd0d100778",
+        "library_file_id": "libfile_910fb3bba2ec8191aad8a295384606a9",
+        "file_name": "20261203-0212-StockRadar-Ollama-4B-8B-Comparison.md",
+        "local_metadata_applied": true,
+        "path": "/JEI_Knowledge_Base/20261203-0212-StockRadar-Ollama-4B-8B-Comparison.md",
+        "current_version_number": 0
+      }
+    ]
+  },
+  "next": "Keep267source/226pilot distinct from signed OTA; complete original signer/device acceptance and frozen-signal/paper-rule evidence; expand isolated benchmark before any activation."
+}

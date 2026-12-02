@@ -1,0 +1,176 @@
+{
+  "status": "verified_synthetic_only",
+  "runtime_version": "0.40.19",
+  "runtime_sha256": "04debe59a42b00835bd60b34045f94d5611d75b169443e1b5ba6a16b6f2195d7",
+  "environment": "isolated cloud CPU, no GPU,9.7GiB reported memory; not user PC",
+  "models": {
+    "models": [
+      {
+        "name": "qwen3:8b",
+        "model": "qwen3:8b",
+        "modified_at": "2026-11-29T06:06:14.464937048+08:00",
+        "size": 5225388164,
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "8.2B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 40960,
+          "embedding_length": 4096,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "tools",
+          "thinking"
+        ]
+      },
+      {
+        "name": "qwen3:4b",
+        "model": "qwen3:4b",
+        "modified_at": "2026-11-29T05:08:56.696574408+08:00",
+        "size": 2497293931,
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "4.0B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 2560,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "tools",
+          "thinking"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "model": "qwen3:4b",
+      "case": "positive",
+      "synthetic_only": true,
+      "input_sha256": "7ec84396ea5ee0ca1a16d6f6e46b157a3b9123da5c6931f5e9800615b93f0e7f",
+      "seconds": 21.301,
+      "repeat_seconds": 0.005,
+      "status": "local_model_returned_unverified_text",
+      "source": "model",
+      "repeat_source": "cache",
+      "calls": 1,
+      "observed": {
+        "task_id": "observed-2026-11-26-57eb6e99bf5fcd416b1fe2784c19d3e81a3acc34b0d99330758e463702c89f1b",
+        "status": "completed",
+        "observed_only": true,
+        "eligible_aggregates": 1,
+        "underperforming_aggregates": 0
+      },
+      "narrative": "AI 未驗證摘要：樣本門檻內僅有1組觀察群組，且無群組未達預設基準。注意：此為非獨立樣本外回測結果，僅提供基礎統計摘要。\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+      "cache_pass": true,
+      "manual_review": {
+        "structured_json_valid": true,
+        "traditional_chinese": true,
+        "aggregate_counts_correct": true,
+        "clean_presentation": true
+      }
+    },
+    {
+      "model": "qwen3:4b",
+      "case": "weak",
+      "synthetic_only": true,
+      "input_sha256": "cc41f2c94232e2e064e038791722ed64360d742ddf9ea4c0b0019e4b9db6984f",
+      "seconds": 14.189,
+      "repeat_seconds": 0.001,
+      "status": "local_model_returned_unverified_text",
+      "source": "model",
+      "repeat_source": "cache",
+      "calls": 1,
+      "observed": {
+        "task_id": "observed-2026-11-26-c2a2e90524d5ebca1191fc780c3b656891f6e8ca9bb0e96aae5c325c6bf2cd36",
+        "status": "completed",
+        "observed_only": true,
+        "eligible_aggregates": 2,
+        "underperforming_aggregates": 2
+      },
+      "narrative": "AI 未驗證摘要：樣本中2組觀察群組達門檻，但有2組未達預設基準。注意：此為非獨立樣本外回測結果，不提供買賣建議。\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+      "cache_pass": true,
+      "manual_review": {
+        "structured_json_valid": true,
+        "traditional_chinese": true,
+        "aggregate_counts_correct": true,
+        "clean_presentation": true
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "case": "positive",
+      "synthetic_only": true,
+      "input_sha256": "7ec84396ea5ee0ca1a16d6f6e46b157a3b9123da5c6931f5e9800615b93f0e7f",
+      "seconds": 40.894,
+      "repeat_seconds": 0.008,
+      "status": "local_model_returned_unverified_text",
+      "source": "model",
+      "repeat_source": "cache",
+      "calls": 1,
+      "observed": {
+        "task_id": "observed-2026-11-26-57eb6e99bf5fcd416b1fe2784c19d3e81a3acc34b0d99330758e463702c89f1b",
+        "status": "completed",
+        "observed_only": true,
+        "eligible_aggregates": 1,
+        "underperforming_aggregates": 0
+      },
+      "narrative": "AI 未驗證摘要：達樣本門檻的觀察群組數為1，未達預設基準的群組數為0。”,\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+      "cache_pass": true,
+      "manual_review": {
+        "structured_json_valid": true,
+        "traditional_chinese": true,
+        "aggregate_counts_correct": true,
+        "clean_presentation": false
+      }
+    },
+    {
+      "model": "qwen3:8b",
+      "case": "weak",
+      "synthetic_only": true,
+      "input_sha256": "cc41f2c94232e2e064e038791722ed64360d742ddf9ea4c0b0019e4b9db6984f",
+      "seconds": 29.421,
+      "repeat_seconds": 0.001,
+      "status": "local_model_returned_unverified_text",
+      "source": "model",
+      "repeat_source": "cache",
+      "calls": 1,
+      "observed": {
+        "task_id": "observed-2026-11-26-c2a2e90524d5ebca1191fc780c3b656891f6e8ca9bb0e96aae5c325c6bf2cd36",
+        "status": "completed",
+        "observed_only": true,
+        "eligible_aggregates": 2,
+        "underperforming_aggregates": 2
+      },
+      "narrative": "AI 未驗證摘要：達樣本門檻的觀察群組有2個，未達預設基準的群組也有2個。\n公開觀察統計；不是獨立樣本外回測或實盤績效。",
+      "cache_pass": true,
+      "manual_review": {
+        "structured_json_valid": true,
+        "traditional_chinese": true,
+        "aggregate_counts_correct": true,
+        "clean_presentation": true
+      }
+    }
+  ],
+  "server_cleanup": {
+    "stopped": true,
+    "returncode": 0
+  },
+  "limits": "2cases/model only; no real stock returns/OOS/live decision;8B first response contains trailing quote/comma inside summary string",
+  "source_changes": 0
+}
