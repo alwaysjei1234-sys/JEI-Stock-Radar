@@ -22,6 +22,58 @@ def target_months(asof, depth=3):
     return months
 
 
+def month_state(path, code, month, asof, needed):
+    """Scheduling only. The publication validator still verifies official prices."""
+    if not path.exists():
+        return "missing"
+    try:
+        old=json.loads(path.read_text(encoding="utf-8"))
+        if not (old.get("code")==code and old.get("market")=="TWSE"
+                and old.get("adjusted_for_corporate_actions") is False
+                and old.get("ohlcv_units",{}).get("volume")=="shares"
+                and isinstance(old.get("ohlcv"),list) and old["ohlcv"]):
+            return "blocked"
+        present={c.get("date") for c in old["ohlcv"]}
+        latest=max((str(d or "") for d in present),default="")
+        if needed<=present and (month!=asof.strftime("%Y%m") or latest>=asof.isoformat()):
+            return "complete"
+        return "refresh"
+    except (OSError,ValueError,AttributeError,TypeError):
+        return "blocked"
+
+
+def select_codes(codes, months, output_dir, asof, required_dates, max_codes):
+    """Finish near-ready histories while reserving a lane for undercovered names.
+
+    Complete or manually blocked symbols cannot consume a request slot.
+    The original per-run request budget and rate limits are unchanged.
+    """
+    if not codes:
+        return []
+    start=asof.toordinal()%len(codes)
+    rotated=codes[start:]+codes[:start]
+    progress=[]
+    for code in rotated:
+        states=[month_state(output_dir/f"{code}-{month}.json",code,month,asof,
+                            required_dates.get((code,month),set())) for month in months]
+        requests=sum(x in ("missing","refresh") for x in states)
+        if not requests:
+            continue
+        progress.append((code,states.count("complete"),states.count("blocked"),requests))
+    # Alternate three completion slots with one exploration slot. Ties retain
+    # the calendar rotation, and already-selected names are removed.
+    finishing=sorted(progress,key=lambda x:(x[2]>0,-x[1],x[3]))
+    exploring=sorted(progress,key=lambda x:(x[2]>0,x[1],x[3]))
+    selected=[]
+    while len(selected)<max_codes:
+        lane=exploring if len(selected)%4==3 else finishing
+        candidate=next((x[0] for x in lane if x[0] not in selected),None)
+        if candidate is None:
+            break
+        selected.append(candidate)
+    return selected
+
+
 def run(system_path, output_dir, max_codes=8, pause=4, depth=3, max_requests=36):
     if not 1<=max_requests<=36 or pause<3:
         raise ValueError('request cap 1..36; pause >=3 seconds')
@@ -60,20 +112,8 @@ def run(system_path, output_dir, max_codes=8, pause=4, depth=3, max_requests=36)
     output_dir=Path(output_dir)
     output_dir.mkdir(parents=True,exist_ok=True)
     fetched=0
-    # Prioritize incomplete OHLCV coverage before symbols already represented
-    # by verified chart cards; preserve strict official-close reconciliation.
-    verified_codes={str(row.get("code","")) for rows in patterns.get("signals",{}).values()
-                    for row in rows if row.get("ohlcv_source_verified") is True}
-    # Prefer symbols with the fewest already verified month files. A fixed
-    # trading-date rotation can repeatedly revisit the same eight names during
-    # a holiday or stale close, leaving the remaining watchlist uncovered.
-    # Rotate ties deterministically so coverage improves on every scheduled run.
-    if codes:
-        start=asof.toordinal()%len(codes)
-        rotated=codes[start:]+codes[:start]
-        months=target_months(asof,depth)
-        codes=sorted(rotated,key=lambda code:(code in verified_codes,sum(
-            (output_dir/f"{code}-{month}.json").exists() for month in months)))[:max_codes]
+    months=target_months(asof,depth)
+    codes=select_codes(codes,months,output_dir,asof,required_dates,max_codes)
     print(json.dumps({"status":"backfill_plan","data_date":asof.isoformat(),
                       "watchlist_codes":len(set(str(row.get("code",""))
                           for rows in patterns.get("signals",{}).values() for row in rows)),
