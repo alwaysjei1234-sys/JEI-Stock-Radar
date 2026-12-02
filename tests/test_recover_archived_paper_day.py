@@ -2,9 +2,12 @@
 import copy
 import json
 import tempfile
+from datetime import datetime
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
+from scripts import recover_archived_paper_day as recovery
 from scripts.recover_archived_paper_day import recover_pending
 from scripts.update_paper_performance import initial_state
 
@@ -73,6 +76,68 @@ class RecoverArchivedPaperDayTests(unittest.TestCase):
                 recover_pending(state, snap_dir, close_dir)
             self.assertEqual(state, before)
 
+    def test_main_hands_a_sparse_archive_gap_to_verified_mainline_recovery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            state, snap_dir, close_dir = self.prepare(root)
+            # DAY2's dated snapshot is missing, but a later snapshot exists.
+            # Verified mainline recovery must get a chance to fill that gap.
+            (snap_dir / f"{DAY2}.json").unlink()
+            later = "2026-10-27"
+            (snap_dir / f"{later}.json").write_text(
+                json.dumps(snapshot(later, later + " 20:22")), encoding="utf-8")
+            (close_dir / f"{later}.json").write_text(
+                json.dumps(archive(later, 107)), encoding="utf-8")
+            state_path = root / "state.json"
+            original = json.dumps(state)
+            state_path.write_text(original, encoding="utf-8")
+            def fallback(current):
+                self.assertEqual(current, state)
+                from scripts.recover_mainline_paper import recover
+                prices = recovery.load_close_history(close_dir)
+                sources = []
+                for day in (DAY2, later):
+                    feed = recovery.archived_feed(snapshot(day, day + " 20:22"), prices)
+                    sources.append({"sha": "a" * 40, "blob": "b" * 40,
+                                    "feed": feed, "committed_at": day + "T21:00:00+08:00"})
+                result, proof = recover(current, prices, sources,
+                                        datetime(2026, 10, 28, 22, tzinfo=recovery.TZ),
+                                        reader=lambda source: prices)
+                self.assertTrue(all(item["qualified_oos"] is False for item in proof))
+                return result, proof
+            real_pending = recovery.recover_pending
+            def pending(current, **kwargs):
+                return real_pending(current, snap_dir, close_dir, **kwargs)
+            with patch.object(recovery, "STATE_PATH", state_path), \
+                    patch.object(recovery, "recover_pending", side_effect=pending), \
+                    patch("scripts.recover_mainline_paper.recover_checkout", side_effect=fallback) as verified:
+                recovery.main()
+            verified.assert_called_once()
+            self.assertEqual(json.loads(state_path.read_text())["last_processed_day"], later)
+
+    def test_main_keeps_state_bytes_when_verified_gap_recovery_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            state, snap_dir, close_dir = self.prepare(root)
+            later = "2026-10-27"
+            (snap_dir / f"{DAY2}.json").unlink()
+            (snap_dir / f"{later}.json").write_text(
+                json.dumps(snapshot(later, later + " 20:22")), encoding="utf-8")
+            (close_dir / f"{later}.json").write_text(json.dumps(archive(later,107)),encoding="utf-8")
+            state_path = root / "state.json"
+            original = json.dumps(state)
+            state_path.write_text(original, encoding="utf-8")
+            real_pending = recovery.recover_pending
+            def pending(current, **kwargs):
+                return real_pending(current, snap_dir, close_dir, **kwargs)
+            with patch.object(recovery, "STATE_PATH", state_path), \
+                    patch.object(recovery, "recover_pending", side_effect=pending), \
+                    patch("scripts.recover_mainline_paper.recover_checkout", side_effect=ValueError("Historical strategy rules differ")) as verified:
+                with self.assertRaisesRegex(ValueError, "Historical strategy rules differ"):
+                    recovery.main()
+            verified.assert_called_once()
+            self.assertEqual(state_path.read_text(), original)
+
     def test_refuses_wrong_capture_date_or_preclose_time(self):
         with tempfile.TemporaryDirectory() as temp:
             state, snap_dir, close_dir = self.prepare(Path(temp))
@@ -81,6 +146,8 @@ class RecoverArchivedPaperDayTests(unittest.TestCase):
             before = copy.deepcopy(state)
             with self.assertRaises(ValueError):
                 recover_pending(state, snap_dir, close_dir)
+            with self.assertRaises(ValueError):
+                recover_pending(state, snap_dir, close_dir, stop_at_gap=True)
             self.assertEqual(state, before)
 
 
