@@ -134,7 +134,10 @@ def twse_margin_rows(rows: list[dict[str, Any]], market_date: str | None) -> dic
         short = number(row.get("融券今日餘額"))
         quota = number(row.get("融資限額"))
         result[code] = {
-            "name": row.get("股票名稱"), "marketDate": market_date,
+            # MI_MARGN OpenAPI has no independently verified session date.
+            # The price-feed date is context, never evidence of margin freshness.
+            "name": row.get("股票名稱"), "marketDate": None,
+            "dateVerified": False, "dateBasis": "undated_official_response",
             "marginBuyBalance": buy,
             "marginBuyChange": buy - buy_prev if buy is not None and buy_prev is not None else None,
             "marginShortBalance": short,
@@ -154,6 +157,7 @@ def tpex_margin_rows(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         quota = number(row.get("MarginPurchaseQuota"))
         result[code] = {
             "name": row.get("CompanyName"), "marketDate": roc_date(row.get("Date")),
+            "dateVerified": roc_date(row.get("Date")) is not None, "dateBasis": "source_row",
             "marginBuyBalance": buy,
             "marginBuyChange": buy - previous if buy is not None and previous is not None else None,
             "marginShortBalance": number(row.get("ShortSaleBalance")),
@@ -170,7 +174,8 @@ def tpex_sbl_rows(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         code = str(row.get("SecuritiesCompanyCode", "")).strip().upper()
         if code:
             result[code] = {
-                "marketDate": roc_date(row.get("Date")),
+                "sblMarketDate": roc_date(row.get("Date")),
+                "sblDateVerified": roc_date(row.get("Date")) is not None,
                 "sblShortBalance": number(row.get("SecuritiesBorrowingBalanceOfTheMarketDay")),
                 "marginShortSaleBalance": number(row.get("SaleBalanceOfTheMarketDay")),
             }

@@ -65,7 +65,14 @@
     if (!market) return { market: null, revenue: null, margin: null, valuation: null, status: '免費官方 feed 未收錄此代號，請先確認股票市場別。' };
     const record = feed.markets[market][ticker];
     const revenue = record.revenue || null;
-    const margin = record.margin || null;
+    const rawMargin = record.margin || null;
+    // Legacy listed margin inherited the price snapshot date; legacy OTC
+    // combined records may instead contain a borrowing date. Neither proves
+    // a margin session. Preserve values for reference, not date-based signals.
+    const margin = rawMargin ? { ...rawMargin,
+      marketDate: rawMargin.dateVerified === true ? rawMargin.marketDate :
+        (market === 'otc' && rawMargin.dateVerified == null && rawMargin.sblShortBalance == null && rawMargin.marginShortSaleBalance == null ? rawMargin.marketDate : null),
+      sblMarketDate: rawMargin.sblDateVerified === true ? rawMargin.sblMarketDate : null } : null;
     const valuation = record.valuation || null;
     const financials = record.financials || null;
     const revenueFreshness = freshness(revenue && revenue.publishedAt, today, 45);
@@ -467,7 +474,7 @@
       if (evidence && evidence.margin) {
         const item = evidence.margin;
         parts.push(`融資餘額 ${item.marginBuyBalance ?? '缺值'}｜日增減 ${item.marginBuyChange ?? '缺值'}｜融券餘額 ${item.marginShortBalance ?? '缺值'}｜融資使用率 ${item.marginUsagePct == null ? '缺值' : `${item.marginUsagePct}%`}｜資料日 ${item.marketDate || '未知'}${evidence.marginFreshness.state === 'dated' ? '' : '（過期／未驗證）'}`);
-        if (item.sblShortBalance != null) parts.push(`借券賣出餘額 ${item.sblShortBalance}｜借券資料日 ${item.marketDate || '未知'}`);
+        if (item.sblShortBalance != null) parts.push(`借券賣出餘額 ${item.sblShortBalance}｜借券資料日 ${item.sblMarketDate || '未知'}${freshness(item.sblMarketDate, today).state === 'dated' ? '' : '（過期／未驗證）'}`);
       }
       if (evidence && evidence.valuation) {
         const item = evidence.valuation;

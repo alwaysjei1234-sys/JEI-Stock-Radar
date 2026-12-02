@@ -198,3 +198,15 @@ assert.equal(research.workingCapitalFor(retainedFeed,'6150','2026-11-12'),null);
 retainedFeed.records['6150'].source_revalidated=true;
 assert.equal(research.workingCapitalFor(retainedFeed,'6150','2026-11-04'),null,'cached content cannot claim current validation');
 console.log('PASS retained financial filing: dated read-only display, no new reminders, expiry and provenance flags');
+
+// Legacy or mismatched chip sources cannot inherit a price/borrowing date.
+const marginFixture=(market,margin)=>({schemaVersion:1,markets:{[market]:{'6488':{margin}}}});
+let chip=research.lookupFreeEvidence(marginFixture('listed',{marketDate:'2026-12-02',marginBuyBalance:10}),'6488','2026-12-02');
+assert.equal(chip.marginFreshness.state,'unverified');
+assert.equal(chip.margin.marginBuyBalance,10);
+chip=research.lookupFreeEvidence(marginFixture('otc',{marketDate:'2026-12-02',marginBuyBalance:10,sblShortBalance:20}),'6488','2026-12-02');
+assert.equal(chip.marginFreshness.state,'unverified');
+assert.equal(chip.margin.sblMarketDate,null);
+chip=research.lookupFreeEvidence(marginFixture('otc',{marketDate:'2026-12-01',dateVerified:true,sblMarketDate:'2026-12-02',sblDateVerified:true,marginBuyBalance:10,sblShortBalance:20}),'6488','2026-12-02');
+assert.equal(chip.margin.marketDate,'2026-12-01');
+assert.equal(chip.margin.sblMarketDate,'2026-12-02');
