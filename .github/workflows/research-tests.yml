@@ -97,11 +97,11 @@ jobs:
       - name: Shared strategy quality wiring (home, AI, paper, cash)
         run: node tests/strategy_integration.test.cjs
       - name: Preview a regraded frozen report in PR checkout
-        # Pull requests can contain an official close archive newer than the
-        # published report. Validate the production repricer on that snapshot
-        # without altering the immutable ledger or publishing any data. Main
-        # branch runs MUST still fail if the committed report is out of date.
-        if: github.event_name == 'pull_request'
+        # Isolated PR and feature-branch checkouts can contain an official
+        # close archive newer than the published report. Verify the production
+        # repricer without altering the immutable ledger or publishing data.
+        # The main branch must still fail if its committed report is outdated.
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')
         shell: bash
         run: |
           set -euo pipefail
