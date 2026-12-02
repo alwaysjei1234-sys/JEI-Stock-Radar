@@ -4,12 +4,14 @@ on:
     paths:
       - 'scripts/update_system.py'
       - 'tests/test_market_json_budget.py'
+      - 'tests/test_midnight_archive_recovery.py'
       - '.github/workflows/market-json-budget-tests.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/update_system.py'
       - 'tests/test_market_json_budget.py'
+      - 'tests/test_midnight_archive_recovery.py'
       - '.github/workflows/market-json-budget-tests.yml'
 permissions:
   contents: read
@@ -28,3 +30,4 @@ jobs:
           python -m unittest discover -s tests -p 'test_tpex*.py' -v
           python -m unittest discover -s tests -p 'test_update_system_recovery.py' -v
           python -m unittest discover -s tests -p 'test_mis*.py' -v
+          python -m unittest discover -s tests -p 'test_midnight_archive_recovery.py' -v
