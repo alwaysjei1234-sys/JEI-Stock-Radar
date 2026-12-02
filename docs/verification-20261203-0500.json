@@ -1,0 +1,528 @@
+{
+  "status": "PARTIAL",
+  "started_at_taipei": "2026-12-03T05:03:14+08:00",
+  "evidence_asof_taipei": "2026-12-03T05:09:22+08:00",
+  "main_before": "a8d95e1007c8215a97a002dc1a17d44b75eb1dcd",
+  "source_commit": "4539b08661d7dd5e0fb35441a0241a3d4b640bc5",
+  "merged_commit": "2dd15ebe3d80ee25072b067c6668b79511561a12",
+  "main_after": "85f6475f8ea3fd926051c725650627c081f04e72",
+  "source_repairs": 1,
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/269",
+  "merged": true,
+  "formal_apk_deployed": false,
+  "files_changed": [
+    "app/src/main/java/com/jei/stockradar/RiskWorker.java",
+    "tests/test_android_risk_gate.py"
+  ],
+  "root_cause": "An individually fresh positive-volume row with c=2330 but ch=2603.tw passed trustedExecutedTrade and the batch admission filter. Cross-row ambiguity detection did not validate a lone instrument identity.",
+  "fix": "Require an allowed 4–6 digit optionally suffixed stock/ETF code, tse/otc exchange and ch==code+'.tw' before existing date/time/price/volume validation.",
+  "red": "Production JVM admission failed: standalone mismatched instrument admitted to holding alerts",
+  "tests": {
+    "full_python": {
+      "passed": 1063,
+      "seconds": 13.661
+    },
+    "frontend_smoke": {
+      "passed": 73,
+      "total": 73
+    },
+    "native_gate": {
+      "passed": 1,
+      "seconds": 0.871
+    },
+    "independent_source_native": {
+      "passed": 1,
+      "seconds": 1.17,
+      "source": "4539b08661d7dd5e0fb35441a0241a3d4b640bc5"
+    },
+    "merged_native": {
+      "passed": 1,
+      "seconds": 0.931,
+      "source": "2dd15ebe3d80ee25072b067c6668b79511561a12"
+    },
+    "diff_check": "passed"
+  },
+  "contract_note": "A mismatched channel is invalid at admission and no longer counts as a second trusted conflicting observation. Regression still rejects standalone mismatch, prevents invalid identity from displacing valid quotes, and retains conflicts between independently admissible tse/otc observations.",
+  "pr_ci": [
+    {
+      "name": "Vercel Preview Comments",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/runs/143784176158"
+    },
+    {
+      "name": "node-tests",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970686475/job/143784151033"
+    },
+    {
+      "name": "smoke",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970686429/job/143784150284"
+    },
+    {
+      "name": "build-debug",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970686538/job/143784150248"
+    },
+    {
+      "name": "smoke",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970675434/job/143784118420"
+    },
+    {
+      "name": "node-tests",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970674977/job/143784114489"
+    },
+    {
+      "name": "build-debug",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970674976/job/143784113932"
+    }
+  ],
+  "merged_ci": [
+    {
+      "name": "tests",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971106112/job/143785802559"
+    },
+    {
+      "name": "policy-tests",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971106058/job/143785788533"
+    },
+    {
+      "name": "generate",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971106058/job/143785714360"
+    },
+    {
+      "name": "recover",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971106112/job/143785714155"
+    },
+    {
+      "name": "policy-tests",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971070595/job/143785653538"
+    },
+    {
+      "name": "recover",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971070345/job/143785588105"
+    },
+    {
+      "name": "tests",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971070345/job/143785587453"
+    },
+    {
+      "name": "generate",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971070595/job/143785586267"
+    },
+    {
+      "name": "optional_colab_review",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998480/job/143785529232"
+    },
+    {
+      "name": "publish_coordination",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998480/job/143785525670"
+    },
+    {
+      "name": "restore-verified-v42",
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998653/job/143785301314"
+    },
+    {
+      "name": "node-tests",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998484/job/143785299117"
+    },
+    {
+      "name": "build",
+      "status": "completed",
+      "result": "failure",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998653/job/143785299090"
+    },
+    {
+      "name": "smoke",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998595/job/143785298691"
+    },
+    {
+      "name": "build-debug",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998561/job/143785298435"
+    },
+    {
+      "name": "audit",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46970998480/job/143785298263"
+    }
+  ],
+  "debug_artifact": {
+    "id": 15652629071,
+    "run": 46970686538,
+    "source": "4539b08661d7dd5e0fb35441a0241a3d4b640bc5",
+    "zip_sha256": "c32e02de7f4f3f82a2fbf2b1ae07a9773a37b22ade264dea1e8a4a3828fad6e8",
+    "crc_ok": true,
+    "apks": [
+      {
+        "name": "app-debug.apk",
+        "bytes": 2320946,
+        "sha256": "e83a09359818129be1e0a7afc62fba7dc6b440fca32c5b85e870bef02c4a7886"
+      }
+    ]
+  },
+  "formal_apk": {
+    "run": 46970998653,
+    "job": 143785299090,
+    "result": "failure",
+    "error": "Original V42 keystore credentials missing; refusing incompatible update. Never generate another signer.",
+    "stable": [
+      {
+        "name": "JEI_Stock_Radar_V3.apk",
+        "size": 2315398,
+        "digest": "sha256:d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk"
+      }
+    ],
+    "current_fix_in_stable_apk": false,
+    "device_ota_verified": false
+  },
+  "quotes": {
+    "official_day": "2026-12-02",
+    "checked_at": "2026-12-02 18:10",
+    "valid_close_count": 1961,
+    "live_count": 0,
+    "refresh_age_minutes": 659.4,
+    "intraday_trade_delay_verified": false,
+    "note": "Overnight closed reference; this age is not an intraday five-minute acceptance result."
+  },
+  "line": {
+    "schema": 1,
+    "updated_at": "2026-12-03T05:08:43+08:00",
+    "editions": {
+      "morning": {
+        "date": "2026-11-30",
+        "edition": "morning",
+        "checked_at": "2026-11-30T09:45:26+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46336729759",
+        "http_status": 200,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-30",
+          "edition": "morning",
+          "checked_at": "2026-11-30T09:45:26+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46336729759",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "close": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T20:09:35+08:00",
+        "status": "already_accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46878244823/attempts/1",
+        "http_status": 409,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-12-02",
+          "edition": "close",
+          "checked_at": "2026-12-02T18:58:18+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/2",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday": {
+        "date": "2026-12-03",
+        "edition": "intraday",
+        "checked_at": "2026-12-03T05:08:43+08:00",
+        "status": "blocked",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46971070345/attempts/1",
+        "reason_code": "live_gate"
+      },
+      "intraday_risk": {
+        "date": "2026-12-02",
+        "edition": "intraday_risk",
+        "checked_at": "2026-12-02T13:08:03+08:00",
+        "status": "already_accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46814838954",
+        "http_status": 409,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-12-02",
+          "edition": "intraday_risk",
+          "checked_at": "2026-12-02T13:06:43+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46796086554",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday_momentum": {
+        "date": "2026-11-30",
+        "edition": "intraday_momentum",
+        "checked_at": "2026-11-30T09:49:17+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46336729828",
+        "http_status": 200,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-30",
+          "edition": "intraday_momentum",
+          "checked_at": "2026-11-30T09:49:17+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46336729828",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday_index": {
+        "date": "2026-12-02",
+        "edition": "intraday_index",
+        "checked_at": "2026-12-02T17:53:26+08:00",
+        "status": "no_alert",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46855533663/attempts/1",
+        "reason_code": "market_closed_or_outside_window"
+      }
+    },
+    "policy_checks": {
+      "morning": {
+        "date": "2026-12-02",
+        "edition": "morning",
+        "checked_at": "2026-12-02T00:43:46+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46694646149",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      },
+      "close": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T15:54:23+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/1",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      }
+    }
+  },
+  "colab": {
+    "schema": 1,
+    "colab_status": "STALE",
+    "reason": "heartbeat_expired",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "fallback": "github_actions",
+    "restart_possible": false,
+    "requested_action": "inspect_colab_manually_actions_fallback_active",
+    "colab_task": {
+      "kind": "audit_observed_picks",
+      "task_id": "observed-2026-12-02-ff89b0e566642d209cd9a859b6faf4d1ba5c209def596757d21d61239441e704",
+      "official_day": "2026-12-02"
+    },
+    "colab_task_ack": null,
+    "colab_requested_audit": null,
+    "status_changed_at_utc": "2026-12-02T07:17:49.565927+00:00"
+  },
+  "actions_compute": {
+    "run": 46970998480,
+    "result": "success",
+    "id": 15655890507,
+    "zip_sha256": "85d6500bad13588c93ba28783177554a9d9af1c95bf0f31128d360aca43b744c",
+    "crc_ok": true,
+    "manifest": {
+      "schema": 1,
+      "provider": "github_actions",
+      "event": "push",
+      "run_id": "46970998480",
+      "run_attempt": "1",
+      "source_commit": "2dd15ebe3d80ee25072b067c6668b79511561a12",
+      "files": {
+        "colab_watchdog.json": {
+          "sha256": "7280d78ea2ce791a7fddb4dc933596b32f296fc462186e769ab29bf6fff9d71f",
+          "bytes": 310
+        },
+        "compute_provenance.json": {
+          "sha256": "fcbb0ecf797328ea44df0eb4b6f01a452598da01c960ae1f98c482a717ff14de",
+          "bytes": 920
+        },
+        "jei_audit.json": {
+          "sha256": "02b1c08d3300540a4fbf0145d52e4ae71fc802afd363662327e19743c160e1b6",
+          "bytes": 896
+        },
+        "jei_observed_compute.json": {
+          "sha256": "37efa6308b02c4e8f072d1a943ff8524fd14dbf1a5e579d14df6cc099413bc9f",
+          "bytes": 6487
+        },
+        "observed_checkpoint.json": {
+          "sha256": "e9206b6eed200ee57f093744a8ec11cbe9406d6a7e9aa13cb7e7580ee8f90374",
+          "bytes": 6943
+        },
+        "pick_quality.json": {
+          "sha256": "577e7f16d836be64fc0ab62c5a0932ebc1f4537b51b1e15bb5e98221ddeee7ee",
+          "bytes": 6132
+        },
+        "resumable_observed.json": {
+          "sha256": "ee7811798e930f310d57296db8b36b0badd569871e60b2bebf0018a310f5efe4",
+          "bytes": 6262
+        },
+        "working_31_item_checklist.json": {
+          "sha256": "84f9fcba45298dc50bdba7e80ac1ba9b9bf4aecb88f1d835dcf65c85b865fcce",
+          "bytes": 5356
+        }
+      },
+      "missing": []
+    },
+    "checks": {
+      "colab_watchdog.json": true,
+      "compute_provenance.json": true,
+      "jei_audit.json": true,
+      "jei_observed_compute.json": true,
+      "observed_checkpoint.json": true,
+      "pick_quality.json": true,
+      "resumable_observed.json": true,
+      "working_31_item_checklist.json": true
+    },
+    "watchdog": {
+      "status": "STALE",
+      "reason": "heartbeat_expired",
+      "minutes_since_heartbeat": 8150.9,
+      "restart_possible": false,
+      "fallback": "github_actions",
+      "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+      "drive_access": "authenticated"
+    },
+    "resume": {
+      "schema": 1,
+      "source_sha256": "3c9e5d65b68f80cf24c6c8409b755cb753570580f6f489c5c3a6c1daac607285",
+      "completed_groups": 5,
+      "total_groups": 5,
+      "complete": true,
+      "reused_groups": 5,
+      "checkpoint_recovery": null,
+      "independent_oos_verified": false,
+      "note": "Resumable observed aggregate computation, not independent OOS backtest."
+    }
+  },
+  "recovery_diagnostics": {
+    "pick": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "paper": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+    "picks": 595,
+    "completed3": 568,
+    "captured": false,
+    "hashes": {
+      "remote/pick_history.json": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "remote/strategy_performance.json": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+    },
+    "unchanged": true
+  },
+  "pick_refresh_failure": {
+    "run": 46959724906,
+    "job": 143743997345,
+    "error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "fallback_report_job": 143744184354,
+    "fallback_result": "success"
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "draft": true,
+    "enabled": false,
+    "source_changes": 0,
+    "model_calls_this_run": 0,
+    "route_tests": 7,
+    "full_tests": 1079,
+    "seconds": 12.293
+  },
+  "acceptance31": {
+    "complete_pass_added": 0,
+    "complete_pass_removed": 0,
+    "canonical_mapping_verified": false,
+    "percent": null
+  },
+  "knowledge": {
+    "page_loaded_sequence": 73,
+    "core_documents_read": [
+      "00_README.md",
+      "01_Collaboration.md",
+      "02_Technology_Index.md",
+      "03_Reusable_Tools.md",
+      "04_Engineering_Playbook.md"
+    ],
+    "prior_specific_record_read": "libfile_b861613c41e48191a09f6ad61531f552",
+    "new_record_id": "StockRadar-AndroidIdentity-4539b086",
+    "new_library_file_id": "libfile_a07d92ee14488191bf8297c36d33bb88",
+    "path": "/JEI_Knowledge_Base/20261203-0508-StockRadar-Android-Trade-Identity.md",
+    "saved": true,
+    "local_metadata_applied": true,
+    "readback_id_verified": true,
+    "unfilled_scope": [
+      "canonical31 mapping",
+      "real device and original signing",
+      "contemporaneous signal gap",
+      "paper rule compatibility"
+    ]
+  },
+  "limits": [
+    "No production misalert claimed; tests use synthetic public quote shapes.",
+    "Exchange validation is an allowed-value gate, not an independent official security-master proof of exchange membership.",
+    "No alert thresholds, endpoints, version, signer, permissions or formal data changed.",
+    "JVM/Debug compilation does not prove device notification receipt or OTA.",
+    "No independent OOS, trading orders, personal holding transfer, paid service, new schedule or model activation."
+  ],
+  "next_blockers": [
+    "Original V42 signer and device OTA/notification acceptance",
+    "2026-12-01 contemporaneous frozen signal evidence",
+    "Historical paper rule compatibility",
+    "Intraday five-minute sustained acceptance",
+    "Canonical31 evidence mapping"
+  ]
+}
