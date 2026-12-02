@@ -32,17 +32,23 @@ def fetch_public_picks():
     with build_opener(NoRedirect()).open(request, timeout=20) as response:
         return read_response(response, deadline, MAX_BYTES)
 
+def _receipt_identity(result):
+    if not isinstance(result, dict):
+        raise ValueError("invalid receipt object")
+    identity = dict(result)
+    if identity.get("narrative_source") == "cache":
+        identity["narrative_source"] = "model"
+    return json.dumps(identity, sort_keys=True, ensure_ascii=False,
+                      allow_nan=False, separators=(",", ":")).encode()
+
 def atomic_receipt(folder, result):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     suffix = "-summary" if "narrative" in result else "-deterministic"
     # The task identifies input data, not the implementation/model result.
     # Keep changed outputs distinct while reconnects reuse the first receipt.
-    identity = dict(result)
-    if identity.get("narrative_source") == "cache":
-        identity["narrative_source"] = "model"
-    digest = hashlib.sha256(json.dumps(identity, sort_keys=True,
-        ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()).hexdigest()
+    identity = _receipt_identity(result)
+    digest = hashlib.sha256(identity).hexdigest()
     target = folder / (result["task_id"] + "-" + digest + suffix + ".json")
     # Separate deterministic and narrative receipts. A busy worker cannot
     # overwrite a completed narrative with its deterministic-only fallback.
@@ -56,7 +62,15 @@ def atomic_receipt(folder, result):
         try:
             os.link(temp, target)  # create once on a local NTFS/POSIX filesystem
         except FileExistsError:
-            pass
+            # A name alone cannot prove an earlier write is still intact.
+            # Preserve damaged evidence and report failure, never overwrite it
+            # or falsely acknowledge a successful reconnect. Cache/model labels
+            # normalize identically, so valid cached receipts remain immutable.
+            with target.open("rb") as existing:
+                raw = existing.read(MAX_BYTES + 1)
+            if (len(raw) > MAX_BYTES
+                    or _receipt_identity(json.loads(raw)) != identity):
+                raise ValueError("existing receipt integrity mismatch")
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
