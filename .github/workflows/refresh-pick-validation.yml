@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
     paths:
+      # A verified historical close may be backfilled after its original date.
+      # Regrade EXISTING frozen picks without inventing that day's signals.
+      - 'remote/daily_prices.json'
       - '.github/workflows/refresh-pick-validation.yml'
       - 'tests/test_pick_refresh_workflow.py'
   pull_request:
@@ -37,9 +40,68 @@ jobs:
           python-version: "3.11"
       - run: python -m unittest discover -s tests -p 'test_pick_refresh_workflow.py' -v
       - run: python -m unittest discover -s tests -p 'test_pick_history_recovery.py' -v
+  archive_report:
+    # A direct main merge that restores verified archived closes does not
+    # necessarily correspond to a completed Update Market Feed workflow.
+    # Never replay a backdated recommendation: only regrade immutable picks.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify immutable source and forward-only repricing
+        run: |
+          python -m unittest discover -s tests -p 'test_pick_validation.py' -v
+          python -m unittest discover -s tests -p 'test_pick_refresh_workflow.py' -v
+      - name: Regrade existing immutable picks only
+        shell: bash
+        run: |
+          set -euo pipefail
+          before=$(sha256sum remote/pick_history.json | cut -d' ' -f 1)
+          python -m scripts.update_pick_validation --report-only
+          after=$(sha256sum remote/pick_history.json | cut -d' ' -f 1)
+          if [ "$before" != "$after" ]; then
+            echo 'Report-only refresh modified the immutable signal ledger' >&2
+            exit 1
+          fi
+      - name: Publish repriced report without inventing historical picks
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'JEI Pick Validation Bot'
+          git config user.email 'actions@users.noreply.github.com'
+          for attempt in 1 2 3 4; do
+            if ! git diff --quiet -- remote/pick_history.json; then
+              echo 'Immutable signal ledger changed unexpectedly' >&2
+              exit 1
+            fi
+            git add -- remote/pick_validation.json
+            if git diff --cached --quiet; then
+              echo 'Official close report already current'
+              exit 0
+            fi
+            git commit -m 'data: regrade frozen picks after verified close backfill'
+            if git push origin HEAD:main; then exit 0; fi
+            echo "A concurrent main writer won; rebuild report on latest archive (attempt $attempt)"
+            git fetch origin main
+            git reset --hard origin/main
+            python -m scripts.update_pick_validation --report-only
+          done
+          echo 'Cannot publish regraded report after 4 safe retries' >&2
+          exit 1
+
   refresh:
     if: >-
       github.event_name != 'pull_request' &&
+      github.event_name != 'push' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'main' &&
