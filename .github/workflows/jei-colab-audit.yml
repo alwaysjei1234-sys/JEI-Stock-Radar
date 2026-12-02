@@ -188,7 +188,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jei-colab-audit-${{ github.run_id }}
+          name: jei-colab-audit-${{ github.run_id }}-${{ github.run_attempt }}
           path: audit-output/
           if-no-files-found: warn
           retention-days: 30
@@ -239,7 +239,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          name: jei-colab-audit-${{ github.run_id }}
+          name: jei-colab-audit-${{ github.run_id }}-${{ github.run_attempt }}
           path: audit-output
       - name: Publish changed state only, never Drive credentials or heartbeat
         shell: bash
