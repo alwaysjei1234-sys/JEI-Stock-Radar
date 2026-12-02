@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "record_id": "StockRadar-PaperSparseRecovery-143f81e6",
+  "started_at": "2026-12-02T21:57:26+08:00",
+  "recorded_at": "2026-12-02T22:07:00+08:00",
+  "main_before": "1820e3d8b673262b3c9f616f2d277add9db8a19e",
+  "main_merge": "c1bd96c3a2fe03aeb43d1c73e37065ce02cc69bc",
+  "main_after": "bf71f4d15402d314c31d3d6e5ff41f855eac9cb4",
+  "source_commit": "143f81e69b90497bcea640598ccf1dd3f9e0723e",
+  "source_fixes": 1,
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/265",
+  "merged": true,
+  "files": [
+    "scripts/recover_archived_paper_day.py",
+    "tests/test_recover_archived_paper_day.py"
+  ],
+  "root_cause": {
+    "run_id": 46889815228,
+    "job_id": 143490530935,
+    "error": "Sparse dated archive attempted Dec2 with prior dated archive Nov13 while state last=Nov26; ValueError prevented existing verified mainline fallback from running.",
+    "fix": "main replays only consecutive dated prefix then strict mainline recovery; direct recover_pending remains strict by default."
+  },
+  "tests": {
+    "baseline": "two new orchestration cases fail on old source; additional stop_at_gap keyword guard test is new-API-only",
+    "target": 5,
+    "full": 1062,
+    "full_seconds": 20.943,
+    "independent_merged_target": 5,
+    "diff_check": "passed"
+  },
+  "pr_checks": [
+    {
+      "name": "Vercel Preview Comments",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/runs/143519660689"
+    },
+    {
+      "name": "node-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46898030889/job/143519633179"
+    },
+    {
+      "name": "feed-acceptance",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46898030652/job/143519630872"
+    },
+    {
+      "name": "smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46898030649/job/143519630845"
+    },
+    {
+      "name": "node-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46897962125/job/143519391100"
+    },
+    {
+      "name": "smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46897962148/job/143519390302"
+    }
+  ],
+  "postmerge_runs": [
+    {
+      "id": 46898329425,
+      "name": "JEI Daily Brief and Optional LINE",
+      "conclusion": "skipped",
+      "status": "completed"
+    },
+    {
+      "id": 46898329445,
+      "name": "JEI Stalled Market Feed Recovery",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "id": 46898275025,
+      "name": "JEI Smoke Tests",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "id": 46898275173,
+      "name": "JEI Daily Paper Strategy Benchmark",
+      "conclusion": "failure",
+      "status": "completed"
+    },
+    {
+      "id": 46898274977,
+      "name": "JEI Research Engine Tests",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "id": 46898274954,
+      "name": "JEI feed acceptance",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "id": 46898274939,
+      "name": "JEI Compute Provenance Audit (GitHub Actions)",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "id": 46898275042,
+      "name": "JEI immutable daily pick archive",
+      "conclusion": "success",
+      "status": "completed"
+    }
+  ],
+  "remaining": {
+    "paper_run": 46898275173,
+    "paper_job": 143520521013,
+    "error": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+    "paper_ledger_changed": false,
+    "pick_run": 46888936296,
+    "pick_error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "formal_31": "Canonical mapping not verified; full-function PASS delta=0; no90%claim",
+    "next": "Resolve historical rule compatibility and contemporaneous Dec1 evidence without manufacturing frozen signals; device acceptance still pending."
+  },
+  "evidence": {
+    "audit": {
+      "run": "46898274939",
+      "attempt": "1",
+      "source": "c1bd96c3a2fe03aeb43d1c73e37065ce02cc69bc",
+      "zip_sha256": "70f85729ebb6fbfac6228bd0cd02238f035cf95d3395397d7a493bf385ec34ea",
+      "verified_files": 8,
+      "watchdog": {
+        "status": "STALE",
+        "reason": "heartbeat_expired",
+        "minutes_since_heartbeat": 7726.5,
+        "restart_possible": false,
+        "fallback": "github_actions",
+        "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+        "drive_access": "authenticated"
+      },
+      "resumable": {
+        "schema": 1,
+        "source_sha256": "3c9e5d65b68f80cf24c6c8409b755cb753570580f6f489c5c3a6c1daac607285",
+        "completed_groups": 5,
+        "total_groups": 5,
+        "complete": true,
+        "reused_groups": 5,
+        "checkpoint_recovery": null,
+        "independent_oos_verified": false,
+        "note": "Resumable observed aggregate computation, not independent OOS backtest."
+      }
+    },
+    "picks": {
+      "captured": false,
+      "count": 595,
+      "completed_3day": 568,
+      "ledger_sha256": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "unchanged": true
+    }
+  },
+  "quotes": {
+    "data_day": "2026-12-02",
+    "valid": 1961,
+    "TWSE": 1089,
+    "TPEX": 872,
+    "checked_at": "2026-12-02 18:10",
+    "age_at22_07_minutes": 237,
+    "live": 0,
+    "acceptance": "official closed reference; not intraday5min acceptance"
+  },
+  "line": {
+    "updated": "2026-12-02T22:04:07+08:00",
+    "close": {
+      "date": "2026-12-02",
+      "edition": "close",
+      "checked_at": "2026-12-02T20:09:35+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46878244823/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T18:58:18+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/2",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "intraday": {
+      "date": "2026-12-02",
+      "edition": "intraday",
+      "checked_at": "2026-12-02T22:04:07+08:00",
+      "status": "blocked",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46898329445/attempts/1",
+      "reason_code": "live_gate"
+    },
+    "policy": {
+      "morning": {
+        "date": "2026-12-02",
+        "edition": "morning",
+        "checked_at": "2026-12-02T00:43:46+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46694646149",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      },
+      "close": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T15:54:23+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/1",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      }
+    },
+    "phone_delivery_verified": false
+  },
+  "android": {
+    "manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "release_assets": [
+      {
+        "name": "JEI_Stock_Radar_V3.apk",
+        "size": 2315398,
+        "digest": "sha256:d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8"
+      }
+    ],
+    "device_ota_verified": false
+  },
+  "colab": {
+    "schema": 1,
+    "colab_status": "STALE",
+    "reason": "heartbeat_expired",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "fallback": "github_actions",
+    "restart_possible": false,
+    "requested_action": "inspect_colab_manually_actions_fallback_active",
+    "colab_task": {
+      "kind": "audit_observed_picks",
+      "task_id": "observed-2026-12-02-ff89b0e566642d209cd9a859b6faf4d1ba5c209def596757d21d61239441e704",
+      "official_day": "2026-12-02"
+    },
+    "colab_task_ack": null,
+    "colab_requested_audit": null,
+    "status_changed_at_utc": "2026-12-02T07:17:49.565927+00:00"
+  },
+  "ollama": {
+    "pr": 226,
+    "draft": true,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "route_tests": 7,
+    "full_tests": 1079,
+    "full_seconds": 18.71,
+    "source_changes": 0,
+    "model_runs": 0,
+    "enabled": false
+  },
+  "knowledge": {
+    "results": [
+      {
+        "local_path": "/workspace/scratch/253d51555246/20261202-2207-StockRadar-Sparse-Paper-Recovery.md",
+        "purpose": "create_library_file",
+        "status": "succeeded",
+        "file_id": "file_00000000bda481fdbb0c7c22d13bfbef",
+        "library_file_id": "libfile_6b75db54d02081919a7a4a58ae00fd99",
+        "file_name": "20261202-2207-StockRadar-Sparse-Paper-Recovery.md",
+        "local_metadata_applied": true,
+        "path": "/JEI_Knowledge_Base/20261202-2207-StockRadar-Sparse-Paper-Recovery.md",
+        "current_version_number": 0
+      }
+    ]
+  },
+  "acceptance_delta": 0
+}
