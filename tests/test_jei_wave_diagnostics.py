@@ -2,7 +2,7 @@ import copy
 import datetime as dt
 import unittest
 from pathlib import Path
-from tools.jei_wave_diagnostics import study, wave_flags, validate_month, kd, COST, SOURCE
+from tools.jei_wave_diagnostics import study, wave_flags, validate_month, kd, COST, SOURCE, matched_daily_comparison, path_outcome
 
 def fixture(n=80):
     days=[]
@@ -78,5 +78,29 @@ class WaveDiagnosticTests(unittest.TestCase):
         self.assertEqual(validate_month(path,p,day)[1][day],rows[day])
         for change in ({"code":"2317"},{"adjusted_for_corporate_actions":True},{"ohlcv":[dict(rows[day],high=1)]},{"ohlcv":[rows[day],rows[day]]}):
             with self.assertRaises(ValueError): validate_month(path,{**p,**change},day)
+
+    def test_funnel_and_same_day_control(self):
+        days,rows,a=fixture()
+        r=study(a,{"2330":rows},days[-1])
+        self.assertEqual(sum(r["eligibility_by_signal_day"].values()),16)
+        for funnel in r["condition_funnels"].values():
+            counts=list(funnel.values())
+            self.assertEqual(counts[0],16)
+            self.assertTrue(all(a>=b for a,b in zip(counts,counts[1:])))
+        control=r["metrics"]["rising_ma20_control"]["3"]["matched_rising_ma20_control"]
+        self.assertEqual(control["matched_signal_days"],13)
+        self.assertEqual(control["average_daily_excess_pct_points"],0)
+        self.assertEqual(matched_daily_comparison({"a":[2,4],"b":[10]},{"a":[1,2],"c":[0]})["average_daily_excess_pct_points"],1.5)
+        self.assertIsNone(matched_daily_comparison({},{"a":[0]})["average_daily_excess_pct_points"])
+
+    def test_excursions_not_stop_fills(self):
+        _,rows,_=fixture()
+        span=list(rows)[65:68]
+        r,adverse,favorable=path_outcome(rows,span)
+        entry=rows[span[0]]["open"]
+        self.assertAlmostEqual(r,100*(rows[span[-1]]["close"]/entry-1-COST))
+        self.assertAlmostEqual(adverse,100*(min(rows[d]["low"] for d in span)/entry-1))
+        self.assertAlmostEqual(favorable,100*(max(rows[d]["high"] for d in span)/entry-1))
+        self.assertLess(adverse,0)
 
 if __name__=="__main__": unittest.main()

@@ -21,9 +21,10 @@ jobs:
         run: python -m unittest tests.test_jei_wave_diagnostics -v
       - name: Evaluate actual archived candles (retrospective, not OOS)
         run: |
-          python -m tools.jei_wave_diagnostics --cutoff 2026-12-01 --out wave-diagnostic.json
+          cutoff=$(python -c 'import json; print(max(json.load(open("remote/daily_prices.json"))["days"]))')
+          python -m tools.jei_wave_diagnostics --cutoff "$cutoff" --out wave-diagnostic.json
       - uses: actions/upload-artifact@v4
         with:
-          name: wave-diagnostic-20261201
+          name: wave-diagnostic-current
           path: wave-diagnostic.json
           if-no-files-found: error

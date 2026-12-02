@@ -11,7 +11,7 @@ from pathlib import Path
 from tools.jei_technical_candidate import ema, signal
 from scripts.corporate_actions import validated_actions, actions_between
 
-RULE_VERSION = "wave-diagnostic-v1-20261202"
+RULE_VERSION = "wave-diagnostic-v2-20261202"
 POLICIES = ("rising_ma20_control", "existing_macd_bb_ma20", "early_kd_confirmation", "ma20_pullback_reentry")
 HORIZONS = (3, 7)
 WARMUP = 65
@@ -69,7 +69,7 @@ def kd(rows):
     return result
 
 
-def wave_flags(rows):
+def wave_details(rows):
     if len(rows) < WARMUP:
         raise ValueError("need_65_bars")
     prices = [r["close"] for r in rows]
@@ -92,8 +92,54 @@ def wave_flags(rows):
     touch = .98*ma <= rows[-1]["low"] <= 1.02*ma
     early = rising and bb and hist[-1]>0 and recent_cross and cross and k<50 and d<50 and no_chase
     pullback = rising and hist[-1]>0 and touch and cross and 40<=k<=60 and 40<=d<=60 and no_chase
-    return {"rising_ma20_control": rising, "existing_macd_bb_ma20": existing["candidate"],
-            "early_kd_confirmation": early, "ma20_pullback_reentry": pullback}
+    flags = {"rising_ma20_control": rising, "existing_macd_bb_ma20": existing["candidate"],
+             "early_kd_confirmation": early, "ma20_pullback_reentry": pullback}
+    # Sequential funnels measure bottlenecks without tuning thresholds on outcomes.
+    early_steps = (("rising_ma20", rising), ("positive_macd", hist[-1]>0),
+                   ("recent_cross", recent_cross), ("bb_expansion", bb),
+                   ("kd_cross", cross), ("kd_below_50", k<50 and d<50),
+                   ("no_chase", no_chase))
+    pullback_steps = (("rising_ma20", rising), ("positive_macd", hist[-1]>0),
+                      ("ma20_touch", touch), ("kd_cross", cross),
+                      ("kd_40_60", 40<=k<=60 and 40<=d<=60),
+                      ("no_chase", no_chase))
+    return flags, {"early_kd_confirmation": early_steps, "ma20_pullback_reentry": pullback_steps}
+
+
+def wave_flags(rows):
+    return wave_details(rows)[0]
+
+
+def cohort_summary(values):
+    if not values:
+        return {"n": 0, "average_net_pct": None, "median_net_pct": None,
+                "positive_pct": None, "worst_net_pct": None}
+    return {"n": len(values), "average_net_pct": round(statistics.fmean(values),3),
+            "median_net_pct": round(statistics.median(values),3),
+            "positive_pct": round(100*sum(v>0 for v in values)/len(values),2),
+            "worst_net_pct": round(min(values),3)}
+
+
+def matched_daily_comparison(selected, control):
+    """Equal-weight signal-day comparison versus eligible same-day control.
+    Overlapping outcomes and selected watchlist prevent causal/OOS claims.
+    """
+    common = sorted(set(selected)&set(control))
+    excess = [statistics.fmean(selected[d])-statistics.fmean(control[d]) for d in common
+              if selected[d] and control[d]]
+    return {"matched_signal_days": len(excess),
+            "average_daily_excess_pct_points": round(statistics.fmean(excess),3) if excess else None,
+            "positive_excess_days_pct": round(100*sum(x>0 for x in excess)/len(excess),2) if excess else None,
+            "independent_oos": False}
+
+
+def path_outcome(rows, span):
+    """Hypothetical next-open entry: adverse/favorable extremes are not fills."""
+    entry = rows[span[0]]["open"]
+    exit_ = rows[span[-1]]["close"]
+    return (100*(exit_/entry-1-COST),
+            100*(min(rows[d]["low"] for d in span)/entry-1),
+            100*(max(rows[d]["high"] for d in span)/entry-1))
 
 
 def read_candles(directory, cutoff):
@@ -123,6 +169,11 @@ def study(archive, candles, cutoff):
     calendar=sorted(set(official)|{d for rows in candles.values() for d in rows if d<=cutoff})
     data_days=sorted(official)
     metrics={k:{str(h):{"selected":0,"pending":0,"excluded_action":0,"missing":0,"returns":[],"days":set()} for h in HORIZONS} for k in POLICIES}
+    funnels = defaultdict(lambda: defaultdict(int))
+    eligible_by_day = defaultdict(int)
+    outcomes_by_policy = {k:{str(h):defaultdict(list) for h in HORIZONS} for k in POLICIES}
+    adverse_by_policy = {k:{str(h):[] for h in HORIZONS} for k in POLICIES}
+    favorable_by_policy = {k:{str(h):[] for h in HORIZONS} for k in POLICIES}
     rejected_conflicts=[]
     covered=set()
     examined=0
@@ -150,7 +201,19 @@ def study(archive, candles, cutoff):
             # only observed actions, not a comprehensive ex-rights calendar.
             covered.add(code)
             examined+=1
-            flags=wave_flags([rows[d] for d in window])
+            eligible_by_day[day] += 1
+            flags, stages = wave_details([rows[d] for d in window])
+            for name, steps in stages.items():
+                counts = funnels[name]
+                counts["eligible"] += 1
+                for step, passed in steps:
+                    counts.setdefault(step, 0)
+                    if not passed:
+                        # Preserve zeroes for downstream stages in every report.
+                        for later, _ in steps:
+                            counts.setdefault(later, 0)
+                        break
+                    counts[step] += 1
             for policy,selected in flags.items():
                 if not selected: continue
                 for horizon in HORIZONS:
@@ -163,11 +226,12 @@ def study(archive, candles, cutoff):
                         m["excluded_action"]+=1;continue
                     if any(d not in rows or d not in official or code not in official[d] for d in span):
                         m["missing"]+=1;continue
-                    entry=rows[span[0]]["open"]
-                    exit_=rows[span[-1]]["close"]
-                    ret=100*(exit_/entry-1-COST)
+                    ret, adverse, favorable = path_outcome(rows, span)
                     m["returns"].append(ret)
                     m["days"].add(day)
+                    outcomes_by_policy[policy][str(horizon)][day].append(ret)
+                    adverse_by_policy[policy][str(horizon)].append(adverse)
+                    favorable_by_policy[policy][str(horizon)].append(favorable)
     for periods in metrics.values():
         for m in periods.values():
             r=m.pop("returns")
@@ -177,12 +241,27 @@ def study(archive, candles, cutoff):
                      median_net_pct=round(statistics.median(r),3) if r else None,
                      positive_pct=round(100*sum(x>0 for x in r)/len(r),2) if r else None,
                      worst_net_pct=round(min(r),3) if r else None)
+    for policy in POLICIES:
+        for h in HORIZONS:
+            key = str(h)
+            m = metrics[policy][key]
+            adverse = adverse_by_policy[policy][key]
+            favorable = favorable_by_policy[policy][key]
+            m["average_max_adverse_excursion_pct"] = round(statistics.fmean(adverse),3) if adverse else None
+            m["worst_adverse_excursion_pct"] = round(min(adverse),3) if adverse else None
+            m["average_max_favorable_excursion_pct"] = round(statistics.fmean(favorable),3) if favorable else None
+            m["matched_rising_ma20_control"] = matched_daily_comparison(
+                outcomes_by_policy[policy][key], outcomes_by_policy["rising_ma20_control"][key])
     return {"schema":1,"kind":"retrospective_wave_diagnostic","rule_version":RULE_VERSION,
             "status":"OBSERVED_DIAGNOSTIC_ONLY" if examined else "INSUFFICIENT_65_BAR_HISTORY",
             "cutoff":cutoff,"official_window":[data_days[0],data_days[-1]],
             "cached_symbols":len(candles),"eligible_symbols":len(covered),"examined_symbol_sessions":examined,
             "warmup_rejected":warmup_rejected,"known_action_signal_excluded":action_rejected,
             "conflicting_symbols":rejected_conflicts,"round_trip_cost_pct":COST*100,"metrics":metrics,
+            "eligibility_by_signal_day":dict(sorted(eligible_by_day.items())),
+            "condition_funnels":{k:dict(v) for k,v in funnels.items()},
+            "benchmark_scope":"same-day eligible rising-MA20 watchlist, not TAIEX or independent benchmark",
+            "excursion_scope":"daily high/low relative to next-session open; not a realized stop or target",
             "entry":"next session open (hypothetical, not executable fill)", "exit":"signal + N sessions close",
             "source_scope":"TWSE cached watchlist, selected after observation; not full-market or survivorship-free",
             "corporate_action_scope":"known archive flags only; not adjusted or complete",
