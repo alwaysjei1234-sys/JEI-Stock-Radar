@@ -11,9 +11,10 @@ from pathlib import Path
 from tools.jei_technical_candidate import ema, signal
 from scripts.corporate_actions import validated_actions, actions_between
 
-RULE_VERSION = "wave-diagnostic-v2-20261202"
+RULE_VERSION = "wave-diagnostic-v3-20261202"
 POLICIES = ("rising_ma20_control", "existing_macd_bb_ma20", "early_kd_confirmation", "ma20_pullback_reentry")
 HORIZONS = (3, 7)
+EXIT_POLICIES = ("close_below_ma20_next_open", "close_loss_5pct_next_open")
 WARMUP = 65
 COST = 0.00785  # full round-trip indicative fee/tax/slippage; no broker fills
 SOURCE = "TWSE STOCK_DAY fetched via HTTPS; corporate actions not adjusted"
@@ -142,6 +143,53 @@ def path_outcome(rows, span):
             100*(max(rows[d]["high"] for d in span)/entry-1))
 
 
+def compare_exit_paths(rows, window, span):
+    """Fixed close-confirmed exits; execution assumption is the *next* session open.
+    Compare only the exact completed baseline cohorts. No intraday stop-fill claim.
+    """
+    if len(window) < 20 or not span:
+        raise ValueError("exit_requires_warmup_and_completed_span")
+    entry = rows[span[0]]["open"]
+    fixed_exit = rows[span[-1]]["close"]
+    baseline = 100*(fixed_exit/entry-1-COST)
+    history = [rows[d]["close"] for d in window]
+    results = {}
+    for i, day in enumerate(span):
+        price = rows[day]["close"]
+        history.append(price)
+        ma20 = statistics.fmean(history[-20:])
+        triggers = {"close_below_ma20_next_open": price < ma20,
+                    "close_loss_5pct_next_open": price <= entry*.95}
+        if i+1 >= len(span):
+            break  # no next open within the fixed horizon
+        for policy, fired in triggers.items():
+            if fired and policy not in results:
+                exit_day = span[i+1]
+                exit_price = rows[exit_day]["open"]
+                net = 100*(exit_price/entry-1-COST)
+                results[policy] = {"net":net,"excess":net-baseline,
+                                   "early_exit":True,"sessions_held":i+2,
+                                   "trigger_day":day,"exit_day":exit_day}
+    for policy in EXIT_POLICIES:
+        if policy not in results:
+            results[policy] = {"net":baseline,"excess":0.0,"early_exit":False,
+                               "sessions_held":len(span),"trigger_day":None,"exit_day":span[-1]}
+    return results
+
+
+def summarize_exits(observations):
+    n = len(observations)
+    base = cohort_summary([x["net"] for x in observations])
+    base.update(early_exit_count=sum(x["early_exit"] for x in observations),
+                average_excess_vs_fixed_hold_pct_points=round(statistics.fmean(x["excess"] for x in observations),3) if n else None,
+                improved_outcomes=sum(x["excess"]>0 for x in observations),
+                worsened_outcomes=sum(x["excess"]<0 for x in observations),
+                average_sessions_held=round(statistics.fmean(x["sessions_held"] for x in observations),2) if n else None,
+                same_completed_cohort=True,
+                executable_fill_verified=False)
+    return base
+
+
 def read_candles(directory, cutoff):
     result = defaultdict(dict)
     bad = set()
@@ -174,6 +222,7 @@ def study(archive, candles, cutoff):
     outcomes_by_policy = {k:{str(h):defaultdict(list) for h in HORIZONS} for k in POLICIES}
     adverse_by_policy = {k:{str(h):[] for h in HORIZONS} for k in POLICIES}
     favorable_by_policy = {k:{str(h):[] for h in HORIZONS} for k in POLICIES}
+    exit_observations = {k:{str(h):{e:[] for e in EXIT_POLICIES} for h in HORIZONS} for k in POLICIES}
     rejected_conflicts=[]
     covered=set()
     examined=0
@@ -232,6 +281,8 @@ def study(archive, candles, cutoff):
                     outcomes_by_policy[policy][str(horizon)][day].append(ret)
                     adverse_by_policy[policy][str(horizon)].append(adverse)
                     favorable_by_policy[policy][str(horizon)].append(favorable)
+                    for name, observation in compare_exit_paths(rows, window, span).items():
+                        exit_observations[policy][str(horizon)][name].append(observation)
     for periods in metrics.values():
         for m in periods.values():
             r=m.pop("returns")
@@ -252,6 +303,7 @@ def study(archive, candles, cutoff):
             m["average_max_favorable_excursion_pct"] = round(statistics.fmean(favorable),3) if favorable else None
             m["matched_rising_ma20_control"] = matched_daily_comparison(
                 outcomes_by_policy[policy][key], outcomes_by_policy["rising_ma20_control"][key])
+            m["exit_comparison"] = {name:summarize_exits(exit_observations[policy][key][name]) for name in EXIT_POLICIES}
     return {"schema":1,"kind":"retrospective_wave_diagnostic","rule_version":RULE_VERSION,
             "status":"OBSERVED_DIAGNOSTIC_ONLY" if examined else "INSUFFICIENT_65_BAR_HISTORY",
             "cutoff":cutoff,"official_window":[data_days[0],data_days[-1]],
@@ -262,6 +314,7 @@ def study(archive, candles, cutoff):
             "condition_funnels":{k:dict(v) for k,v in funnels.items()},
             "benchmark_scope":"same-day eligible rising-MA20 watchlist, not TAIEX or independent benchmark",
             "excursion_scope":"daily high/low relative to next-session open; not a realized stop or target",
+            "exit_research_scope":"fixed close-confirmed risk exits, next open inside baseline horizon; no optimization, fills or OOS claim",
             "entry":"next session open (hypothetical, not executable fill)", "exit":"signal + N sessions close",
             "source_scope":"TWSE cached watchlist, selected after observation; not full-market or survivorship-free",
             "corporate_action_scope":"known archive flags only; not adjusted or complete",

@@ -2,7 +2,7 @@ import copy
 import datetime as dt
 import unittest
 from pathlib import Path
-from tools.jei_wave_diagnostics import study, wave_flags, validate_month, kd, COST, SOURCE, matched_daily_comparison, path_outcome
+from tools.jei_wave_diagnostics import study, wave_flags, validate_month, kd, COST, SOURCE, matched_daily_comparison, path_outcome, compare_exit_paths, EXIT_POLICIES
 
 def fixture(n=80):
     days=[]
@@ -102,5 +102,30 @@ class WaveDiagnosticTests(unittest.TestCase):
         self.assertAlmostEqual(adverse,100*(min(rows[d]["low"] for d in span)/entry-1))
         self.assertAlmostEqual(favorable,100*(max(rows[d]["high"] for d in span)/entry-1))
         self.assertLess(adverse,0)
+
+    def test_exit_gap_and_no_lookahead(self):
+        days,rows,_=fixture()
+        window,span=days[:65],days[65:68]
+        rows[span[0]]=dict(rows[span[0]],open=100,high=101,low=90,close=94)
+        rows[span[1]]=dict(rows[span[1]],open=88,high=93,low=87,close=92)
+        rows[span[2]]=dict(rows[span[2]],open=100,high=106,low=99,close=105)
+        outcome=compare_exit_paths(rows,window,span)
+        for policy in EXIT_POLICIES:
+            self.assertEqual(outcome[policy]["trigger_day"],span[0])
+            self.assertEqual(outcome[policy]["exit_day"],span[1])
+            self.assertAlmostEqual(outcome[policy]["net"],100*(88/100-1-COST))
+            self.assertAlmostEqual(outcome[policy]["excess"],-17)
+        self.assertEqual(compare_exit_paths(rows,window,span[:1])["close_loss_5pct_next_open"]["early_exit"],False)
+
+    def test_exit_comparison_same_completed_cohort(self):
+        days,rows,a=fixture()
+        r=study(a,{"2330":rows},days[-1])
+        for policy in r["metrics"].values():
+            for m in policy.values():
+                for summary in m["exit_comparison"].values():
+                    self.assertEqual(summary["n"],m["completed"])
+                    self.assertFalse(summary["executable_fill_verified"])
+        m=r["metrics"]["rising_ma20_control"]["3"]
+        self.assertEqual(m["exit_comparison"]["close_loss_5pct_next_open"]["average_excess_vs_fixed_hold_pct_points"],0)
 
 if __name__=="__main__": unittest.main()
