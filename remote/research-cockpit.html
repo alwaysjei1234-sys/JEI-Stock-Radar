@@ -38,6 +38,8 @@ function validateHistory(result,code,month,cutoff,archive){
  let last="",overlap=0;for(const x of result.rows){if(!x||typeof x.day!=="string"||!x.day.startsWith(month+"-")||!Number.isFinite(Date.parse(x.day+"T00:00:00Z"))||new Date(x.day+"T00:00:00Z").toISOString().slice(0,10)!==x.day||x.day>cutoff||x.day<=last||![x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)||x.low<=0||x.high<Math.max(x.open,x.close)||x.low>Math.min(x.open,x.close)||!Number.isSafeInteger(x.volume)||x.volume<=0)throw Error("日K資料不合法");last=x.day;
  const p=archive?.days?.[x.day]?.[code];if(typeof p==="number"&&Number.isFinite(p)&&p>0){overlap++;if(Math.abs(p-x.close)>0.000001)throw Error("收盤交叉核對不一致："+x.day)}}
  if(overlap===0)throw Error("沒有共同收盤可交叉核對");
+ const actual=new Set(result.rows.map(x=>x.day));
+ for(const [day,record] of Object.entries(archive?.days||{})){const p=record?.[code];if(day.startsWith(month+"-")&&day<=cutoff&&typeof p==="number"&&Number.isFinite(p)&&p>0&&!actual.has(day))throw Error("日K缺少封存已有交易日："+day)}
  if(!result.rows.some(x=>x.day===cutoff))throw Error("缺少指定封存日");
  return {rows:result.rows,overlap};
 }
