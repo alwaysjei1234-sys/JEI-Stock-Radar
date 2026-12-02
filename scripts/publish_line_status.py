@@ -2,6 +2,7 @@
 """Publish an allowlisted daily LINE decision, never a recipient or API body."""
 import argparse
 import json
+import os
 import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -40,7 +41,7 @@ INDEX_REASON_STATUSES = {
 
 
 def public_record(receipt, run_id, now):
-    if not isinstance(receipt, dict) or not re.fullmatch(r'[1-9][0-9]{0,23}', str(run_id)):
+    if not isinstance(receipt, dict) or not re.fullmatch(r'[1-9][0-9]{0,23}(?:/attempts/[1-9][0-9]{0,8})?', str(run_id)):
         raise ValueError('Invalid LINE evidence')
     status, edition = receipt.get('status'), receipt.get('edition')
     if (status not in STATUSES or edition not in EDITIONS
@@ -196,10 +197,21 @@ def main():
     parser.add_argument('--receipt', required=True, action='append',
                         help='Receipt path; repeat to publish one workflow batch')
     parser.add_argument('--run-id', required=True)
+    parser.add_argument('--run-attempt', default=os.environ.get('GITHUB_RUN_ATTEMPT'),
+                        help='Exact Actions attempt; omitted for legacy callers with unknown attempt')
     parser.add_argument('--output', default='remote/line_status.json')
     args = parser.parse_args()
     output = Path(args.output)
     try:
+        # Trust the Actions execution context, never arbitrary receipt fields.
+        # Historical links keep their original unknown attempt during sanitization.
+        if not re.fullmatch(r'[1-9][0-9]{0,23}', args.run_id):
+            raise ValueError('Invalid LINE run identity')
+        identity = args.run_id
+        if args.run_attempt is not None:
+            if not re.fullmatch(r'[1-9][0-9]{0,8}', args.run_attempt):
+                raise ValueError('Invalid LINE attempt identity')
+            identity += '/attempts/' + args.run_attempt
         prior = json.loads(output.read_text(encoding='utf-8')) if output.exists() else {}
         # Validate and sanitize the complete batch before writing anything.
         # A single --receipt retains the original CLI behavior.
@@ -207,7 +219,7 @@ def main():
         for path in args.receipt:
             receipt = json.loads(Path(path).read_text(encoding='utf-8'))
             merge=merge_policy_status if receipt.get('record_kind')=='policy_check' else merge_status
-            result = merge(result, receipt, args.run_id)
+            result = merge(result, receipt, identity)
     except (OSError, ValueError, TypeError, AttributeError):
         raise SystemExit('LINE status evidence unavailable or invalid; nothing published') from None
     output.parent.mkdir(parents=True, exist_ok=True)
