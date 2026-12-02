@@ -19,7 +19,7 @@ function analyze(data,code,today){
   const p=points.at(-1),prev=points.at(-2),ret=k=>n>k?(p.p/prices[n-k-1]-1)*100:null;
   const prior=n>20?prices.slice(-21,-1):null;
   const age=Math.round((Date.parse(today+"T00:00:00Z")-Date.parse(p.day+"T00:00:00Z"))/86400000);
-  return {code,day:p.day,age,n,total:days.length,points,last:p,change:ret(1),r20:ret(20),r60:ret(60),maUp:prev&&p.ma20!==null&&prev.ma20!==null?p.ma20>prev.ma20:null,above:p.ma20===null?null:p.p>p.ma20,macdCross:prev&&prev.hist!==null&&p.hist!==null?prev.hist<=0&&p.hist>0:null,bbExpand:prev&&prev.upper!==null&&p.upper!==null?(p.upper-p.lower)/p.ma20>(prev.upper-prev.lower)/prev.ma20:null,high:prior?Math.max(...prior):null,low:prior?Math.min(...prior):null,breakout:prior?p.p>Math.max(...prior):null};
+  return {code,day:p.day,age,n,total:days.length,points,last:p,change:ret(1),r20:ret(20),r60:ret(60),maUp:!!prev&&p.ma20!==null&&prev.ma20!==null?p.ma20>prev.ma20:null,above:p.ma20===null?null:p.p>p.ma20,macdCross:!!prev&&prev.hist!==null&&p.hist!==null?prev.hist<=0&&p.hist>0:null,bbExpand:!!prev&&prev.upper!==null&&p.upper!==null?(p.upper-p.lower)/p.ma20>(prev.upper-prev.lower)/prev.ma20:null,high:prior?Math.max(...prior):null,low:prior?Math.min(...prior):null,breakout:prior?p.p>Math.max(...prior):null};
 }
 const $=id=>document.getElementById(id);let data=null,current=null,requestId=0;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(x=>x.type!=='literal').reduce((o,x)=>(o[x.type]=x.value,o),{});
