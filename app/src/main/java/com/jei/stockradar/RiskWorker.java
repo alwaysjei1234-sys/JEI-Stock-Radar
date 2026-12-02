@@ -26,6 +26,7 @@ import java.util.Date;
 import java.util.Calendar;
 import java.util.TimeZone;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 
 public class RiskWorker extends Worker {
@@ -162,6 +163,38 @@ public class RiskWorker extends Worker {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    static JSONArray unambiguousTrades(JSONArray quotes, long now) {
+        LinkedHashMap<String, JSONObject> accepted = new LinkedHashMap<>();
+        HashSet<String> conflicts = new HashSet<>();
+        for (int i = 0; i < quotes.length(); i++) {
+            JSONObject quote = quotes.optJSONObject(i);
+            if (!trustedExecutedTrade(quote, now)) continue;
+            String code = quote.optString("c", "").trim();
+            if (!code.matches("[0-9]{4,6}[A-Za-z]?")) continue;
+            JSONObject prior = accepted.get(code);
+            if (prior == null) {
+                accepted.put(code, quote);
+                continue;
+            }
+            JSONObject a = lastExecution(prior), b = lastExecution(quote);
+            if (!prior.optString("d", "").equals(quote.optString("d", ""))
+                    || !prior.optString("ex", "").equals(quote.optString("ex", ""))
+                    || !prior.optString("ch", "").equals(quote.optString("ch", ""))
+                    || !a.optString("t", "").equals(b.optString("t", ""))
+                    || Double.compare(toDouble(a.optString("z", "")), toDouble(b.optString("z", ""))) != 0
+                    || Double.compare(toDouble(prior.optString("y", "")), toDouble(quote.optString("y", ""))) != 0) {
+                conflicts.add(code);
+            }
+        }
+        // Finish validation before alerts mutate their daily deduplication state.
+        // A later duplicate cannot undo ambiguity found earlier in the response.
+        JSONArray result = new JSONArray();
+        for (String code : accepted.keySet()) {
+            if (!conflicts.contains(code)) result.put(accepted.get(code));
+        }
+        return result;
     }
 
     private boolean canPostNotifications() {
@@ -301,19 +334,17 @@ public class RiskWorker extends Worker {
                 + query + "&json=1&delay=0&_=" + System.currentTimeMillis();
         JSONArray quotes = new JSONObject(get(url)).optJSONArray("msgArray");
         if (quotes == null || quotes.length() == 0) return;
+        quotes = unambiguousTrades(quotes, now);
 
         JSONObject stockSectors = sys.optJSONObject("stock_sectors");
         JSONArray sectorRows = sys.optJSONArray("sectors");
         JSONObject risk = sys.optJSONObject("risk");
         int riskScore = risk == null ? 0 : risk.optInt("score", 0);
         JSONArray alerts = new JSONArray();
-        HashSet<String> checked = new HashSet<>();
 
         for (int i = 0; i < quotes.length(); i++) {
             JSONObject quote = quotes.optJSONObject(i);
-            if (!trustedExecutedTrade(quote, now)) continue;
             String code = quote.optString("c", "").trim();
-            if (!code.matches("[0-9]{4,6}[A-Za-z]?") || !checked.add(code)) continue;
             JSONObject holding = findHolding(hs, code);
             if (holding == null) continue;
             double cost = holding.optDouble("cost", 0);

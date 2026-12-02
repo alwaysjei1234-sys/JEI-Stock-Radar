@@ -35,6 +35,10 @@ class AndroidRiskGateTests(unittest.TestCase):
                       'static JSONObject lastExecution(',
                       'private static double toDouble(')
         bodies = '\n'.join(method(source, s) for s in signatures)
+        bodies += '\n' + method(source, 'static JSONArray unambiguousTrades(')
+        holdings = method(source, 'private void checkHoldings(')
+        self.assertLess(holdings.index('unambiguousTrades(quotes, now)'),
+                        holdings.index('prefs.edit().putInt(key, severity)'))
         # Compile the actual production freshness constant into the extracted
         # JVM harness rather than silently testing a separate threshold.
         constants = [line.strip() for line in source.splitlines()
@@ -52,6 +56,11 @@ public class NativeRiskGateHarness {
     String optString(String k,String d){Object v=get(k);return v==null?d:v.toString();}
     boolean optBoolean(String k,boolean d){Object v=get(k);return v instanceof Boolean?(Boolean)v:
       "true".equalsIgnoreCase(String.valueOf(v))?true:"false".equalsIgnoreCase(String.valueOf(v))?false:d;}
+  }
+  static class JSONArray extends ArrayList<Object> {
+    JSONArray put(Object v){add(v);return this;}
+    int length(){return size();}
+    JSONObject optJSONObject(int i){Object v=get(i);return v instanceof JSONObject?(JSONObject)v:null;}
   }
   METHODS
   static JSONObject feed(){return new JSONObject().set("data_date","2026-11-10")
@@ -147,6 +156,35 @@ public class NativeRiskGateHarness {
     long opening=taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 09:01").getTime();
     check(!trustedExecutedTrade(book,opening),"preopen trade accepted");
     nested.set("t","10:04:00");check(trustedExecutedTrade(book,now),"restored nested trade rejected");
+
+    trade.set("d","20261110").set("t","10:04:00")
+      .set("c","2330").set("ex","tse").set("ch","2330.tw");
+    JSONObject conflict=new JSONObject();conflict.putAll(trade);conflict.set("z","110");
+    for(JSONArray rows:new JSONArray[]{new JSONArray().put(trade).put(conflict),
+        new JSONArray().put(conflict).put(trade)}) {
+      check(unambiguousTrades(rows,now).length()==0,"conflicting prices admitted by response order");
+    }
+    check(unambiguousTrades(new JSONArray().put(trade).put(conflict).put(trade),now).length()==0,
+        "later matching duplicate revived conflicted symbol");
+    for(String field:new String[]{"y","t","ex","ch"}) {
+      JSONObject changed=new JSONObject();changed.putAll(trade);
+      changed.set(field,field.equals("y")?"99":field.equals("t")?"10:03:00":
+          field.equals("ex")?"otc":"9999.tw");
+      check(unambiguousTrades(new JSONArray().put(trade).put(changed),now).length()==0,
+          "conflicting identity/execution admitted: "+field);
+    }
+    JSONObject identical=new JSONObject();identical.putAll(trade);identical.set("z","90.0");
+    check(unambiguousTrades(new JSONArray().put(trade).put(identical),now).length()==1,
+        "equivalent duplicate rejected");
+    JSONObject other=new JSONObject();other.putAll(trade);other.set("c","2603").set("ch","2603.tw");
+    check(unambiguousTrades(new JSONArray().put(trade).put(conflict).put(other),now).length()==1,
+        "one conflict suppressed unrelated symbol");
+    JSONObject stale=new JSONObject();stale.putAll(trade);stale.set("t","09:40:00");
+    check(unambiguousTrades(new JSONArray().put(stale).put(trade),now).length()==1,
+        "invalid stale duplicate erased valid trade");
+    book.set("c","2330").set("ex","tse").set("ch","2330.tw");
+    check(unambiguousTrades(new JSONArray().put(book).put(trade),now).length()==1,
+        "matching nested execution rejected because book time differs");
 
     System.out.println("PASS native risk gate replays; no notification/network/device invoked");
   }
