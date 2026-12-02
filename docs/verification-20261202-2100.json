@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "record_id": "StockRadar-AuditAttempt-6d446c7d",
+  "started_at": "2026-12-02T21:02:35+08:00",
+  "recorded_at": "2026-12-02T21:18:00+08:00",
+  "main_before": "81a4522cfef291cc473f331cc5c552402b35c534",
+  "source_commit": "6d446c7dbffb4c781547caa04c1e1deda47d3dfe",
+  "merged_main": "c3747db95b940153ad57ebccf6d5f91a1b8c8396",
+  "main_after": "1820e3d8b673262b3c9f616f2d277add9db8a19e",
+  "source_fixes": 1,
+  "files": [
+    ".github/workflows/jei-colab-audit.yml",
+    "tests/test_jei_audit_artifact_attempt.py"
+  ],
+  "root_cause": "Audit artifact upload/download names used run_id only. Rerunning old run 46858340237 yielded two same-name artifacts (15592321571 and 15606867388), whose manifests identified different attempts. Ambiguous identity reproduced; wrong publication was not observed.",
+  "fix": "Include github.run_attempt in both upload/download artifact names; regression tests render actual workflow templates.",
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/264",
+  "merged": true,
+  "tests": {
+    "red": "2 failing subcases on old naming templates",
+    "green_target": 2,
+    "green_full": 1060,
+    "green_full_seconds": 19.833,
+    "independent_merged_target": 2,
+    "diff_check": "passed"
+  },
+  "ci": {
+    "pr_audit": 46888619380,
+    "pr_smoke": 46888619447,
+    "pr_research_node": 46888619393,
+    "main_audit": 46888789436,
+    "main_smoke": 46888789289,
+    "main_research_node": 46888789332,
+    "result": "success; expected optional/publish jobs skipped on PR"
+  },
+  "actual_e2e": {
+    "run_id": 46888789436,
+    "source_commit": "c3747db95b940153ad57ebccf6d5f91a1b8c8396",
+    "attempt1": {
+      "artifact_id": 15607888640,
+      "name": "jei-colab-audit-46888789436-1",
+      "sha256": "a15558db04ddb446e8f4b95177cd491ec958f67508a9b93dbf818faded277b81",
+      "publish": "success; log selected attempt 1"
+    },
+    "attempt2": {
+      "artifact_id": 15607442719,
+      "name": "jei-colab-audit-46888789436-2",
+      "sha256": "37dc3c5311111488aed3cb35ea8bd9f1dd6236bd94ea5977cafa944bdbfadccd",
+      "publish": "success; log selected attempt 2; state unchanged/no repository write"
+    },
+    "verified": {
+      "manifest": {
+        "schema": 1,
+        "provider": "github_actions",
+        "event": "push",
+        "run_id": "46888789436",
+        "run_attempt": "2",
+        "source_commit": "c3747db95b940153ad57ebccf6d5f91a1b8c8396",
+        "files": {
+          "colab_watchdog.json": {
+            "sha256": "fa4f37e5c669f1806c6af212aa28a78f5ad0ee4467ae9557758318902f8ab42b",
+            "bytes": 310
+          },
+          "compute_provenance.json": {
+            "sha256": "f88af5abfeb3ea59bfba754de2d41cf8ca2268c1cd09a706d4346fe4b9a2d681",
+            "bytes": 920
+          },
+          "jei_audit.json": {
+            "sha256": "97c0401664e7eec08efe260921dd2b3be37966eda01aba2e52dfd5562e6fd3fa",
+            "bytes": 896
+          },
+          "jei_observed_compute.json": {
+            "sha256": "f7eadd56c88c646c37d6c284fdcda3ed4900e71aef51aec45cb55edb2f91a6b1",
+            "bytes": 6487
+          },
+          "observed_checkpoint.json": {
+            "sha256": "e9206b6eed200ee57f093744a8ec11cbe9406d6a7e9aa13cb7e7580ee8f90374",
+            "bytes": 6943
+          },
+          "pick_quality.json": {
+            "sha256": "cb2c85bcf70627fd3938d2626103a87cafdf38938b6e11c46142bc3687ae15bd",
+            "bytes": 6132
+          },
+          "resumable_observed.json": {
+            "sha256": "ee7811798e930f310d57296db8b36b0badd569871e60b2bebf0018a310f5efe4",
+            "bytes": 6262
+          },
+          "working_31_item_checklist.json": {
+            "sha256": "84f9fcba45298dc50bdba7e80ac1ba9b9bf4aecb88f1d835dcf65c85b865fcce",
+            "bytes": 5356
+          }
+        },
+        "missing": []
+      },
+      "zip_sha256": "37dc3c5311111488aed3cb35ea8bd9f1dd6236bd94ea5977cafa944bdbfadccd",
+      "verified_files": 8,
+      "watchdog": {
+        "status": "STALE",
+        "reason": "heartbeat_expired",
+        "minutes_since_heartbeat": 7675.5,
+        "restart_possible": false,
+        "fallback": "github_actions",
+        "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+        "drive_access": "authenticated"
+      },
+      "checkpoint": {
+        "schema": 1,
+        "source_sha256": "3c9e5d65b68f80cf24c6c8409b755cb753570580f6f489c5c3a6c1daac607285",
+        "completed_groups": 5,
+        "total_groups": 5,
+        "complete": true,
+        "reused_groups": 5,
+        "checkpoint_recovery": null,
+        "independent_oos_verified": false,
+        "note": "Resumable observed aggregate computation, not independent OOS backtest."
+      }
+    }
+  },
+  "production": [
+    {
+      "path": "remote/system.json",
+      "http_status": 200,
+      "same_as_final_main": true,
+      "sha256": "32a92b8f1cbf7a2dd4f819d906e0a87d097943a613ac079f0641248ec482536c"
+    },
+    {
+      "path": "remote/brief.json",
+      "http_status": 200,
+      "same_as_final_main": true,
+      "sha256": "45329033915823fe6898cd212a7c5cbfc96b3eb0ab8225db008d3ce8ccd57ae8"
+    },
+    {
+      "path": "remote/line_status.json",
+      "http_status": 200,
+      "same_as_final_main": true,
+      "sha256": "3622742a1be1785e2cf07b8a61ad2f19c62f2fc2b2bf4e18136615566651e311"
+    },
+    {
+      "path": "remote/update.json",
+      "http_status": 200,
+      "same_as_final_main": true,
+      "sha256": "e0b24d5b58153ded6baa074c7308e8832fc775637809d8bb40962a18228f30e6"
+    },
+    {
+      "path": "remote/pick_validation.json",
+      "http_status": 200,
+      "same_as_final_main": true,
+      "sha256": "3c9e5d65b68f80cf24c6c8409b755cb753570580f6f489c5c3a6c1daac607285"
+    }
+  ],
+  "concurrent_data_commit": {
+    "sha": "1820e3d8b673262b3c9f616f2d277add9db8a19e",
+    "files": [
+      "data/feed_closes/2026-12-02.json",
+      "data/pick_snapshots/2026-12-02.json",
+      "remote/paper-leaderboard.json"
+    ],
+    "attribution": "Existing concurrent data workflow, not this run's source fix; pick_validation still updated 15:12 with 595 records, strategy_performance still through Nov26."
+  },
+  "quotes": {
+    "official_day": "2026-12-02",
+    "valid": 1961,
+    "TWSE": 1089,
+    "TPEX": 872,
+    "checked_at": "2026-12-02 18:10",
+    "live": 0,
+    "state": "closed reference; approximately 188 minutes since validation at report time; not a 5-minute intraday acceptance"
+  },
+  "line": {
+    "close_api_accepted_at": "2026-12-02T18:58:18+08:00",
+    "http_status": 200,
+    "later_status": "already_accepted",
+    "later_http_status": 409,
+    "intraday": "blocked live_gate at21:11:47",
+    "scheduled_eligible": "Separate dispatch policy; morning/close dispatch_window_not_open policy receipts observed",
+    "phone_delivery_verified": false
+  },
+  "android": {
+    "manifest_version_code": 42,
+    "release_tag": "jei-latest",
+    "apk_bytes": 2315398,
+    "apk_sha256": "d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8",
+    "github_apk_available": true,
+    "device_ota_verified": false
+  },
+  "pick_validation": {
+    "updated_at": "2026-12-02 15:12",
+    "total_frozen_picks": 595,
+    "report_only_recalculated": 595,
+    "three_day_complete": 568,
+    "new_captured": false,
+    "ledger_sha256": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+    "independent_oos": false
+  },
+  "remaining": {
+    "pick_run": 46878289905,
+    "error": "Historical recovery rules differ from b4472a2b0d544ea9accb98474b0bbd9e7fa26f27; AST source localization is not equivalence proof; guard retained.",
+    "paper_run": 46866662371,
+    "formal_31_mapping": "Not verified this round; working checklist is not canonical",
+    "full_acceptance_delta": 0
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "draft": true,
+    "route_tests": 7,
+    "full_tests": 1079,
+    "full_seconds": 16.717,
+    "source_changes": 0,
+    "model_runs": 0,
+    "enabled": false
+  },
+  "knowledge": {
+    "file": "20261202-2114-StockRadar-Audit-Artifact-Attempt.md",
+    "library_file_id": "libfile_b5b8a801cdd081918d1883e33fe803f3",
+    "saved": true
+  },
+  "next": "Resolve Dec1 contemporaneous snapshot availability without synthesizing a frozen signal; evaluate historical rule compatibility with evidence; device LINE/OTA acceptance remains pending."
+}
