@@ -68,4 +68,25 @@ class BackfillCalendarTests(unittest.TestCase):
             refreshed=json.loads((cache/"2328-202610.json").read_text(encoding="utf-8"))
             self.assertEqual(refreshed["ohlcv"][-1]["date"],"2026-10-21")
 
+    def test_five_month_depth_and_year_boundary(self):
+        self.assertEqual(target_months(date(2026,2,1),5),["202510","202511","202512","202601","202602"])
+        with self.assertRaises(ValueError): target_months(date(2026,2,1),7)
+
+    def test_request_budget_counts_failed_calls_and_delays(self):
+        import json,tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            source=root/"system.json"
+            codes=["2330","2317"]
+            source.write_text(json.dumps({"universe":[{"code":c,"market":"TWSE"} for c in codes],
+              "patterns":{"status":"ready","data_date":"2026-12-01","signals":{"breakout":[{"code":c} for c in codes]}}}))
+            with patch("scripts.backfill_twse_ohlcv.fetch_month",side_effect=RuntimeError("outage")) as fetch, patch("scripts.backfill_twse_ohlcv.time.sleep") as delay:
+                self.assertEqual(run(source,root/"candles",max_codes=2,pause=4,depth=5,max_requests=3),0)
+                self.assertEqual(fetch.call_count,3)
+                self.assertEqual(delay.call_count,2)
+                self.assertTrue(all(c.args==(4,) for c in delay.call_args_list))
+            self.assertFalse(list((root/"candles").glob("*.json")))
+
 if __name__=='__main__':unittest.main()
