@@ -5,21 +5,23 @@ function parseOfficial(tw,otc,day){
  if(!validDay(day))throw Error("invalid expected date");
  const normalize=d=>{let s=String(d??"").replace(/[\/-]/g,"");if(/^\d{7}$/.test(s))s=String(+s.slice(0,3)+1911)+s.slice(3);return /^\d{8}$/.test(s)?s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6):null};
  const parseNumber=v=>{const s=String(v??"").trim().replace(/,/g,"");return /^\d+(?:\.\d+)?$/.test(s)&&Number.isFinite(+s)&&+s>0?+s:null};
- const prices={},markets={},counts={TWSE:0,TPEX:0},excluded={TWSE:0,TPEX:0};
+ const prices={},markets={},actions={},counts={TWSE:0,TPEX:0},excluded={TWSE:0,TPEX:0},changeFields={TWSE:0,TPEX:0};
  for(const [market,list] of [["TWSE",tw],["TPEX",otc]]){
   if(!Array.isArray(list)||!list.length)throw Error(market+" no rows");
   for(const row of list){if(!row||typeof row!=="object")throw Error(market+" bad row");
    const code=String(market==="TWSE"?row.Code??"":row.SecuritiesCompanyCode??row.Code??row.SecuritiesCode??"").trim();
    if(!/^[1-9]\d{3}$/.test(code))continue;
    if(normalize(row.Date)!==day)throw Error(market+" wrong session");
+   const rawChange=market==="TWSE"?row.Change:row.Change??row.ChangeAmount; if(rawChange!==null&&rawChange!==undefined&&String(rawChange).trim()!=="")changeFields[market]++;
+   const note=String(rawChange??"").replace(/<[^>]+>/g,"").replace(/\s/g,"");const action=note.includes("除權息")||note.includes("除權")&&note.includes("除息")?"除權息":note.includes("除權")?"除權":note.includes("除息")?"除息":null;
    const price=parseNumber(market==="TWSE"?row.ClosingPrice:row.Close??row.ClosingPrice);
    if(price===null){excluded[market]++;continue}
    if(Object.hasOwn(prices,code))throw Error("duplicate symbol "+code);
-   prices[code]=price;markets[code]=market;counts[market]++;
+   prices[code]=price;markets[code]=market;counts[market]++;if(action)actions[code]=action;
   }
   if(counts[market]<500)throw Error(market+" insufficient coverage");
  }
- return {day,prices,markets,counts,excluded};
+ return {day,prices,markets,counts,excluded,actions,changeFields};
 }
 function reply(res,status,obj,cache=false){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',cache?'public, max-age=60, s-maxage=180':'no-store');res.end(JSON.stringify(obj))}
 async function get(url){const r=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(7500),redirect:'error'});if(!r.ok)throw Error('official HTTP '+r.status);const body=await r.text();if(body.length>4000000)throw Error('oversized data');return JSON.parse(body)}
