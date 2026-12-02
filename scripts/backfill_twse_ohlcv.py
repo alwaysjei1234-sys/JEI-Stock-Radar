@@ -11,16 +11,21 @@ from pathlib import Path
 from scripts.fetch_twse_history import fetch_month
 
 
-def target_months(asof):
+def target_months(asof, depth=3):
     year, month=asof.year,asof.month
     months=[]
-    for offset in (2,1,0):
+    if type(depth) is not int or not 3<=depth<=6:
+        raise ValueError('month depth must be 3..6')
+    for offset in range(depth-1,-1,-1):
         total=year*12+(month-1)-offset
         months.append(f"{total//12:04d}{total%12+1:02d}")
     return months
 
 
-def run(system_path, output_dir, max_codes=8, pause=4):
+def run(system_path, output_dir, max_codes=8, pause=4, depth=3, max_requests=36):
+    if not 1<=max_requests<=36 or pause<3:
+        raise ValueError('request cap 1..36; pause >=3 seconds')
+    attempted=0
     system=json.loads(Path(system_path).read_text(encoding="utf-8"))
     patterns=system.get("patterns",{})
     if patterns.get("status")!="ready":
@@ -66,16 +71,16 @@ def run(system_path, output_dir, max_codes=8, pause=4):
     if codes:
         start=asof.toordinal()%len(codes)
         rotated=codes[start:]+codes[:start]
-        months=target_months(asof)
+        months=target_months(asof,depth)
         codes=sorted(rotated,key=lambda code:(code in verified_codes,sum(
             (output_dir/f"{code}-{month}.json").exists() for month in months)))[:max_codes]
     print(json.dumps({"status":"backfill_plan","data_date":asof.isoformat(),
                       "watchlist_codes":len(set(str(row.get("code",""))
                           for rows in patterns.get("signals",{}).values() for row in rows)),
-                      "selected_codes":codes,"months":target_months(asof)},
+                      "selected_codes":codes,"months":target_months(asof,depth),"max_requests":max_requests},
                      ensure_ascii=False))
     for code in codes:
-        for month in target_months(asof):
+        for month in target_months(asof,depth):
             path=output_dir/f"{code}-{month}.json"
             refresh=False
             if path.exists():
@@ -104,7 +109,11 @@ def run(system_path, output_dir, max_codes=8, pause=4):
                 if not refresh:
                     print("Existing invalid file; preserving for manual review:",path)
                     continue
-            if fetched:time.sleep(pause)
+            if attempted>=max_requests:
+                print('Bounded request cap reached',attempted)
+                return fetched
+            if attempted:time.sleep(pause)
+            attempted+=1
             try:
                 result=fetch_month(code,month)
                 if refresh:
@@ -137,10 +146,12 @@ def main():
     parser.add_argument("--output-dir",type=Path,default=Path("data/twse_ohlcv"))
     parser.add_argument("--max-codes",type=int,default=8)
     parser.add_argument("--pause",type=float,default=4)
+    parser.add_argument("--depth",type=int,default=3)
+    parser.add_argument("--max-requests",type=int,default=36)
     args=parser.parse_args()
-    if not 1<=args.max_codes<=12 or args.pause<3:
-        parser.error("max-codes must be 1..12 and pause >= 3 seconds")
-    main_count=run(args.system,args.output_dir,args.max_codes,args.pause)
+    if not 1<=args.max_codes<=12 or args.pause<3 or not 3<=args.depth<=6 or not 1<=args.max_requests<=36:
+        parser.error("max-codes 1..12; pause >=3 seconds; depth 3..6; max-requests 1..36")
+    main_count=run(args.system,args.output_dir,args.max_codes,args.pause,args.depth,args.max_requests)
     print("Fetched",main_count,"official monthly files")
 
 if __name__=="__main__":main()
