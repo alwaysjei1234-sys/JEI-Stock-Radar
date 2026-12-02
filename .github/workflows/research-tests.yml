@@ -96,6 +96,22 @@ jobs:
         run: node tests/cash_static_validation.test.cjs
       - name: Shared strategy quality wiring (home, AI, paper, cash)
         run: node tests/strategy_integration.test.cjs
+      - name: Preview a regraded frozen report in PR checkout
+        # Pull requests can contain an official close archive newer than the
+        # published report. Validate the production repricer on that snapshot
+        # without altering the immutable ledger or publishing any data. Main
+        # branch runs MUST still fail if the committed report is out of date.
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ledger_before=$(sha256sum remote/pick_history.json | cut -d' ' -f 1)
+          python -m scripts.update_pick_validation --report-only
+          ledger_after=$(sha256sum remote/pick_history.json | cut -d' ' -f 1)
+          if [ "$ledger_before" != "$ledger_after" ]; then
+            echo 'PR outcome regrading modified immutable source picks' >&2
+            exit 1
+          fi
       - name: Frozen pick archive integrity
         run: node tests/pick_archive.test.cjs
       - name: Guard retrospective external screenshot watchlist against fake OOS promotion
