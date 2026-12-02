@@ -4,6 +4,45 @@ import unittest
 
 
 class PickRefreshWorkflowTests(unittest.TestCase):
+    def test_direct_official_close_backfill_regrades_only_existing_picks(self):
+        workflow = Path('.github/workflows/refresh-pick-validation.yml').read_text()
+        push = workflow.split('  push:', 1)[1].split('  pull_request:', 1)[0]
+        self.assertIn("'remote/daily_prices.json'", push,
+                      'Direct historical price restorations must trigger regrading')
+        self.assertIn('  archive_report:', workflow)
+        report_job = workflow.split('  archive_report:', 1)[1].split('  refresh:', 1)[0]
+        self.assertIn("github.event_name == 'push'", report_job)
+        self.assertIn("github.ref == 'refs/heads/main'", report_job)
+        self.assertIn('python -m scripts.update_pick_validation --report-only', report_job)
+        self.assertIn('sha256sum remote/pick_history.json', report_job)
+        self.assertIn('git add -- remote/pick_validation.json', report_job)
+        self.assertNotIn('git add remote/pick_history.json', report_job)
+        self.assertNotIn('recover_pick_history --ref HEAD --write', report_job)
+        # The regular market completion path still creates only same-day
+        # authenticated observations; a direct backfill cannot freeze picks.
+        refresh = workflow.split('  refresh:', 1)[1]
+        self.assertIn("github.event_name != 'push'", refresh)
+        self.assertIn('python -m scripts.recover_pick_history --ref HEAD --write', refresh)
+
+    def test_backfilled_verified_close_is_graded_without_hindsight_pick_creation(self):
+        """Replay the repo's immutable source against its latest dated closes."""
+        import json
+        from scripts.update_pick_validation import compile_report
+        prices = json.loads(Path('remote/daily_prices.json').read_text(encoding='utf-8'))
+        ledger = json.loads(Path('remote/pick_history.json').read_text(encoding='utf-8'))
+        existing_ids = [p['id'] for p in ledger['picks']]
+        archived_days = sorted(day for day, quotes in prices['days'].items()
+                               if len(quotes) >= 500)
+        self.assertTrue(archived_days)
+        latest = archived_days[-1]
+        self.assertGreaterEqual(latest, max(p['day'] for p in ledger['picks']))
+        report = compile_report(ledger['picks'], prices, latest + ' 20:00')
+        self.assertEqual(report['latest_official_day'], latest)
+        self.assertEqual([p['id'] for p in report['picks']], existing_ids)
+        # A restored price-only session must never manufacture stock picks.
+        if latest not in {p['day'] for p in ledger['picks']}:
+            self.assertFalse(any(p['day'] == latest for p in report['picks']))
+
     def test_capture_has_market_completion_trigger_and_main_only_writer(self):
         workflow = Path('.github/workflows/refresh-pick-validation.yml').read_text()
         self.assertIn('workflow_run:', workflow)
