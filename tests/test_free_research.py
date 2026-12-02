@@ -114,8 +114,28 @@ class FreeResearchTests(unittest.TestCase):
         self.assertEqual(payload["markets"]["listed"]["2330"]["financials"]["grossMarginPct"], 50)
         self.assertEqual(payload["markets"]["otc"]["6488"]["financials"]["debtRatioPct"], 50)
         self.assertEqual(payload["markets"]["otc"]["6488"]["margin"]["sblShortBalance"], 9)
+        self.assertIsNone(payload["markets"]["listed"]["2330"]["margin"]["marketDate"])
+        self.assertFalse(payload["markets"]["listed"]["2330"]["margin"]["dateVerified"])
+        self.assertEqual(payload["markets"]["otc"]["6488"]["margin"]["sblMarketDate"], "2026-10-22")
         self.assertNotIn("holdings", json.dumps(payload).lower())
         self.assertEqual(len(payload["sources"]), 10)
+
+    def test_undated_margin_never_inherits_price_date(self):
+        row=module.twse_margin_rows([{"股票代號":"2330","融資今日餘額":"12"}],"2026-12-02")["2330"]
+        self.assertIsNone(row["marketDate"])
+        self.assertFalse(row["dateVerified"])
+        self.assertEqual(row["marginBuyBalance"],12)
+
+    def test_borrowing_date_cannot_overwrite_otc_margin_date(self):
+        m=module.tpex_margin_rows([{"Date":"1151201","SecuritiesCompanyCode":"6488","MarginPurchaseBalance":"10"}])["6488"]
+        b=module.tpex_sbl_rows([{"Date":"1151202","SecuritiesCompanyCode":"6488","SecuritiesBorrowingBalanceOfTheMarketDay":"2000"}])["6488"]
+        m.update(b)
+        self.assertEqual(m["marketDate"],"2026-12-01")
+        self.assertEqual(m["sblMarketDate"],"2026-12-02")
+        self.assertTrue(m["dateVerified"])
+        self.assertTrue(m["sblDateVerified"])
+        self.assertNotIn("marketDate",b)
+        self.assertFalse(module.tpex_sbl_rows([{"Date":"1150230","SecuritiesCompanyCode":"6488"}])["6488"]["sblDateVerified"])
 
     def cache_fixture(self):
         previous = {"schemaVersion": 1, "sources": module.SOURCES.copy(),
