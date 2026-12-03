@@ -217,6 +217,9 @@ function isTrustedFeed(feed=system,now=new Date()){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
  const dateParts=Object.fromEntries(parts.map(part=>[part.type,part.value]));
  const day=`${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+ // Current quotes cannot promote yesterday's or undated risk conclusions.
+ const risk=feed?.risk;
+ if(!risk||typeof risk!=='object'||Array.isArray(risk)||risk.as_of!==day)return false;
  const minutes=Number(dateParts.hour)*60+Number(dateParts.minute);
  // A recent check must itself be a canonical clock for this source day.
  const updated=feed?.updated_at;

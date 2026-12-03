@@ -134,7 +134,7 @@ check('Feed freshness rejects old, stale, or mislabeled intraday quotes',()=>{
  const line=html.match(/^function isTrustedFeed\([\s\S]*?(?=\nfunction )/m)?.[0];assert.ok(line);
  const ctx={};vm.runInNewContext(line+';globalThis.verify=isTrustedFeed;',ctx);
  const day=new Date('2026-10-14T02:00:00Z');
- const ok={updated_at:'2026-10-14 10:00',data_date:'2026-10-14',market:{mode:'盤中即時',stale:false,live_valid:true,live_count:1900,close_count:1900}};
+ const ok={updated_at:'2026-10-14 10:00',data_date:'2026-10-14',risk:{as_of:'2026-10-14'},market:{mode:'盤中即時',stale:false,live_valid:true,live_count:1900,close_count:1900}};
  assert.equal(ctx.verify(ok,day),true);
  assert.equal(ctx.verify({...ok,data_date:'2026-10-13'},day),false);
  assert.equal(ctx.verify({...ok,market:{...ok.market,stale:true}},day),false);
@@ -161,7 +161,7 @@ check('Browser and Android dashboard reject contradictory or incomplete market d
   const ctx={};
   vm.runInNewContext(source+';globalThis.verify=isTrustedFeed;',ctx);
   const now=new Date('2026-10-14T02:00:00Z');
-  const feed={updated_at:'2026-10-14 10:00',data_date:'2026-10-14',risk:{actionable:true},
+  const feed={updated_at:'2026-10-14 10:00',data_date:'2026-10-14',risk:{as_of:'2026-10-14',actionable:true},
    market:{mode:'盤中即時',stale:false,live_valid:true,live_count:700,close_count:2000}};
   assert.equal(ctx.verify(feed,now),true,path);
   assert.equal(ctx.verify(feed,new Date('2026-10-14T02:11:00Z')),false,'expired 11-minute live snapshot must fail in both browser and Android: '+path);
@@ -175,10 +175,28 @@ check('Browser and Android dashboard reject contradictory or incomplete market d
   assert.equal(ctx.verify(close,new Date('2026-10-14T06:00:00Z')),false,path);
  }
 });
+for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Risk provenance matches current quote day: '+path,()=>{
+ const source=fs.readFileSync(path,'utf8').match(/^function isTrustedFeed\([\s\S]*?(?=\nfunction )/m)?.[0];
+ assert.ok(source,path);const ctx={};vm.runInNewContext(source+';globalThis.verify=isTrustedFeed;',ctx);
+ const feed={updated_at:'2026-11-10 10:00',data_date:'2026-11-10',risk:{as_of:'2026-11-10',actionable:true},
+  market:{mode:'盤中即時',stale:false,live_valid:true,live_count:700,close_count:2000}};
+ const now=new Date('2026-11-10T02:05:00Z');
+ assert.equal(ctx.verify(feed,now),true,'same-day dated risk remains trusted');
+ assert.equal(ctx.verify({...feed,risk:{...feed.risk,as_of:'2026-11-09'}},now),false,'yesterday risk cannot authorize current dashboard decisions');
+ for(const as_of of ['2026-11-11',undefined,null,20261110,true,'2026-11-10T10:00:00+08:00'])
+  assert.equal(ctx.verify({...feed,risk:{...feed.risk,as_of}},now),false,'invalid risk date must fail: '+as_of);
+ for(const risk of [undefined,null,'invalid',[]])
+  assert.equal(ctx.verify({...feed,risk},now),false,'missing or malformed risk must fail');
+ assert.equal(ctx.verify({...feed,risk:{as_of:'2026-11-10'}},now),true,'legacy optional actionable flag stays compatible when dated');
+ const close={...feed,updated_at:'2026-11-10 14:00',market:{...feed.market,mode:'今日收盤',live_valid:false}};
+ const after=new Date('2026-11-10T06:00:00Z');
+ assert.equal(ctx.verify(close,after),true,'same-day official close risk remains trusted');
+ assert.equal(ctx.verify({...close,risk:{...feed.risk,as_of:'2026-11-09'}},after),false,'official close must not display stale risk as current');
+});
 for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Snapshot clock belongs to the live session: '+path,()=>{
  const source=fs.readFileSync(path,'utf8').match(/^function isTrustedFeed\([\s\S]*?(?=\nfunction )/m)?.[0];
  assert.ok(source,path);const ctx={};vm.runInNewContext(source+';globalThis.verify=isTrustedFeed;',ctx);
- const feed={updated_at:'2026-11-10 09:00',data_date:'2026-11-10',risk:{actionable:true},
+ const feed={updated_at:'2026-11-10 09:00',data_date:'2026-11-10',risk:{as_of:'2026-11-10',actionable:true},
   market:{mode:'盤中即時',stale:false,live_valid:true,live_count:700,close_count:2000}};
  const opening=new Date('2026-11-10T01:05:00Z'),nearClose=new Date('2026-11-10T05:29:00Z');
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 08:59'},opening),false,'preopen snapshot cannot authorize live dashboard decisions');
