@@ -29,6 +29,20 @@ class IntradayLineAlertTests(unittest.TestCase):
         self.assertTrue(trusted_live(feed(), NOW))
         self.assertEqual(build_alert(feed(), NOW)["edition"], "intraday_risk")
 
+    def test_explicit_source_date_must_match_today_before_building_alert(self):
+        for source_day in ("2026-10-19", "2026-10-21", None, "", 20261020,
+                           True, [], {}, "2026-10-20T10:10:00+08:00"):
+            document = feed()
+            document["market"]["market_data_as_of"] = source_day
+            with self.subTest(source_day=source_day):
+                self.assertIn("行情來源日期與今天不符", live_gate_reasons(document, NOW))
+                self.assertFalse(trusted_live(document, NOW))
+                self.assertIsNone(build_alert(document, NOW))
+        document = feed()
+        document["market"]["market_data_as_of"] = "2026-10-20"
+        self.assertIsNotNone(build_alert(document, NOW))
+        self.assertIsNotNone(build_alert(feed(), NOW), "legacy absent source field remains supported")
+
     def test_confirmed_weekday_closure_blocks_even_a_fresh_red_alert(self):
         for day in (23, 26):
             now = NOW.replace(day=day)

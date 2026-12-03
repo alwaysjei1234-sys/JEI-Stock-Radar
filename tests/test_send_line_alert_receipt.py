@@ -56,6 +56,15 @@ class IntradayReceiptTests(unittest.TestCase):
         r,c,e=self.run_main(document=doc)
         self.assertEqual((r['status'],r['reason_code'],c),('blocked','live_gate',0))
 
+    def test_conflicting_source_date_is_blocked_without_calling_line_api(self):
+        for source_day in ("2026-10-19", None, "PRIVATE_EXCEPTION_BODY"):
+            document = feed()
+            document["market"]["market_data_as_of"] = source_day
+            with self.subTest(source_day=source_day):
+                receipt, calls, error = self.run_main(document=document)
+                self.assertEqual((receipt["status"], receipt.get("reason_code"), calls, error),
+                                 ("blocked", "live_gate", 0, None))
+
     def test_undated_risk_blocks_even_a_fresh_red_alert(self):
         doc = feed()
         del doc["risk"]["as_of"]
