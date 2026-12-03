@@ -6,6 +6,7 @@ Never infer today's index move from yesterday's close or bid/ask quotations.
 This early warning does not verify market breadth or individual holdings.
 """
 import argparse
+import http.client
 from datetime import datetime, timedelta
 import json
 import os
@@ -89,7 +90,7 @@ def dispatch(now, receipt):
     started = time.monotonic()
     try:
         messages = fetch_mis_channels([INDEX_CHANNEL])
-    except (OSError, ValueError, TimeoutError):
+    except (OSError, ValueError, http.client.HTTPException):
         receipt.update(status="unverified", reason_code="index_source_unavailable")
         return
     # A valid quote/window at request start can expire during the MIS read.

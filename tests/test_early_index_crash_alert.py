@@ -1,5 +1,6 @@
 """Fast index-only risk siren must not depend on a 1,973-stock feed scan."""
 import contextlib
+import http.client
 from datetime import datetime
 import io
 import json
@@ -271,6 +272,50 @@ class EarlyIndexCrashTests(unittest.TestCase):
         self.assertIs(receipt["delivery_confirmed"],False)
         self.assertNotIn(SECRET,json.dumps(receipt))
         self.assertNotIn(RECIPIENT,json.dumps(receipt))
+
+    def test_raw_mis_stream_failures_write_unverified_receipt_without_push(self):
+        # Exercise the real fetch/parser boundary through main, including finally.
+        class FixedDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return NOW
+
+        class BrokenResponse:
+            headers = {}
+            closed = False
+            def __init__(self, error):
+                self.error = error
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                self.closed = True
+            def read1(self, *args):
+                raise self.error
+
+        env = {"JEI_LINE_ENABLED": "true", "JEI_LINE_ALERTS_ENABLED": "true",
+               "JEI_LINE_CHANNEL_ACCESS_TOKEN": SECRET, "JEI_LINE_USER_ID": RECIPIENT}
+        errors = [http.client.IncompleteRead(b"PRIVATE_RESPONSE_BODY", 20),
+                  http.client.BadStatusLine("PRIVATE_RESPONSE_BODY"),
+                  http.client.RemoteDisconnected("PRIVATE_RESPONSE_BODY")]
+        for error in errors:
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as temp:
+                result = Path(temp) / "receipt.json"
+                response = BrokenResponse(error)
+                output = io.StringIO()
+                with patch.dict(os.environ, env, clear=True), patch.object(
+                        siren, "datetime", FixedDateTime), patch(
+                        "scripts.update_system.urllib.request.urlopen", return_value=response) as network, patch.object(
+                        siren, "push") as push, contextlib.redirect_stdout(output):
+                    siren.main(["--result-path", str(result)])
+                    push.assert_not_called()
+                    self.assertEqual(network.call_count, 1)
+                receipt = json.loads(result.read_text())
+                self.assertEqual((receipt["status"], receipt["reason_code"]),
+                                 ("unverified", "index_source_unavailable"))
+                self.assertFalse(receipt["delivery_confirmed"])
+                self.assertTrue(response.closed)
+                for secret in (SECRET, RECIPIENT, "PRIVATE_RESPONSE_BODY"):
+                    self.assertNotIn(secret, result.read_text() + output.getvalue())
 
     def test_mis_unavailable_saves_unverified_not_fabricated_red(self):
         receipt={}
