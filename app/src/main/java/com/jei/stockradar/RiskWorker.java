@@ -106,6 +106,10 @@ public class RiskWorker extends Worker {
                 && count == Math.floor(count) && total == Math.floor(total)
                 && count * 100 >= total * 35)) return false;
         String today = taipeiFormat("yyyy-MM-dd", now);
+        // An explicit quote-source date must agree with today's risk data.
+        // Match the web feed validator; missing legacy provenance stays optional.
+        if (market.has("market_data_as_of")
+                && !today.equals(market.opt("market_data_as_of"))) return false;
         if (!today.equals(root.optString("data_date", ""))
                 || !today.equals(risk.optString("as_of", ""))) return false;
         String updated = root.optString("updated_at", "");

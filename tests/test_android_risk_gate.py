@@ -52,6 +52,7 @@ public class NativeRiskGateHarness {
   static class JSONObject extends HashMap<String,Object> {
     JSONObject set(String k,Object v){put(k,v);return this;}
     Object opt(String k){return get(k);}
+    boolean has(String k){return containsKey(k);}
     JSONObject optJSONObject(String k){Object v=get(k);return v instanceof JSONObject?(JSONObject)v:null;}
     String optString(String k,String d){Object v=get(k);return v==null?d:v.toString();}
     boolean optBoolean(String k,boolean d){Object v=get(k);return v instanceof Boolean?(Boolean)v:
@@ -72,6 +73,14 @@ public class NativeRiskGateHarness {
   public static void main(String[] args)throws Exception{
     long now=taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 10:05").getTime();
     JSONObject valid=feed();check(trustedLiveFeed(valid,now),"valid feed rejected");
+    JSONObject conflicting=feed();conflicting.optJSONObject("market").set("market_data_as_of","2026-11-09");
+    check(!trustedLiveFeed(conflicting,now),"contradictory quote source date still alerts");
+    for(Object sourceDate:new Object[]{"",null,20261110,true,"2026-11-10T10:00:00+08:00"}) {
+      conflicting=feed();conflicting.optJSONObject("market").set("market_data_as_of",sourceDate);
+      check(!trustedLiveFeed(conflicting,now),"invalid explicit source date still alerts: "+sourceDate);
+    }
+    valid=feed();valid.optJSONObject("market").set("market_data_as_of","2026-11-10");
+    check(trustedLiveFeed(valid,now),"matching source date rejected");
     JSONObject blocked=feed();blocked.optJSONObject("risk").set("actionable",false);
     check(!trustedLiveFeed(blocked,now),"risk.actionable=false still alerts");
     blocked=feed();blocked.optJSONObject("market").set("no_new_picks",true);
