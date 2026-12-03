@@ -43,6 +43,8 @@ def live_gate_reasons(feed, now):
         reasons.append("目前不在台股盤中時段")
     if feed.get("data_date") != local.date().isoformat():
         reasons.append(f"行情資料日 {feed.get('data_date') or '缺漏'} 與今天不同")
+    if "market_data_as_of" in m and m["market_data_as_of"] != local.date().isoformat():
+        reasons.append("行情來源日期與今天不符")
     if m.get("mode") != "盤中即時":
         reasons.append(f"行情狀態為 {m.get('mode') or '缺漏'}，不是盤中即時")
     if m.get("stale") is not False or m.get("historical_readonly") is True:
