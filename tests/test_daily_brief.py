@@ -336,7 +336,7 @@ class BriefTests(unittest.TestCase):
         class Response(io.BytesIO):
             status = 200
         response = Response(b'{"type":"limited","value":200}')
-        with mock.patch.object(line.urllib.request, "urlopen", return_value=response) as open_url:
+        with mock.patch.object(line, 'open_line_request', return_value=response) as open_url:
             line.api_get("/v2/bot/message/quota", "private-token")
         request = open_url.call_args.args[0]
         self.assertEqual(request.get_header("Authorization"), "Bearer private-token")

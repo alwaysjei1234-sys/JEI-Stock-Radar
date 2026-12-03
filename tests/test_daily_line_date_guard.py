@@ -39,7 +39,7 @@ class DailyDateGuardTests(unittest.TestCase):
                  patch.object(line.time, 'monotonic', side_effect=lambda: clock[0]), \
                  patch.object(line.time, 'sleep', side_effect=pause), \
                  patch.object(line, 'quota_ok', side_effect=quota), \
-                 patch.object(line.urllib.request, 'urlopen', side_effect=effects) as network, \
+                 patch.object(line, 'open_line_request', side_effect=effects) as network, \
                  patch.dict(os.environ, {'JEI_LINE_ENABLED': 'true',
                      'JEI_LINE_CHANNEL_ACCESS_TOKEN': 'synthetic-token',
                      'JEI_LINE_USER_ID': 'U' + 'a' * 32}), \

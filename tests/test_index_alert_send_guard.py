@@ -39,7 +39,7 @@ class IndexSendGuardTests(unittest.TestCase):
              'JEI_LINE_USER_ID':'U'+'a'*32}
         with patch.dict(os.environ,env,clear=True),patch.object(siren,'fetch_mis_channels',return_value=[quote]),patch.object(
                 sender,'quota_ok',side_effect=quota),patch.object(sender.time,'monotonic',clock.now),patch.object(
-                sender.time,'sleep',clock.sleep),patch.object(sender.urllib.request,'urlopen',side_effect=transport),contextlib.redirect_stdout(io.StringIO()):
+                sender.time,'sleep',clock.sleep),patch.object(sender,'open_line_request',side_effect=transport),contextlib.redirect_stdout(io.StringIO()):
             siren.dispatch(at,receipt)
         return receipt,requests
 

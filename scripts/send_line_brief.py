@@ -82,6 +82,15 @@ def payload(report,recipient):
     # Reserve the complete link and disclaimer instead of slicing them off.
     return {"to":recipient,"messages":[{"type":"text","text":"\n".join(lines+footer)}],"notificationDisabled":False}
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        # Authenticated LINE endpoints are fixed. Never forward credentials or
+        # mistake a redirected endpoint's HTTP 200 for LINE acceptance/quota.
+        return None
+
+def open_line_request(request, timeout):
+    return urllib.request.build_opener(NoRedirect()).open(request, timeout=timeout)
+
 def api_get(path,token):
     """Retry only transient read failures; never bypass a missing quota check."""
     from scripts.update_free_research import read_public_body
@@ -90,7 +99,7 @@ def api_get(path,token):
     for attempt in range(1,4):
         try:
             deadline = time.monotonic() + QUOTA_TIMEOUT_SECONDS
-            with urllib.request.urlopen(req,timeout=QUOTA_TIMEOUT_SECONDS) as r:
+            with open_line_request(req,timeout=QUOTA_TIMEOUT_SECONDS) as r:
                 if r.status!=200:
                     raise RuntimeError("LINE quota unexpected response")
                 document=json.loads(read_public_body(r,deadline,max_bytes=QUOTA_MAX_BYTES).decode("utf-8"))
@@ -145,7 +154,7 @@ def push(report,edition,token,recipient,receipt=None,message_payload=None,send_g
             "X-Line-Retry-Key":key,
         })
         try:
-            with urllib.request.urlopen(req,timeout=15) as r:
+            with open_line_request(req,timeout=15) as r:
                 if r.status!=200: raise RuntimeError("LINE unexpected response")
                 receipt.update(status="accepted",http_status=200,request_id=r.headers.get("x-line-request-id"))
                 return "LINE Messaging API 已接受推播請求"

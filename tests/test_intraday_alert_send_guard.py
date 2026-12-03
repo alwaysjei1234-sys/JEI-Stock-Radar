@@ -52,7 +52,7 @@ class IntradaySendGuardTests(unittest.TestCase):
                  patch('time.monotonic',side_effect=lambda:elapsed[0]), \
                  patch.object(sender,'quota_ok',side_effect=quota), \
                  patch.object(sender.time,'sleep',side_effect=sleep), \
-                 patch.object(sender.urllib.request,'urlopen',side_effect=transport), \
+                 patch.object(sender,'open_line_request',side_effect=transport), \
                  contextlib.redirect_stdout(io.StringIO()):
                 alert.dispatch(at,receipt)
         return receipt, requests

@@ -40,7 +40,7 @@ class OutboxTests(unittest.TestCase):
         def capture(request, timeout):
             requests.append(request)
             return response
-        with patch.object(sender, 'quota_ok', return_value=True), patch.object(sender.urllib.request, 'urlopen', side_effect=capture):
+        with patch.object(sender, 'quota_ok', return_value=True), patch.object(sender, 'open_line_request', side_effect=capture):
             for title in ['first process', 'backup process']:
                 frozen = outbox.load(self.path, REPORT['date'], 'close')
                 sender.push({**REPORT, 'title': title}, 'close', 'secret-token', 'U'+'a'*32,
