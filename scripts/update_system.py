@@ -1589,6 +1589,15 @@ def main():
         except Exception as e:live_errors.append(str(e))
         if live_errors and live_count<100:errors.append("MIS盤中:"+(";".join(live_errors))[:120])
 
+    # A full MIS scan may span minutes or the 13:30 session boundary.
+    # Publish/check the completed collection clock, not the pre-scan clock;
+    # quote execution timestamps and their freshness checks remain unchanged.
+    now=datetime.now(TZ)
+    minutes=now.hour*60+now.minute
+    known_closure=closure_reason(now.date())
+    market_open=not known_closure and now.weekday()<5 and 540<=minutes<810
+    post_close_refresh=not known_closure and now.weekday()<5 and 840<=minutes<960
+
     stocks=[x for x in rows if stock_only(x)]
     by_code={x["code"]:x for x in stocks}
     # Coverage certifies a sample, not every official row. Keep stale closes
