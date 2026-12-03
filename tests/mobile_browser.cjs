@@ -34,6 +34,7 @@ async function verifyOfflineRecovery(browser,base){
  await p.clock.setFixedTime(new Date('2026-11-04T05:00:00+08:00'));
  const feed=JSON.parse(await fs.readFile(path.join(ROOT,'remote/system.json'),'utf8'));
  Object.assign(feed,{data_date:'2026-11-03',updated_at:'2026-11-03 23:55'});
+ feed.risk={...feed.risk,as_of:feed.data_date};
  Object.assign(feed.market,{market_data_as_of:feed.data_date,mode:'最近收盤',close_count:1967,stale:true,historical_readonly:true});
  feed.holdings={secret:{cost:123,shares:999}};
  feed.private_token='must never persist';
@@ -149,7 +150,7 @@ async function run(){
   // A closed exchange must be labeled as closed, with dated historical-only picks.
   await page.evaluate(()=>{
     window.__marketBeforeClosureTest=system;
-    system={...system,data_date:'2026-10-22',avoid_chase:[{code:'2468',name:'華經',reason:'2026-10-22漲停追高風險'}],market:{...system.market,
+    system={...system,data_date:'2026-10-22',risk:{...system.risk,as_of:'2026-10-22'},avoid_chase:[{code:'2468',name:'華經',reason:'2026-10-22漲停追高風險'}],market:{...system.market,
       mode:'最近收盤',stale:true,historical_readonly:true,session_status:'休市',
       session_reason:'光復節補假',next_expected_session:'2026-10-27',
       status_updated_at:'2026-10-26 14:56'}};
@@ -315,7 +316,7 @@ async function run(){
     window.__weekendTrustedBefore=isTrustedFeed;
     window.__weekendArchiveBefore=isRecentCloseObservation;
     system={...system,
-      data_date:'2026-10-16',updated_at:'2026-10-16 17:10',
+      data_date:'2026-10-16',updated_at:'2026-10-16 17:10',risk:{...system.risk,as_of:'2026-10-16'},
       market:{mode:'今日收盤',stale:false,close_count:1954},
       attack:[{code:'2344',name:'歷史範例股',sector:'測試族群',score:95,price:50,change_pct:5,
         reason:'前次驗證收盤',entry_low:47,entry_high:50,defense:44,target1:55,target2:60}],
