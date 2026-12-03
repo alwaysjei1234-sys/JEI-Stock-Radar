@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "record_id": "StockRadar-LineHttpFraming-f87ec332",
+  "started_at_taipei": "2026-12-03T17:59:28+08:00",
+  "evidence_cutoff_taipei": "2026-12-03T18:09:39+08:00",
+  "repo": "alwaysjei1234-sys/JEI-Stock-Radar",
+  "knowledge_loaded": {
+    "page_sequence": 95,
+    "agent_instructions_read": true,
+    "library_core": "00-04 and relevant PR275/278 knowledge read fresh",
+    "knowledge_file_id": "libfile_77fce16a9c9881918fd1a67940968e88",
+    "knowledge_readback_exact": true,
+    "page_append": "pending; verify separately"
+  },
+  "main_before": "a8605f78cffa76446b4d8cfaefa14a38c4c4881b",
+  "main_after": "c04a66591aae4baa651ca144af20ff7460c4f57d",
+  "repair": {
+    "count": 1,
+    "priority": "P1",
+    "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/279",
+    "source_sha": "f87ec3320f2b3fc3224c2152ba9249a9fe37405d",
+    "merge_sha": "f9c999c782ea876f3e586a51d6de7ef5d0bebe3e",
+    "merged": true,
+    "files": [
+      "scripts/send_line_brief.py",
+      "tests/test_line_dispatch.py"
+    ],
+    "root_cause": "push handled OSError but omitted HTTPException: actual stdlib HTTPResponse.begin can raise BadStatusLine outside bounded retry and main sanitized RuntimeError path.",
+    "change": "Catch (OSError, HTTPException) only in push transport boundary. Retain frozen body, recipient and retry key, send guard, three attempts, backoff, HTTPError policy and 409 original accepted ID.",
+    "production_occurrence": "not asserted; reproduced with real stdlib parser over synthetic bytes",
+    "red": "25 dispatch tests, 2 uncaught BadStatusLine errors",
+    "green": {
+      "dispatch_tests": 25,
+      "full_python_tests": 1084,
+      "python_seconds": 14.046,
+      "node_smoke": 73,
+      "independent_source_dispatch": 25,
+      "merged_dispatch": 25,
+      "python": "3.12.16",
+      "diff_check": true
+    },
+    "line_network_calls_in_tests": "all mocked, zero real sends"
+  },
+  "pr_ci": [
+    {
+      "run": 47082054709,
+      "name": "Feed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47082054709"
+    },
+    {
+      "run": 47082054667,
+      "name": "Daily brief policy",
+      "result": "success; generate intentional skip",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47082054667"
+    },
+    {
+      "run": 47082054671,
+      "name": "Research",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47082054671"
+    },
+    {
+      "run": 47082054684,
+      "name": "Smoke",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47082054684"
+    }
+  ],
+  "main_ci": {
+    "research": 47082320656,
+    "smoke": 47082320672,
+    "feed": 47082320548,
+    "daily_brief": 47082320746,
+    "compute": 47082320613,
+    "recovery": 47082375943,
+    "result": "all success"
+  },
+  "generated_publications": {
+    "brief": "e079b6c4da89ebae17cfa9f2eb3e4f4b29db1915",
+    "feed": "0a99b9f26c7ca1a9ca61b9d527d4778d70940fad",
+    "line": "c04a66591aae4baa651ca144af20ff7460c4f57d",
+    "note": "Existing watchdog independently requested recovery for feed_check_stalled_55m; no causal claim that this source fix repaired market fetching."
+  },
+  "proofs": {
+    "deployment": {
+      "institutional_counts": {
+        "TWSE T86": 1073,
+        "TPEx OpenAPI": 755
+      },
+      "all_institutional_rows_reconcile": true,
+      "institutional_dates": [
+        "2026-12-03"
+      ],
+      "system": {
+        "checked_at": "2026-12-03T18:06:44.471717+08:00",
+        "sha256": "311ca18ee80603888da1f975918625ccae0915627030d2d188d82721df00b967",
+        "matches_pinned_bytes": true,
+        "updated_at": "2026-12-03 18:04",
+        "market": {
+          "status": "偏多",
+          "mode": "今日收盤",
+          "last_checked_at": "2026-12-03 18:04",
+          "index": {
+            "change_pct": 1.92,
+            "data_date": "2026-12-03",
+            "source": "TWSE MI_INDEX dated response",
+            "date_verified": true,
+            "checked_at": "2026-12-03 18:04"
+          },
+          "live_count": 0,
+          "close_count": 1958,
+          "live_coverage_pct": 0,
+          "live_valid": false,
+          "stale": false,
+          "historical_readonly": false,
+          "post_close_refresh": false,
+          "live_diagnostics": {
+            "attempted": false,
+            "market_open": false,
+            "quote_refresh_window": false,
+            "updater_time_taipei": "2026-12-03 18:04",
+            "valid_trades": 0,
+            "mis_stats": {},
+            "required_trades": 500,
+            "required_coverage_pct": 35,
+            "errors": [],
+            "reason": "非行情更新時段"
+          },
+          "analysis_scope": {
+            "mode": "official_close",
+            "count": 1958,
+            "universe_count": 1958
+          },
+          "brief": "今日收盤多因子市場｜加權 +1.92%｜廣度 86.9%｜中位數 +1.76%｜跌逾5% 10｜行情時間以最近檢查時間為準",
+          "market_data_as_of": "2026-12-03",
+          "session_status": "已驗證",
+          "no_new_picks": false,
+          "partial_live": null,
+          "candidate_readiness": "research_only"
+        },
+        "feed_check_age_seconds": 164.471717
+      },
+      "brief": {
+        "checked_at": "2026-12-03T18:06:52.694958+08:00",
+        "sha256": "04523745816606ba364be19a64d24481c5645942f670845bdf31614d1c3bfa0a",
+        "matches_pinned_bytes": true,
+        "close": {
+          "date": "2026-12-03",
+          "source_date": "2026-12-03",
+          "status": "ready",
+          "generated_at": "2026-12-03T18:04+08:00"
+        }
+      },
+      "pick_history_sha256": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "strategy_performance_sha256": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+    },
+    "artifact": {
+      "sha256": "a9f76dcbf8ced9bd204e2dd79dd1b04aa74ffdc58b231a582d26273edf1cc95b",
+      "crc_error": null,
+      "manifest_checks": {
+        "colab_watchdog.json": true,
+        "compute_provenance.json": true,
+        "jei_audit.json": true,
+        "jei_observed_compute.json": true,
+        "observed_checkpoint.json": true,
+        "pick_quality.json": true,
+        "resumable_observed.json": true,
+        "working_31_item_checklist.json": true
+      },
+      "all_pass": true,
+      "watchdog": {
+        "status": "STALE",
+        "reason": "heartbeat_expired",
+        "minutes_since_heartbeat": 8926.9,
+        "restart_possible": false,
+        "fallback": "github_actions",
+        "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+        "drive_access": "authenticated"
+      },
+      "resumable": {
+        "schema": 1,
+        "source_sha256": "73b1e114dbe7d9983650bdbce0d35fbcf3049c27124ea9898fb753dd51faf451",
+        "completed_groups": 5,
+        "total_groups": 5,
+        "complete": true,
+        "reused_groups": 5,
+        "checkpoint_recovery": null,
+        "independent_oos_verified": false,
+        "note": "Resumable observed aggregate computation, not independent OOS backtest."
+      },
+      "audit": {
+        "checked_at_taipei": "2026-12-03T18:04:11.866663+08:00",
+        "repo": "alwaysjei1234-sys/JEI-Stock-Radar",
+        "source_commit": "f9c999c782ea876f3e586a51d6de7ef5d0bebe3e",
+        "baseline_completed": 15.5,
+        "baseline_total": 31,
+        "completion_percent": null,
+        "completion_note": "31-item revalidation not performed",
+        "colab_heartbeat": {
+          "status": "UNKNOWN",
+          "reason": "no_accessible_colab_heartbeat",
+          "restart_possible": false,
+          "fallback": "github_actions"
+        },
+        "results": {
+          "status": "ok",
+          "critical_issues": [],
+          "feed_date": "2026-12-03",
+          "updated_at": "2026-12-03 17:09",
+          "risk_level": "green",
+          "risk_score": 16,
+          "live_valid": false,
+          "live_count": 0,
+          "institutional_verified": true,
+          "issues": [
+            "live_not_verified (may be expected outside session)"
+          ],
+          "line_delivery": "NOT_TESTED",
+          "android_device": "NOT_TESTED"
+        }
+      }
+    },
+    "local_audit": {
+      "checked_at_taipei": "2026-12-03T18:06:52.751419+08:00",
+      "repo": "alwaysjei1234-sys/JEI-Stock-Radar",
+      "source_commit": "c04a66591aae4baa651ca144af20ff7460c4f57d",
+      "baseline_completed": 15.5,
+      "baseline_total": 31,
+      "completion_percent": null,
+      "completion_note": "31-item revalidation not performed",
+      "colab_heartbeat": {
+        "status": "UNKNOWN",
+        "reason": "no_accessible_colab_heartbeat",
+        "restart_possible": false,
+        "fallback": "github_actions"
+      },
+      "results": {
+        "status": "ok",
+        "critical_issues": [],
+        "feed_date": "2026-12-03",
+        "updated_at": "2026-12-03 18:04",
+        "risk_level": "green",
+        "risk_score": 16,
+        "live_valid": false,
+        "live_count": 0,
+        "institutional_verified": true,
+        "issues": [
+          "live_not_verified (may be expected outside session)"
+        ],
+        "line_delivery": "NOT_TESTED",
+        "android_device": "NOT_TESTED"
+      }
+    }
+  },
+  "line": {
+    "latest": "18:04:55 intraday blocked/live_gate, API accepted false, device delivery false/unverified",
+    "close": "Latest verified close API receipts still 2026-12-02: HTTP200 at18:58 and accepted409 at20:09; no 2026-12-03 close-send claimed at this cutoff",
+    "scheduled_brief": {
+      "run": 47074783013,
+      "event": "schedule",
+      "policy": "30 7 * * 1-5",
+      "actual_time": "17:19 Taipei",
+      "eligible": false,
+      "send": false
+    },
+    "push_brief": {
+      "run": 47082320746,
+      "time": "18:04",
+      "close_ready": true,
+      "eligible": false,
+      "send": false
+    },
+    "protocol_source": "https://developers.line.biz/en/docs/messaging-api/retrying-api-request/",
+    "inference": "Classifying Python HTTPException/framing failures as transport failures is implementation reasoning, not an exception-class list from LINE docs."
+  },
+  "android": {
+    "manifest_version_code": 42,
+    "source_version_code": 43,
+    "failed_run": 47000568217,
+    "job": 143891740476,
+    "error": "Original V42 keystore credentials missing; refusing incompatible update",
+    "ota_device": "UNVERIFIED",
+    "signer_bypass": false
+  },
+  "pick_validation": {
+    "latest_run": 47082484112,
+    "refresh_job": 144169755674,
+    "result": "failure",
+    "error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "regressions": "44 + 14 passed",
+    "archive_job": 144169849510,
+    "archive_result": "success",
+    "observed_picks": 595,
+    "latest_official_trading_date": "2026-12-03",
+    "independent_oos": false,
+    "historical_signal_invention": false
+  },
+  "colab": {
+    "evidence": "authenticated_google_drive_heartbeat",
+    "status": "STALE",
+    "minutes": 8926.9,
+    "task": "observed-2026-12-03",
+    "ack": null,
+    "requested_audit": null,
+    "actions_backup": "success; artifact eight files SHA/bytes and ZIP CRC verified; five of five checkpoint groups complete/reused",
+    "forced_restart": false,
+    "local_audit_unknown_note": "Local audit has no heartbeat input; its UNKNOWN does not override authenticated watchdog STALE."
+  },
+  "acceptance_31": {
+    "full_pass_delta": 0,
+    "completion_percent": null,
+    "revalidation": "not complete",
+    "baseline_15_5": "legacy baseline, not acceptance"
+  },
+  "blockers": [
+    "Missing contemporaneous verified 2026-12-01 signal snapshot; do not reconstruct frozen signals from later data",
+    "Original V42 Android signer unavailable and phone OTA unverified",
+    "LINE phone delivery unverified; issue172 remains open",
+    "Authenticated Colab heartbeat stale, task ack absent",
+    "31-item canonical evidence map not fully revalidated; independent OOS not established"
+  ],
+  "ollama": {
+    "pr": 226,
+    "draft": true,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "changes": 0,
+    "route_tests": 7,
+    "full_python_tests": 1079,
+    "seconds": 13.748,
+    "gateway_contract": "pass",
+    "head_ci": "green",
+    "enabled": false,
+    "real_model_inferences": 0,
+    "latency_accuracy": "NOT_REVALIDATED"
+  },
+  "next": "Keep main P0/P1 evidence-led repair priority; observe actual scheduled close dispatch separately, resolve original Android signer and missing frozen snapshot without bypass or invented data."
+}
