@@ -1,6 +1,6 @@
 # Recompute feed after TPEx history backfill
 #!/usr/bin/env python3
-import json, math, re, statistics, time, urllib.request, urllib.parse, urllib.error, subprocess
+import json, math, re, statistics, time, urllib.request, urllib.parse, urllib.error, subprocess, http.client
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -657,7 +657,10 @@ def mis_service_probe(channels):
                 return True,attempt,None
             if error.code in (403,429) or attempt==3:
                 return False,attempt,error.code
-        except (urllib.error.URLError,TimeoutError,ConnectionError):
+        except (OSError,http.client.HTTPException):
+            # URLError/timeouts/TLS failures are OSError subclasses; body
+            # truncation and broken HTTP framing can escape as HTTPException.
+            # None prove availability or justify a full-universe fan-out.
             if attempt==3:return False,attempt,"network"
         except (ValueError, json.JSONDecodeError):
             # A malformed or rejected MIS envelope is not service availability.
