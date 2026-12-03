@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "record_id": "StockRadar-LineNoRedirect-db62b4d3",
+  "resumed_at_taipei": "2026-12-03T22:02:06+08:00",
+  "evidence_cutoff_taipei": "2026-12-03T22:07:08+08:00",
+  "project": "alwaysjei1234-sys/JEI-Stock-Radar",
+  "loaded": {
+    "page_sequence": 97,
+    "agent_instructions": true,
+    "library_core": "00-04 and previous HTTP framing knowledge read; no unrelated private project data exported"
+  },
+  "main_before": "345da340d6a2d95c6d1038a4fd1680e9067150a2",
+  "source_started_from": "c04a66591aae4baa651ca144af20ff7460c4f57d",
+  "main_after": "9d48f7d90c07eee2bdf760acb37e63e1827320d9",
+  "repair": {
+    "count": 1,
+    "scope": "Complete carried-over PR280 source fix and merge; do not count the same PR again in later rounds",
+    "priority": "P1 credential/acceptance protection",
+    "source": "db62b4d3382f8a189970452d630f7f850ae9418c",
+    "merge": "bc1467294ceba323dde559528f3ed033b304e65d",
+    "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/280",
+    "merged": true,
+    "root_cause": "Default urllib follows POST301/302/303 as GET, copies Authorization headers and can misclassify a redirected endpoint's200 as LINE acceptance. Quota GET protected its token but still trusted redirected JSON.",
+    "production_incident": "NOT CLAIMED; actual stdlib redirect machinery reproduced using synthetic HTTPS handler",
+    "change": "Per-call NoRedirect opener shared by quota and push. 301/302/303/307/308 stop through existing sanitized non-retryable HTTPError path; no global opener, no new dependencies/schedules.",
+    "files": [
+      "scripts/send_line_brief.py",
+      "tests/test_line_redirect_safety.py",
+      "tests/test_brief_dispatch_policy.py",
+      "tests/test_daily_brief.py",
+      "tests/test_daily_line_date_guard.py",
+      "tests/test_index_alert_send_guard.py",
+      "tests/test_intraday_alert_send_guard.py",
+      "tests/test_line_dispatch.py",
+      "tests/test_line_outbox.py",
+      "tests/test_line_quota_body_budget.py",
+      "tests/test_verify_line_push.py"
+    ],
+    "test_mock_migration": "Nine existing test files only retarget mocked network boundary to open_line_request, assertions retained",
+    "rollback": "Revert PR source/test change"
+  },
+  "tests": {
+    "red": "2 methods/7 failed subcases; 307/308 already rejected by prior default POST handler",
+    "line": 102,
+    "full_python": 1086,
+    "full_seconds": 14.474,
+    "independent_source_python": 1086,
+    "independent_seconds": 14.917,
+    "merged_line": 102,
+    "merged_seconds": 4.537,
+    "node_smoke": 73,
+    "diff_check": "pass",
+    "network_guard": "Remove inherited LINE env, allow socket.connect/connect_ex only to loopback ports bound by same process"
+  },
+  "test_incident": {
+    "initial_unisolated": "An outdated test_line_outbox mock missed the new transport, synthetic-token request returned401. No real credential used and no API acceptance evidence.",
+    "automatic_review": "Polling potentially networked run rejected due to unauthorized production LINE API risk; no bypass/escalation",
+    "safer_alternative": "Correct every sender mock and rerun full suite under external socket-deny guard; passed"
+  },
+  "ci": {
+    "pr": [
+      47092988502,
+      47092988564,
+      47092988438,
+      47092988846
+    ],
+    "pr_result": "success; generate intentionally skipped for PR",
+    "pr_research": "1086 tests in19.273s actual job144206527339",
+    "main": {
+      "research": 47122446674,
+      "smoke": 47122446694,
+      "feed": 47122446678,
+      "brief": "post-merge push builds do not send",
+      "compute": 47122446660,
+      "recovery": 47122505540
+    },
+    "main_result": "success"
+  },
+  "deployment": {
+    "checked_at": "2026-12-03T22:06:36.315153+08:00",
+    "system": {
+      "sha256": "311ca18ee80603888da1f975918625ccae0915627030d2d188d82721df00b967",
+      "matches_merged_bytes": true,
+      "last_checked": "2026-12-03 18:04",
+      "close_count": 1958,
+      "live_count": 0,
+      "feed_check_age_seconds": 14556.315153
+    },
+    "brief": {
+      "sha256": "91684e552d9caf8b24f81a2992fb17a1d461faad0a6d0e5aa2207d94397c8adb",
+      "close": {
+        "date": "2026-12-03",
+        "source_date": "2026-12-03",
+        "status": "ready",
+        "generated_at": "2026-12-03T22:04+08:00"
+      }
+    }
+  },
+  "line": {
+    "close": {
+      "date": "2026-12-03",
+      "edition": "close",
+      "checked_at": "2026-12-03T21:16:29+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47113908960/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-03",
+        "edition": "close",
+        "checked_at": "2026-12-03T20:32:44+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47106605615/attempts/1",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "initial_schedule": {
+      "run": 47106605615,
+      "job": 144253966345,
+      "event": "schedule",
+      "cron": "10 10 * * 1-5",
+      "nominal_taipei": "18:10",
+      "actual_api_accepted": "20:32:44",
+      "eligible": true,
+      "http_status": 200
+    },
+    "backup": {
+      "run": 47113908960,
+      "job": 144279627899,
+      "event": "schedule",
+      "cron": "10 11 * * 1-5",
+      "nominal_taipei": "19:10",
+      "actual_duplicate": "21:16:29",
+      "eligible": true,
+      "http_status": 409
+    },
+    "note": "Delayed scheduled API accepted/duplicate receipts occurred before PR280 merge; device delivery remains UNVERIFIED. No manual real-send test."
+  },
+  "android": {
+    "manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "source_code": 43,
+    "device_ota": "UNVERIFIED",
+    "failed_run": 47000568217,
+    "job": 143891740476,
+    "error": "Original V42 keystore credentials missing; refusing incompatible update",
+    "signer_bypass": false
+  },
+  "colab": {
+    "coordination": {
+      "schema": 1,
+      "colab_status": "STALE",
+      "reason": "heartbeat_expired",
+      "evidence": "authenticated_google_drive_heartbeat",
+      "fallback": "github_actions",
+      "restart_possible": false,
+      "requested_action": "inspect_colab_manually_actions_fallback_active",
+      "colab_task": {
+        "kind": "audit_observed_picks",
+        "task_id": "observed-2026-12-03-3da157b7efc347b0559f4268062294d9452ebff79fdbc8cb4be01a9c3ef388d5",
+        "official_day": "2026-12-03"
+      },
+      "colab_task_ack": null,
+      "colab_requested_audit": null,
+      "status_changed_at_utc": "2026-12-03T08:04:57.587485+00:00"
+    },
+    "audit_run": 47122446660,
+    "audit_job": 144309752291,
+    "drive_access": "authenticated",
+    "status": "STALE",
+    "minutes_since_heartbeat": 9166.8,
+    "completed_groups": 5,
+    "total_groups": 5,
+    "artifact_byte_verification": "NOT_REPEATED this round; direct logs/steps verified",
+    "forced_restart": false
+  },
+  "pick": {
+    "updated_at": "2026-12-03 15:01",
+    "total_frozen_picks": 595,
+    "latest_official_day": "2026-12-03",
+    "run": 47122555061,
+    "refresh_job": 144310128252,
+    "result": "failure",
+    "error": "No contemporaneous verified mainline snapshot:2026-12-01",
+    "regressions": "44+14 passed",
+    "archive_job": 144310244941,
+    "archive_result": "success",
+    "independent_oos": false,
+    "immutable_hashes": {
+      "pick_history": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "strategy_performance": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+    }
+  },
+  "acceptance_31": {
+    "full_pass_delta": 0,
+    "completion_percent": null,
+    "note": "Local audit ok does not replace canonical31 revalidation; baseline15.5 not accepted completion."
+  },
+  "ollama": {
+    "draft_pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "changes": 0,
+    "route_tests": 7,
+    "full_python": 1079,
+    "seconds": 14.338,
+    "gateway": "pass",
+    "ci": "green",
+    "enabled": false,
+    "real_model_inferences": 0,
+    "latency_accuracy": "NOT_REVALIDATED"
+  },
+  "knowledge": {
+    "library_file_id": "libfile_14767e47ff0c81919c349dbea4401209",
+    "readback_exact": true,
+    "page_append": "to be separately confirmed"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/library/urllib.request.html",
+    "https://developers.line.biz/en/reference/messaging-api/"
+  ],
+  "remaining": [
+    "Phone LINE actual delivery and Android signed OTA",
+    "Missing12/1 contemporaneous verified frozen signal snapshot",
+    "Authenticated Colab stale and ack/request absent",
+    "Canonical31 evidence and independentOOS revalidation"
+  ]
+}
