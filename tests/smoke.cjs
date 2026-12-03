@@ -175,6 +175,22 @@ check('Browser and Android dashboard reject contradictory or incomplete market d
   assert.equal(ctx.verify(close,new Date('2026-10-14T06:00:00Z')),false,path);
  }
 });
+for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Snapshot clock belongs to the live session: '+path,()=>{
+ const source=fs.readFileSync(path,'utf8').match(/^function isTrustedFeed\([\s\S]*?(?=\nfunction )/m)?.[0];
+ assert.ok(source,path);const ctx={};vm.runInNewContext(source+';globalThis.verify=isTrustedFeed;',ctx);
+ const feed={updated_at:'2026-11-10 09:00',data_date:'2026-11-10',risk:{actionable:true},
+  market:{mode:'盤中即時',stale:false,live_valid:true,live_count:700,close_count:2000}};
+ const opening=new Date('2026-11-10T01:05:00Z'),nearClose=new Date('2026-11-10T05:29:00Z');
+ assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 08:59'},opening),false,'preopen snapshot cannot authorize live dashboard decisions');
+ assert.equal(ctx.verify(feed,opening),true,'opening-minute snapshot remains valid');
+ assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 13:30'},nearClose),false,'postclose snapshot cannot borrow future-clock tolerance');
+ assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 13:29'},nearClose),true,'last live minute remains valid');
+ const now=new Date('2026-11-10T02:00:00Z');
+ for(const updated_at of ['2026-11-10 9:59','2026-11-10 10:00:00',20261110,null])
+  assert.equal(ctx.verify({...feed,updated_at},now),false,'noncanonical check clock must be rejected: '+updated_at);
+ assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:02'},now),true,'inclusive two-minute clock tolerance');
+ assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:03'},now),false,'three-minute future clock rejected');
+});
 check('Off-hours official close observation is readable but never trusted as live',()=>{
  const source=html.match(/function isRecentCloseObservation\(feed=system,now=new Date\(\)\)\{[\s\S]*?\n\}/)?.[0];
  assert.ok(source,'explicit dated historical-read-only boundary');
