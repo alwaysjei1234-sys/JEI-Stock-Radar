@@ -209,12 +209,31 @@ for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:02'},now),true,'inclusive two-minute clock tolerance');
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:03'},now),false,'three-minute future clock rejected');
 });
+for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived risk dates cannot re-enter home or cache: '+path,()=>{
+ const page=fs.readFileSync(path,'utf8');
+ const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
+ const render=page.match(/^function renderHomeQuick\(\)\{[\s\S]*?\n\}/m)?.[0];
+ assert.ok(recent&&render,path);const els={},now=new Date('2026-11-11T02:05:00Z');
+ const feed={data_date:'2026-11-10',updated_at:'2026-11-10 16:00',risk:{as_of:'2026-11-10',label:'archive fixture',score:40},
+  market:{mode:'今日收盤',stale:false,close_count:1959},attack:[{code:'2330',name:'fixture',score:80}]};
+ const ctx={system:feed,JEI_PRIVATE_APP:false,isTrustedFeed:()=>false,$:id=>els[id]??={textContent:''}};
+ vm.runInNewContext(recent+';globalThis.originalRecent=isRecentCloseObservation;'+render+';globalThis.show=renderHomeQuick;',ctx);
+ ctx.isRecentCloseObservation=(data=feed)=>ctx.originalRecent(data,now);
+ ctx.show();assert.match(els.quickRisk.textContent,/40\/100/,'correctly dated historical risk remains readable');
+ for(const risk of [{...feed.risk,as_of:'2026-11-09'},{score:40},null,'invalid',[]]){
+  ctx.system={...feed,risk};ctx.isRecentCloseObservation=(data=ctx.system)=>ctx.originalRecent(data,now);
+  ctx.show();assert.match(els.quickRisk.textContent,/有效行情待更新/,'wrong-day archive risk must not render as the quoted close');
+  assert.equal(ctx.originalRecent(ctx.system,now),false,'invalid risk must not qualify for cache admission');
+ }
+ const restored={...feed,market:{...feed.market,stale:true,historical_readonly:true,actionable:false,no_new_picks:true}};
+ assert.equal(ctx.originalRecent(restored,now),true,'valid historical read-only snapshot remains usable');
+});
 check('Off-hours official close observation is readable but never trusted as live',()=>{
  const source=html.match(/function isRecentCloseObservation\(feed=system,now=new Date\(\)\)\{[\s\S]*?\n\}/)?.[0];
  assert.ok(source,'explicit dated historical-read-only boundary');
  const ctx={};vm.runInNewContext(source+';globalThis.recent=isRecentCloseObservation;',ctx);
  const now=new Date('2026-10-15T01:30:00Z');
- const close={data_date:'2026-10-14',updated_at:'2026-10-14 21:09',market:{mode:'今日收盤',stale:false,close_count:1959}};
+ const close={data_date:'2026-10-14',updated_at:'2026-10-14 21:09',risk:{as_of:'2026-10-14'},market:{mode:'今日收盤',stale:false,close_count:1959}};
  assert.equal(ctx.recent(close,now),true,'last official close usable before open');
  assert.equal(ctx.recent({...close,market:{...close.market,stale:true}},now),false);
  assert.equal(ctx.recent({...close,updated_at:'2026-10-14 10:00'},now),false,'pre-close stamp invalid');
@@ -229,7 +248,7 @@ check('Weekday typhoon and exchange-holiday closes stay historical, never action
  const recent=html.match(/function isRecentCloseObservation\(feed=system,now=new Date\(\)\)\{[\s\S]*?\n\}/)?.[0];
  assert.ok(trusted&&recent,'feed date gates must exist');
  const ctx={};vm.runInNewContext(trusted+'\n'+recent+';globalThis.trusted=isTrustedFeed;globalThis.recent=isRecentCloseObservation;',ctx);
- const prior={data_date:'2026-10-22',updated_at:'2026-10-22 20:22',market:{mode:'今日收盤',stale:false,close_count:1955}};
+ const prior={data_date:'2026-10-22',updated_at:'2026-10-22 20:22',risk:{as_of:'2026-10-22'},market:{mode:'今日收盤',stale:false,close_count:1955}};
  const typhoonClosure=new Date('2026-10-23T05:00:00Z');
  const makeUpHoliday=new Date('2026-10-26T01:00:00Z');
  assert.equal(ctx.trusted(prior,typhoonClosure),false,'Friday suspension cannot be treated as a current close');

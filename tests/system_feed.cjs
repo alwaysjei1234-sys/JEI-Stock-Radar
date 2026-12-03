@@ -78,7 +78,7 @@ for(const source of [html,offline]){
   $:id=>labels[id]??={textContent:''},seedMarketFromSystem(){},renderSystem(){},showFeedStatus(){}};
  vm.createContext(sandbox);
  vm.runInContext('let system={};'+recentCode+cacheCode+';globalThis.testCache={save:saveCloseSnapshot,restore:restoreCloseSnapshot,current:()=>system,key:CLOSE_CACHE_KEY}',sandbox);
- const close={data_date:'2026-11-03',updated_at:'2026-11-03 23:55',market:{mode:'今日收盤',close_count:1967,stale:false,live_valid:true},risk:{score:40},holdings:{private:'secret'},api_key:'secret'};
+ const close={data_date:'2026-11-03',updated_at:'2026-11-03 23:55',market:{mode:'今日收盤',close_count:1967,stale:false,live_valid:true},risk:{as_of:'2026-11-03',score:40},holdings:{private:'secret'},api_key:'secret'};
  sandbox.testCache.save(close);
  const saved=JSON.parse(entries.get(sandbox.testCache.key));
  assert.equal(Object.hasOwn(saved,'holdings'),false);assert.equal(Object.hasOwn(saved,'api_key'),false);
@@ -87,6 +87,15 @@ for(const source of [html,offline]){
  assert.equal(sandbox.testCache.current().market.live_valid,false);
  assert.equal(sandbox.testCache.current().market.actionable,false);
  assert.equal(sandbox.testCache.current().updated_at,close.updated_at,'cache never rewrites original quote time');
+ const validCache=entries.get(sandbox.testCache.key),visible=sandbox.testCache.current();
+ const wrongRisk={...close,risk:{...close.risk,as_of:'2026-11-02'}};
+ sandbox.testCache.save(wrongRisk);
+ assert.equal(entries.get(sandbox.testCache.key),validCache,'wrong-day risk must not overwrite verified close cache');
+ entries.set(sandbox.testCache.key,JSON.stringify(wrongRisk));
+ assert.equal(sandbox.testCache.restore(),false,'wrong-day risk cache must not restore');
+ assert.equal(sandbox.testCache.current(),visible,'rejected risk cache preserves displayed feed');
+ entries.set(sandbox.testCache.key,validCache);
+
  sandbox.testCache.save({...close,data_date:'2026-11-02',updated_at:'2026-11-02 16:00'});
  assert.equal(JSON.parse(entries.get(sandbox.testCache.key)).data_date,'2026-11-03','older close cannot replace newer snapshot');
  entries.set(sandbox.testCache.key,'{broken');assert.equal(sandbox.testCache.restore(),false);
@@ -102,6 +111,13 @@ for(const source of [html,offline]){
  assert.equal(JSON.parse(nativeStored).data_date,'2026-11-03','native cache works even when localStorage is disabled');
  assert.equal(sandbox.testCache.restore(),true,'packaged and remote UI share native persistence');
  assert.equal(Object.hasOwn(JSON.parse(nativeStored),'holdings'),false);
+ const validNative=nativeStored,nativeVisible=sandbox.testCache.current();
+ sandbox.testCache.save(wrongRisk);
+ assert.equal(nativeStored,validNative,'wrong-day risk must not overwrite native close cache');
+ nativeStored=JSON.stringify(wrongRisk);
+ assert.equal(sandbox.testCache.restore(),false,'wrong-day native risk cache must not restore');
+ assert.equal(sandbox.testCache.current(),nativeVisible,'rejected native cache preserves displayed feed');
+
 
 }
 console.log('PASS browser and packaged close snapshots: persistence, read-only replay, privacy whitelist, rollback, invalid/expired/live rejection and blocked storage');
