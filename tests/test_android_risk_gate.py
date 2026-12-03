@@ -121,6 +121,26 @@ public class NativeRiskGateHarness {
     blocked=feed();blocked.set("data_date","2026-11-09");
     check(!trustedLiveFeed(blocked,now),"yesterday still alerts");
     check(!trustedLiveFeed(feed(),taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 14:00").getTime()),"closed session still alerts");
+    // A recent check clock must itself belong to a trading session.
+    long openingFeed=taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 09:05").getTime();
+    blocked=feed();blocked.set("updated_at","2026-11-10 08:59");
+    check(!trustedLiveFeed(blocked,openingFeed),"preopen snapshot still authorizes native alerts");
+    valid=feed();valid.set("updated_at","2026-11-10 09:00");
+    check(trustedLiveFeed(valid,openingFeed),"opening snapshot rejected");
+    for(String stamp:new String[]{"2026-11-10 10:00Z","2026-11-10 10:00 trailing",
+        "2026-11-10 10:00:00","2026-11-10 9:59","2026-11-10 010:00"}) {
+      blocked=feed();blocked.set("updated_at",stamp);
+      check(!trustedLiveFeed(blocked,now),"partially parsed timestamp still alerts: "+stamp);
+    }
+    long nearClose=taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 13:29").getTime();
+    blocked=feed();blocked.set("updated_at","2026-11-10 13:30");
+    check(!trustedLiveFeed(blocked,nearClose),"postclose snapshot borrowed future-clock allowance");
+    valid=feed();valid.set("updated_at","2026-11-10 13:29");
+    check(trustedLiveFeed(valid,nearClose),"last trading minute rejected");
+    valid=feed();valid.set("updated_at","2026-11-10 10:07");
+    check(trustedLiveFeed(valid,now),"exact two-minute future tolerance rejected");
+    blocked=feed();blocked.set("updated_at","2026-11-10 10:08");
+    check(!trustedLiveFeed(blocked,now),"three-minute future snapshot accepted");
     JSONObject trade=new JSONObject().set("d","20261110").set("t","10:04:00")
       .set("z","90").set("y","100").set("v","1234")
       .set("c","2330").set("ex","tse").set("ch","2330.tw");
