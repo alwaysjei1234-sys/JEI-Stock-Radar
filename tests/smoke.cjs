@@ -209,6 +209,22 @@ for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:02'},now),true,'inclusive two-minute clock tolerance');
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:03'},now),false,'three-minute future clock rejected');
 });
+for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived close count requires a verified integer: '+path,()=>{
+ const page=fs.readFileSync(path,'utf8');
+ const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
+ const render=page.match(/^function renderHomeQuick\(\)\{[\s\S]*?\n\}/m)?.[0];
+ const els={},now=new Date('2026-11-11T02:05:00Z');
+ const feed={data_date:'2026-11-10',updated_at:'2026-11-10 16:00',risk:{as_of:'2026-11-10',score:40},market:{mode:'今日收盤',stale:false,close_count:1959}};
+ const ctx={system:feed,JEI_PRIVATE_APP:false,isTrustedFeed:()=>false,$:id=>els[id]??={textContent:''}};
+ vm.runInNewContext(recent+';globalThis.originalRecent=isRecentCloseObservation;'+render+';globalThis.show=renderHomeQuick;',ctx);
+ for(const count of [500,1959])assert.equal(ctx.originalRecent({...feed,market:{...feed.market,close_count:count}},now),true,'verified integer close stays readable');
+ for(const count of [undefined,null,'unknown','500',{},[],[500],499,500.5,Infinity,Number.MAX_SAFE_INTEGER+1]){
+  ctx.system={...feed,market:{...feed.market,close_count:count}};
+  ctx.isRecentCloseObservation=(data=ctx.system)=>ctx.originalRecent(data,now);
+  assert.equal(ctx.originalRecent(ctx.system,now),false,'invalid archived close count must not pass: '+String(count));
+  ctx.show();assert.match(els.quickRisk.textContent,/有效行情待更新/,'unverified close count must not render historical risk');
+ }
+});
 for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived risk dates cannot re-enter home or cache: '+path,()=>{
  const page=fs.readFileSync(path,'utf8');
  const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
