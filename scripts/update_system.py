@@ -433,9 +433,25 @@ def fetch_latest_offhours_close(rows, now, previous_data_date, diagnostics=None)
             # Historical/latest fallbacks may return close-only rows. Those
             # certify prices, not the changes needed for breadth and scoring.
             # Never replace full analysis rows with an incomplete close table.
-            if (sum(bool(stock_only(x)) for x in twse)<500
-                    or sum(bool(stock_only(x)) for x in tpex)<500
-                    or twse_dates!=[day_key]):
+            twse_complete=sum(bool(stock_only(x)) for x in twse)
+            tpex_complete=sum(bool(stock_only(x)) for x in tpex)
+            if (twse_complete<500 or tpex_complete<500 or twse_dates!=[day_key]):
+                if diagnostics is not None:
+                    # A successful HTTP response may contain prices only or
+                    # too few full analysis rows. Preserve why it was refused,
+                    # without publishing source bodies, names or raw dates.
+                    failures=diagnostics.setdefault("failures",[])
+                    for market,received,complete in (("TWSE",twse_count,twse_complete),
+                                                     ("TPEX",tpex_count,tpex_complete)):
+                        if complete<500:
+                            failures.append({"market":market,"day":day_key,
+                                "code":"analysis_coverage_below_minimum",
+                                "received_rows":received,"complete_stock_rows":complete,
+                                "required_stock_rows":500})
+                    if twse_dates!=[day_key]:
+                        failures.append({"market":"TWSE","day":day_key,
+                                         "code":"source_date_mismatch"})
+                    diagnostics["failures"]=failures[:8]
                 print(json.dumps({"offhours_close_attempt":day_key,"twse_count":twse_count,
                                   "tpex_count":tpex_count,"twse_dates":twse_dates},ensure_ascii=False))
                 continue
