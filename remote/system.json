@@ -4,7 +4,7 @@
   "updated_at": "2026-12-02 18:10",
   "data_date": "2026-12-02",
   "source_data_date": "2026-12-02",
-  "summary": "2026-12-03 06:30 尚未開盤；保留最近有效收盤，等待今日盤中行情驗證；保留 2026-12-02 歷史名單，暫停今日新選股。",
+  "summary": "2026-12-03 09:21 今日盤中成交價覆蓋未達驗證門檻，暫停新判讀；保留 2026-12-02 歷史名單，暫停今日新選股。",
   "risk": {
     "level": "red",
     "label": "高風險防守",
@@ -36,7 +36,7 @@
   "market": {
     "status": "紅燈防守",
     "mode": "最近收盤",
-    "last_checked_at": "2026-12-03 06:30",
+    "last_checked_at": "2026-12-03 09:21",
     "index": {
       "change_pct": -0.69,
       "data_date": "2026-12-02",
@@ -52,45 +52,56 @@
     "historical_readonly": true,
     "post_close_refresh": false,
     "live_diagnostics": {
-      "attempted": false,
-      "market_open": false,
-      "quote_refresh_window": false,
-      "updater_time_taipei": "2026-12-03 06:30",
+      "attempted": true,
+      "market_open": true,
+      "quote_refresh_window": true,
+      "updater_time_taipei": "2026-12-03 09:21",
       "valid_trades": 0,
-      "mis_stats": {},
+      "mis_stats": {
+        "requested_channels": 1968,
+        "returned_messages": 0,
+        "matched_codes": 0,
+        "rejected_date": 0,
+        "rejected_time": 0,
+        "duplicate_messages": 0,
+        "rejected_price": 0,
+        "missing_last_trade": 0,
+        "missing_previous_close": 0,
+        "index_quote_status": "not_requested",
+        "rejected_identity": 0,
+        "malformed_messages": 0,
+        "service_probe_attempts": 3,
+        "bulk_scan_skipped": true,
+        "unavailable_http_status": null,
+        "outage_reason": "network",
+        "skipped_channels": 1968
+      },
       "required_trades": 500,
       "required_coverage_pct": 35,
-      "errors": [],
-      "reason": "尚未開盤；保留最近有效收盤，等待今日盤中行情驗證",
-      "official_close_refresh": {
-        "failures": [
-          {
-            "market": "TWSE",
-            "day": "2026-12-03",
-            "code": "source_unavailable_or_unverified"
-          }
-        ]
-      }
+      "errors": [
+        "MIS network：連線探測未通過，停止本輪全市場掃描；下輪重新探測"
+      ],
+      "reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀"
     },
     "analysis_scope": {
       "mode": "official_close",
       "count": 1961,
       "universe_count": 1961
     },
-    "brief": "盤前準備｜尚未開盤；保留最近有效收盤，等待今日盤中行情驗證｜最近有效收盤 2026-12-02｜歷史名單僅供研究",
+    "brief": "盤中資料不足｜今日盤中成交價覆蓋未達驗證門檻，暫停新判讀｜最近有效收盤 2026-12-02｜歷史名單僅供研究",
     "market_data_as_of": "2026-12-02",
-    "session_status": "盤前準備",
+    "session_status": "盤中資料不足",
     "no_new_picks": true,
     "partial_live": {
-      "asof": "2026-12-03 06:30",
+      "asof": "2026-12-03 09:21",
       "verified_count": 0,
       "coverage_pct": 0.0,
       "complete": false,
       "quotes": []
     },
     "candidate_readiness": "research_only",
-    "status_updated_at": "2026-12-03 06:30",
-    "session_reason": "尚未開盤；保留最近有效收盤，等待今日盤中行情驗證",
+    "status_updated_at": "2026-12-03 09:21",
+    "session_reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀",
     "next_expected_session": null
   },
   "sectors": [
