@@ -95,12 +95,12 @@ for(const source of [html,offline]){
  assert.equal(sandbox.testCache.restore(),false,'wrong-day risk cache must not restore');
  assert.equal(sandbox.testCache.current(),visible,'rejected risk cache preserves displayed feed');
  entries.set(sandbox.testCache.key,validCache);
- for(const updated_at of ['2026-11-04 05:03','2030-01-01 16:00']){
+ for(const updated_at of ['2026-11-04 05:03','2030-01-01 16:00','2026-11-03 24:00','2026-11-03 23:55:00']){
   const future={...close,updated_at};
   sandbox.testCache.save(future);
-  assert.equal(entries.get(sandbox.testCache.key),validCache,'future check clock must not overwrite verified cache');
+  assert.equal(entries.get(sandbox.testCache.key),validCache,'future or noncanonical check clock must not overwrite verified cache');
   entries.set(sandbox.testCache.key,JSON.stringify(future));
-  assert.equal(sandbox.testCache.restore(),false,'future check clock must not restore');
+  assert.equal(sandbox.testCache.restore(),false,'future or noncanonical check clock must not restore');
   assert.equal(sandbox.testCache.current(),visible,'rejected future cache preserves displayed feed');
   entries.set(sandbox.testCache.key,validCache);
  }
@@ -136,12 +136,12 @@ for(const source of [html,offline]){
  assert.equal(sandbox.testCache.restore(),false,'wrong-day native risk cache must not restore');
  assert.equal(sandbox.testCache.current(),nativeVisible,'rejected native cache preserves displayed feed');
  nativeStored=validNative;
- for(const updated_at of ['2026-11-04 05:03','2030-01-01 16:00']){
+ for(const updated_at of ['2026-11-04 05:03','2030-01-01 16:00','2026-11-03 24:00','2026-11-03 23:55:00']){
   const future={...close,updated_at};
   sandbox.testCache.save(future);
-  assert.equal(nativeStored,validNative,'future check clock must not overwrite native cache');
+  assert.equal(nativeStored,validNative,'future or noncanonical check clock must not overwrite native cache');
   nativeStored=JSON.stringify(future);
-  assert.equal(sandbox.testCache.restore(),false,'future native check clock must not restore');
+  assert.equal(sandbox.testCache.restore(),false,'future or noncanonical native check clock must not restore');
   assert.equal(sandbox.testCache.current(),nativeVisible,'rejected future native cache preserves displayed feed');
   nativeStored=validNative;
  }
