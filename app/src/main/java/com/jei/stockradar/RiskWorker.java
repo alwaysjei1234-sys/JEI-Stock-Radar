@@ -113,9 +113,12 @@ public class RiskWorker extends Worker {
         if (!today.equals(root.optString("data_date", ""))
                 || !today.equals(risk.optString("as_of", ""))) return false;
         String updated = root.optString("updated_at", "");
+        // SimpleDateFormat.parse accepts a valid prefix and variable-width fields.
+        // Require the published minute clock and a snapshot taken in-session.
+        if (!updated.matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")) return false;
         try {
             Date stamp = taipeiParser("yyyy-MM-dd HH:mm").parse(updated);
-            if (stamp == null) return false;
+            if (stamp == null || !taipeiMarketOpen(stamp.getTime())) return false;
             long lag = now - stamp.getTime();
             return lag >= -120000L && lag <= MAX_LIVE_LAG_MILLIS;
         } catch (Exception e) {
