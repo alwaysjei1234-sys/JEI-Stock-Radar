@@ -1,0 +1,542 @@
+{
+  "schema": 1,
+  "record_id": "StockRadar-NativeSourceDate-715bc1ca",
+  "project": "JEI-Stock-Radar",
+  "status": "PARTIAL",
+  "time_taipei": "2026-12-03 08:03–08:09",
+  "knowledge_page_start_sequence": 77,
+  "main_before": "5ce234a454aca7f0a19b630ebfdec815eb7de3ca",
+  "source_commit": "715bc1ca65acbfa8f8a564d09edf78db1d647af4",
+  "merge_commit": "09e48012f086b0558dbffcd7dd42bf750eb2dec9",
+  "main_after": "cf742370974e1a3fdf540678675a3b71ee8afc53",
+  "repairs": 1,
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/271",
+  "merged": true,
+  "production_apk_deployed": false,
+  "files": [
+    "app/src/main/java/com/jei/stockradar/RiskWorker.java",
+    "tests/test_android_risk_gate.py"
+  ],
+  "root_cause": "Native RiskWorker trustedLiveFeed ignored explicit market.market_data_as_of contradictions while web validateSystemFeed rejected them.",
+  "red": {
+    "test": "tests/test_android_risk_gate.py",
+    "failed": 1,
+    "seconds": 0.764,
+    "error": "java.lang.AssertionError: contradictory quote source date still alerts"
+  },
+  "fix": "Reject present market_data_as_of unless strictly equal to today's date before either public risk or private holdings path. Legacy missing optional field preserved.",
+  "validation": {
+    "native_green": {
+      "passed": 1,
+      "seconds": 0.784
+    },
+    "full_python": {
+      "passed": 1064,
+      "seconds": 13.795
+    },
+    "smoke": {
+      "passed": 73,
+      "total": 73
+    },
+    "independent_checkout": {
+      "source": "715bc1ca65acbfa8f8a564d09edf78db1d647af4",
+      "native_passed": 1,
+      "seconds": 0.71
+    },
+    "merged_checkout": {
+      "source": "09e48012f086b0558dbffcd7dd42bf750eb2dec9",
+      "native_passed": 1,
+      "seconds": 0.978
+    },
+    "diff_check": "passed",
+    "scope": "Synthetic/public data only; no device notifications, personal holdings or LINE sends."
+  },
+  "pr_ci": [
+    {
+      "name": "Vercel Preview Comments",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/runs/143891072565"
+    },
+    {
+      "name": "node-tests",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000382592/job/143891064966"
+    },
+    {
+      "name": "build-debug",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000383015/job/143891064569"
+    },
+    {
+      "name": "smoke",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000383029/job/143891063936"
+    },
+    {
+      "name": "build-debug",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000345205/job/143890932505"
+    },
+    {
+      "name": "smoke",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000345036/job/143890932402"
+    },
+    {
+      "name": "node-tests",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000345049/job/143890931858"
+    }
+  ],
+  "main_ci": [
+    {
+      "name": "policy-tests",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000612345/job/143891964036"
+    },
+    {
+      "name": "optional_colab_review",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568330/job/143891929428"
+    },
+    {
+      "name": "publish_coordination",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568330/job/143891927664"
+    },
+    {
+      "name": "generate",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000612345/job/143891900859"
+    },
+    {
+      "name": "tests",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000611956/job/143891900268"
+    },
+    {
+      "name": "recover",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000611956/job/143891897503"
+    },
+    {
+      "name": "restore-verified-v42",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568217/job/143891742405"
+    },
+    {
+      "name": "build-debug",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568270/job/143891742221"
+    },
+    {
+      "name": "smoke",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568325/job/143891741271"
+    },
+    {
+      "name": "audit",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568330/job/143891741219"
+    },
+    {
+      "name": "node-tests",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568157/job/143891740788"
+    },
+    {
+      "name": "build",
+      "result": "failure",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568217/job/143891740476"
+    }
+  ],
+  "formal_apk": {
+    "run": 47000568217,
+    "job": 143891740476,
+    "result": "failure",
+    "error": "Original V42 keystore credentials missing; refusing incompatible update. Never generate another signer.",
+    "stable_manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "device_ota": "NOT_VERIFIED"
+  },
+  "artifact_evidence": {
+    "audit-evidence-0800.json": {
+      "artifact": 15669276805,
+      "zip_sha256": "9558140a2b151d99b8b548ed991709878d55fd1f9c6fd140b05b9b2282674426",
+      "source_commit": "09e48012f086b0558dbffcd7dd42bf750eb2dec9",
+      "crc_ok": true,
+      "manifest_files": {
+        "colab_watchdog.json": true,
+        "compute_provenance.json": true,
+        "jei_audit.json": true,
+        "jei_observed_compute.json": true,
+        "observed_checkpoint.json": true,
+        "pick_quality.json": true,
+        "resumable_observed.json": true,
+        "working_31_item_checklist.json": true
+      },
+      "watchdog": {
+        "status": "STALE",
+        "reason": "heartbeat_expired",
+        "minutes_since_heartbeat": 8329.9,
+        "restart_possible": false,
+        "fallback": "github_actions",
+        "note": "Recent heartbeat is not a live Colab API check; free Colab cannot be forcibly restarted via this workflow.",
+        "drive_access": "authenticated"
+      },
+      "checkpoint": {
+        "source_sha256": "3c9e5d65b68f80cf24c6c8409b755cb753570580f6f489c5c3a6c1daac607285",
+        "completed_groups": 5,
+        "total_groups": 5,
+        "complete": true,
+        "reused_groups": 5
+      },
+      "working31": [
+        {
+          "id": 1,
+          "working_label": "LINE 實際送達",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 2,
+          "working_label": "盤中行情刷新",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 3,
+          "working_label": "TWSE/TPEx/MIS 交叉驗證",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 4,
+          "working_label": "休市與資料新鮮度",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 5,
+          "working_label": "市場紅燈預警",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 6,
+          "working_label": "Android 實機顯示",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 7,
+          "working_label": "遠端 UI 更新",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 8,
+          "working_label": "主流資金",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 9,
+          "working_label": "強勢族群",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 10,
+          "working_label": "量價突破",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 11,
+          "working_label": "妖股偵測",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 12,
+          "working_label": "每日選股歸檔",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 13,
+          "working_label": "現股模擬",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 14,
+          "working_label": "當沖模擬",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 15,
+          "working_label": "3日績效",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 16,
+          "working_label": "7日績效",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 17,
+          "working_label": "15日績效",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 18,
+          "working_label": "30日績效",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 19,
+          "working_label": "樣本外 walk-forward",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 20,
+          "working_label": "持股健檢模組1",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 21,
+          "working_label": "持股健檢模組2",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 22,
+          "working_label": "持股健檢模組3",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 23,
+          "working_label": "持股健檢模組4",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 24,
+          "working_label": "持股健檢模組5",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 25,
+          "working_label": "持股健檢模組6",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 26,
+          "working_label": "持股健檢模組7",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 27,
+          "working_label": "持股健檢模組8",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 28,
+          "working_label": "AI多模型會診",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 29,
+          "working_label": "外部研究來源核對",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 30,
+          "working_label": "Vercel部署驗收",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        },
+        {
+          "id": 31,
+          "working_label": "完整31項回歸測試",
+          "status": "NOT_VERIFIED",
+          "evidence": null,
+          "note": "工作分類，尚需與正式31項核對"
+        }
+      ]
+    },
+    "debug-evidence-0800.json": {
+      "artifact": 15667904598,
+      "zip_sha256": "ef3f65c7561a5eff5ac7be184eea686041978a2d8974f678d2050b80faa4e4cd",
+      "crc_ok": true,
+      "files": [
+        {
+          "name": "app-debug.apk",
+          "bytes": 2321194,
+          "sha256": "a6cbe03b8b02b484caed40a85b9afd8207faf9bdefc927df8ce98e8cc75980e5"
+        }
+      ]
+    },
+    "diagnostic-0800.json": {
+      "pick": "No contemporaneous verified mainline snapshot: 2026-12-01",
+      "paper": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+      "picks": 595,
+      "completed3": 568,
+      "captured": false,
+      "hashes": {
+        "remote/pick_history.json": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+        "remote/strategy_performance.json": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+      },
+      "unchanged": true
+    }
+  },
+  "market": {
+    "source_updated_at": "2026-12-02 18:10",
+    "source_date": "2026-12-02",
+    "checked_at": "2026-12-03 06:30",
+    "close_count": 1961,
+    "live_count": 0,
+    "mode": "preopen historical readonly",
+    "source_check_age_minutes_at_0809": 839,
+    "five_minute_live_acceptance": false
+  },
+  "brief": {
+    "date": "2026-12-03",
+    "generated_at": "2026-12-03T06:56+08:00",
+    "status": "ready",
+    "source_date": "2026-12-02"
+  },
+  "line": {
+    "intraday": {
+      "date": "2026-12-03",
+      "edition": "intraday",
+      "checked_at": "2026-12-03T08:07:29+08:00",
+      "status": "blocked",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000611956/attempts/1",
+      "reason_code": "live_gate"
+    },
+    "close": {
+      "date": "2026-12-02",
+      "edition": "close",
+      "checked_at": "2026-12-02T20:09:35+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46878244823/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T18:58:18+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/2",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "morning_latest_accepted_date": "2026-11-30",
+    "delivery_confirmed": false
+  },
+  "colab": {
+    "schema": 1,
+    "colab_status": "STALE",
+    "reason": "heartbeat_expired",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "fallback": "github_actions",
+    "restart_possible": false,
+    "requested_action": "inspect_colab_manually_actions_fallback_active",
+    "colab_task": {
+      "kind": "audit_observed_picks",
+      "task_id": "observed-2026-12-02-ff89b0e566642d209cd9a859b6faf4d1ba5c209def596757d21d61239441e704",
+      "official_day": "2026-12-02"
+    },
+    "colab_task_ack": null,
+    "colab_requested_audit": null,
+    "status_changed_at_utc": "2026-12-02T07:17:49.565927+00:00"
+  },
+  "acceptance31": {
+    "complete_pass_delta": 0,
+    "percentage": null,
+    "reason": "Downloaded working checklist has31 labels, not canonical acceptance mapping; device/live/signing/history gates remain incomplete."
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "draft": true,
+    "enabled": false,
+    "changes": 0,
+    "route_passed": 7,
+    "full_passed": 1079,
+    "seconds": 12.652,
+    "head_ci": "success",
+    "inference_calls_this_run": 0
+  },
+  "knowledge": {
+    "saved": "/JEI_Knowledge_Base/20261203-0806-StockRadar-Native-Source-Date.md",
+    "library_file_id": "libfile_c175b436471c8191922d7bb7407100df",
+    "readback": "complete, equal excluding terminal newline",
+    "new_reusable_method": "Cross-consumer quote-source provenance consistency and actual JVM RED/GREEN"
+  },
+  "next_blockers": [
+    "Original V42 signer and mobile OTA/notification acceptance",
+    "Missing contemporaneous Dec1 frozen pick snapshot",
+    "Historical paper strategy rules conflict",
+    "Market-session 5-minute live evidence and canonical31mapping"
+  ]
+}
