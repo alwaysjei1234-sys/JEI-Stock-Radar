@@ -209,6 +209,22 @@ for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:02'},now),true,'inclusive two-minute clock tolerance');
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:03'},now),false,'three-minute future clock rejected');
 });
+for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived snapshots reject future check clocks: '+path,()=>{
+ const page=fs.readFileSync(path,'utf8');
+ const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
+ const render=page.match(/^function renderHomeQuick\(\)\{[\s\S]*?\n\}/m)?.[0];
+ const els={},now=new Date('2026-11-11T02:05:00Z');
+ const feed={data_date:'2026-11-10',updated_at:'2026-11-10 16:00',risk:{as_of:'2026-11-10',score:40},market:{mode:'今日收盤',stale:false,close_count:1959}};
+ const ctx={system:feed,JEI_PRIVATE_APP:false,isTrustedFeed:()=>false,$:id=>els[id]??={textContent:''}};
+ vm.runInNewContext(recent+';globalThis.originalRecent=isRecentCloseObservation;'+render+';globalThis.show=renderHomeQuick;',ctx);
+ for(const updated_at of ['2026-11-10 13:30','2026-11-11 10:05','2026-11-11 10:07'])
+  assert.equal(ctx.originalRecent({...feed,updated_at},now),true,'close and later real checks retain inclusive two-minute tolerance');
+ for(const updated_at of ['2026-11-11 10:08','2030-01-01 16:00']){
+  ctx.system={...feed,updated_at};ctx.isRecentCloseObservation=(data=ctx.system)=>ctx.originalRecent(data,now);
+  assert.equal(ctx.originalRecent(ctx.system,now),false,'future archive check clock must not pass: '+updated_at);
+  ctx.show();assert.match(els.quickRisk.textContent,/有效行情待更新/,'future-stamped archive must not display historical risk');
+ }
+});
 for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived close count requires a verified integer: '+path,()=>{
  const page=fs.readFileSync(path,'utf8');
  const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
