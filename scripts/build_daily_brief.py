@@ -2,6 +2,7 @@
 """JEI public daily research briefs. Never publish personal holdings."""
 import argparse
 import html
+import http.client
 import json
 import math
 import re
@@ -163,7 +164,7 @@ def fetch_market_symbols(symbols,now):
                            "closing_price_verified":False,
                            "exchange_timezone":str(market_tz),
                            "report_as_of":now.isoformat(timespec="minutes")})
-        except (OSError,KeyError,IndexError,TypeError,ValueError):
+        except (OSError,http.client.HTTPException,KeyError,IndexError,TypeError,ValueError):
             continue
     return quotes
 
@@ -195,7 +196,7 @@ def fetch_news(now):
                 headlines.setdefault(title,{"title":title,"url":link,
                    "source":clean(source.text if source is not None else "Google News",50),
                    "published_at":ts.strftime("%Y-%m-%d %H:%M")})
-        except (OSError,ET.ParseError): continue
+        except (OSError,http.client.HTTPException,ET.ParseError): continue
     return list(headlines.values())[:6]
 
 def market_blocks(feed):

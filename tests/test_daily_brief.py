@@ -1,4 +1,5 @@
 import unittest
+import http.client
 import copy
 from unittest import mock
 import json
@@ -22,6 +23,56 @@ PAPER={"last_processed_day":"2026-10-16","capital_per_strategy":1000000,
        "strategies":{"fixed5":{"name":"固定 +5%","summary":{"estimated_liquidation_equity_ntd":970000}}}}
 
 class BriefTests(unittest.TestCase):
+    def test_stream_failures_do_not_abort_or_fabricate_morning_brief(self):
+        # Exercise the actual urllib response.read boundary and build/persist path.
+        class BrokenResponse:
+            closed = False
+            def __init__(self, error): self.error = error
+            def __enter__(self): return self
+            def __exit__(self, *args): self.closed = True
+            def read(self): raise self.error
+
+        for error in (http.client.IncompleteRead(b"DO_NOT_PUBLISH_PARTIAL_BODY", 20),
+                      http.client.BadStatusLine("DO_NOT_PUBLISH_PARTIAL_BODY"),
+                      http.client.RemoteDisconnected("DO_NOT_PUBLISH_PARTIAL_BODY")):
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                paths = [root / name for name in ('feed.json', 'paper.json', 'brief.json', 'archive.json')]
+                feed_path, paper_path, output_path, archive_path = paths
+                feed_path.write_text(json.dumps(FEED))
+                paper_path.write_text(json.dumps(PAPER))
+                responses = []
+                def open_response(*args, **kwargs):
+                    response = BrokenResponse(error)
+                    responses.append(response)
+                    return response
+                with mock.patch.object(b.urllib.request, 'urlopen', side_effect=open_response) as network:
+                    report = b.build('morning', CLOSE, feed_path, paper_path, output_path, archive_path)
+                self.assertEqual(network.call_count, len(b.US_SYMBOLS) + len(b.GLOBAL_SYMBOLS) + 2)
+                self.assertTrue(all(response.closed for response in responses))
+                self.assertEqual(report['status'], 'ready')
+                self.assertEqual(report['source_date'], FEED['data_date'])
+                self.assertEqual((report['us_market'], report['global_market'], report['news']), ([], [], []))
+                self.assertIn('暫無可信來源', str(report['blocks']))
+                self.assertEqual(json.loads(output_path.read_text())['morning'], report)
+                self.assertNotIn('DO_NOT_PUBLISH_PARTIAL_BODY', output_path.read_text())
+                self.assertNotIn('NEVER_PUBLIC', output_path.read_text())
+
+    def test_quote_stream_failure_keeps_later_verified_parse_without_inventing_first(self):
+        raw = {'chart': {'result': [{'meta': {'exchangeTimezoneName': 'Asia/Taipei'},
+               'timestamp': [CLOSE.timestamp()-86400, CLOSE.timestamp()],
+               'indicators': {'quote': [{'close': [100, 102]}]}}]}}
+        with mock.patch.object(b, 'get_url', side_effect=[http.client.IncompleteRead(b'partial', 10), json.dumps(raw)]):
+            quotes = b.fetch_market_symbols((('BAD', '缺失'), ('GOOD', '可用')), CLOSE)
+        self.assertEqual([quote['name'] for quote in quotes], ['可用'])
+        self.assertFalse(quotes[0]['closing_price_verified'])
+
+    def test_news_stream_failure_keeps_later_query(self):
+        rss = '<rss><channel><item><title>公開標題</title><link>https://example.com/public</link><pubDate>Fri, 16 Oct 2026 10:00:00 GMT</pubDate></item></channel></rss>'
+        with mock.patch.object(b, 'get_url', side_effect=[http.client.BadStatusLine('partial'), rss]):
+            headlines = b.fetch_news(CLOSE)
+        self.assertEqual([item['title'] for item in headlines], ['公開標題'])
+
     def test_current_daily_bar_is_not_promoted_to_verified_close(self):
         now=datetime(2026,11,3,3,0,tzinfo=ZoneInfo('Asia/Taipei'))
         stamps=[datetime(2026,10,30,14,tzinfo=ZoneInfo('America/New_York')).timestamp(),
