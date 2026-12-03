@@ -1,0 +1,228 @@
+{
+  "status": "PARTIAL",
+  "run_time_taipei": "2026-12-03 11:03–11:09",
+  "source_repairs": 0,
+  "operational_recoveries": 1,
+  "knowledge_page_start_sequence": 82,
+  "knowledge_core_read": [
+    "00_README",
+    "01_Collaboration",
+    "02_Technology_Index",
+    "03_Reusable_Tools",
+    "04_Engineering_Playbook",
+    "20261203-1005-StockRadar-MIS-Stream-Probe"
+  ],
+  "main_before": "5679ccb01156b4295e13f9c305c9a35641a92de7",
+  "main_after": "ce224d2bd003f404ac669a980535a4d7fa418f30",
+  "code_changes": [],
+  "regression_test_changes": [],
+  "new_pr": null,
+  "merged_source_pr": false,
+  "diagnosis": {
+    "schedule": "Latest schedule-triggered market run46985612523 at06:30 Taipei, latest fallback schedule46984516375 at06:23. No new scheduled executions visible at fresh API query; schedule root cause not established.",
+    "initial_feed_check_age_minutes": 55,
+    "initial_live_count": 1183,
+    "initial_live_valid_flag": true,
+    "initial_gate": [
+      "stale_intraday_check_timestamp",
+      "行情更新已延遲55分鐘"
+    ],
+    "initial_deployed_sha256": "dc1bf9f31b36514e02bafcbe68d99f645fa0cad31395eb138611f852bb0f3e1d",
+    "source_examined": [
+      "scripts/market_feed_watchdog.py",
+      ".github/workflows/recover-stale-market-feed.yml",
+      ".github/workflows/update-system.yml",
+      "scripts/send_line_alert.py",
+      "remote/index.html",
+      "scripts/recover_pick_history.py",
+      "scripts/recover_mainline_paper.py",
+      "tools/jei_actions_audit.py"
+    ],
+    "reason_zero_repair": "Existing watchdog, LINE and web freshness guards fail closed. No new deterministic source defect established; missing historical evidence/signing and delayed GitHub schedule cannot be safely repaired by relaxing gates."
+  },
+  "recovery": {
+    "run_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47016865113/attempts/2",
+    "old_cancelled_job": 143948389367,
+    "new_job": 143975151464,
+    "attempt": 2,
+    "conclusion": "success",
+    "run_metadata_head": "67c5e041845e96dc6f81d5074e1c393514fda1b7",
+    "actual_checkout": "5679ccb01156b4295e13f9c305c9a35641a92de7",
+    "data_commit": "a711028ca7654d281daf67af110e77f7e6228ae1",
+    "receipt_commit": "ce224d2bd003f404ac669a980535a4d7fa418f30",
+    "watchdog_before": "feed_check_stalled_56m",
+    "watchdog_after": "feed_check_recent_0m",
+    "push_attempt": 1,
+    "changed_files": [
+      "remote/system.json",
+      "remote/line_status.json"
+    ],
+    "new_schedule": false
+  },
+  "validation": {
+    "python": {
+      "count": 1069,
+      "seconds": 14.432,
+      "result": "pass",
+      "source": "5679ccb01156b4295e13f9c305c9a35641a92de7"
+    },
+    "smoke": {
+      "passed": 73,
+      "total": 73
+    },
+    "js": [
+      "system_feed",
+      "holding_health",
+      "private_migration_backup",
+      "jei-smoke",
+      "partial_quotes",
+      "ai_chat",
+      "ai_gateway",
+      "ollama_gateway"
+    ],
+    "node_tests": {
+      "passed": 5,
+      "total": 5
+    },
+    "post_recovery_session": "pass",
+    "post_recovery_audit": {
+      "at": "11:07:49",
+      "status": "ok",
+      "critical": [],
+      "remaining": [
+        "institutional_unverified"
+      ]
+    },
+    "device_checks": "NOT_TESTED"
+  },
+  "feed": {
+    "updated_at": "2026-12-03 11:06",
+    "quotes_checked_at": "2026-12-03T11:06:57.702688+08:00",
+    "live_count": 784,
+    "total": 1961,
+    "coverage_pct": 40,
+    "analysis_scope_count": 781,
+    "index_verified": false,
+    "index_error": "TAIEX:Expecting value: line 22 column 1 (char 21)",
+    "institutional_verified": false,
+    "research_only": true,
+    "single_recovery_not_continuous_five_minute_acceptance": true,
+    "public_deployed": {
+      "at": "11:07:54",
+      "matches_git_bytes": true,
+      "sha256": "c77f4f7587e9c5745ff3fcc93bf31bf0e70ef31929c4db3e0b6ceb1c709bed6b",
+      "feed_check_age_seconds": 114.203625,
+      "note": "Feed check age, not individual execution age.",
+      "line_gate_reasons": []
+    },
+    "independent_two_channel_probe": {
+      "status": "failed",
+      "error_type": "TimeoutError",
+      "seconds": 9.473,
+      "note": "Two fixed public channels; not proof of global MIS outage."
+    }
+  },
+  "line": {
+    "fresh_receipt_at": "11:07:01",
+    "status": "already_accepted",
+    "http_status": 409,
+    "first_accepted_at": "10:09:21",
+    "first_http_status": 200,
+    "delivery_confirmed": false,
+    "artifact": {
+      "id": 15680932623,
+      "name": "jei-line-recovery-result-47016865113-2",
+      "size_in_bytes": 365,
+      "url": "https://api.github.com/repos/alwaysjei1234-sys/JEI-Stock-Radar/actions/artifacts/15680932623",
+      "archive_download_url": "https://api.github.com/repos/alwaysjei1234-sys/JEI-Stock-Radar/actions/artifacts/15680932623/zip",
+      "expired": false,
+      "created_at": "2026-12-03T03:07:03Z",
+      "expires_at": "2026-12-17T03:07:03Z",
+      "updated_at": "2026-12-03T03:07:03Z",
+      "digest": "sha256:4389d5967c087ba6ac6f1e89123a418285103e19cbc43def4509745c9ee4bb06",
+      "workflow_run": {
+        "id": 47016865113,
+        "repository_id": 1404957322,
+        "head_repository_id": 1404957322,
+        "head_branch": "main",
+        "head_sha": "67c5e041845e96dc6f81d5074e1c393514fda1b7"
+      }
+    },
+    "issue172": "open",
+    "intraday_index": "Earlier10:05 unverified/index_source_unavailable; not overwritten by fallback"
+  },
+  "android": {
+    "manifest_version": 42,
+    "source_code_version": 43,
+    "formal_run": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47000568217",
+    "result": "failure",
+    "error": "Original V42 keystore credentials missing; refusing incompatible update. Never generate another signer.",
+    "stable_apk_bytes": 2315398,
+    "stable_apk_sha256": "d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8",
+    "new_apk": false,
+    "ota_device": "NOT_TESTED"
+  },
+  "colab": {
+    "public_evidence": "authenticated_google_drive_heartbeat",
+    "status": "STALE",
+    "task_ack": null,
+    "requested_audit": null,
+    "latest_audit_run": 47016865015,
+    "audit_result": "failure: immutable older snapshot feed gate",
+    "latest_authenticated_heartbeat_age_minutes_at1005": 8448.1,
+    "note": "Latest artifact confirmed again; no newer heartbeat ingested this round. Local audit UNKNOWN has no Drive input and does not override authenticated artifact.",
+    "compute_checkpoint": "5/5 complete, reused5",
+    "artifact_id": 15677141638,
+    "artifact_digest": "e1189b1b00109b267fe8f61c1b5828169d1cc18c45d8084fc4129cf266a0c1d4",
+    "artifact_local_crc": "pass",
+    "fallback_recovery": "success",
+    "restarted": false
+  },
+  "pick": {
+    "ci_run": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47017468757",
+    "refresh_job": 143950513480,
+    "error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "archive_report_job": 143950598884,
+    "archive_report_result": "success",
+    "pure_replay_same_error": true,
+    "paper_error": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+    "frozen_picks": 595,
+    "captured": false,
+    "ledgers_unchanged": true,
+    "pick_history_sha256": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+    "paper_sha256": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269",
+    "qualified_oos": false
+  },
+  "pilot": {
+    "pr": 226,
+    "draft": true,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "existing_ci": "green",
+    "enabled": false,
+    "changes": 0,
+    "new_inference_calls": 0,
+    "route_self_tests": 7,
+    "full_tests": 1079,
+    "seconds": 12.287
+  },
+  "acceptance31": {
+    "full_pass_delta": 0,
+    "completion_percent": null,
+    "not_revalidated": true,
+    "blockers": [
+      "continuous five-minute refresh",
+      "TAIEX source unavailable in recovered snapshot",
+      "same-day institutional verification",
+      "Dec1 frozen source evidence",
+      "original Android signer and device OTA",
+      "fresh authenticated Colab heartbeat",
+      "canonical31mapping"
+    ]
+  },
+  "knowledge": {
+    "new_reusable_id": "StockRadar-Recovery-47016865113-attempt2",
+    "library_file_id": "libfile_6d650f4d7afc8191a44f19d3ae427ba4",
+    "readback": true,
+    "coverage": "Cancelled job latest-main checkout vs immutable run metadata, exact successful recovery and deployment evidence. Not all historical knowledge."
+  }
+}
