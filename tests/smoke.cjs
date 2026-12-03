@@ -209,6 +209,25 @@ for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:02'},now),true,'inclusive two-minute clock tolerance');
  assert.equal(ctx.verify({...feed,updated_at:'2026-11-10 10:03'},now),false,'three-minute future clock rejected');
 });
+for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived calendar and check clocks are canonical: '+path,()=>{
+ const page=fs.readFileSync(path,'utf8');
+ const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
+ const render=page.match(/^function renderHomeQuick\(\)\{[\s\S]*?\n\}/m)?.[0];
+ const els={},now=new Date('2026-12-02T02:05:00Z');
+ const feed={data_date:'2026-11-30',updated_at:'2026-11-30 16:00',risk:{as_of:'2026-11-30',score:40},market:{mode:'今日收盤',stale:false,close_count:1959}};
+ const ctx={system:feed,JEI_PRIVATE_APP:false,isTrustedFeed:()=>false,$:id=>els[id]??={textContent:''}};
+ vm.runInNewContext(recent+';globalThis.originalRecent=isRecentCloseObservation;'+render+';globalThis.show=renderHomeQuick;',ctx);
+ for(const [data_date,updated_at] of [['2026-11-30','2026-11-30 13:30'],['2026-11-30','2026-12-01 23:59']])
+  assert.equal(ctx.originalRecent({...feed,data_date,updated_at},now),true,'real calendar day and later check stay readable');
+ const leap={...feed,data_date:'2024-02-29',updated_at:'2024-02-29 16:00',risk:{...feed.risk,as_of:'2024-02-29'}};
+ assert.equal(ctx.originalRecent(leap,new Date('2024-03-01T02:05:00Z')),true,'real leap day accepted');
+ for(const [data_date,updated_at] of [['2026-11-31','2026-11-31 16:00'],['2026-11-30','2026-11-31 16:00'],['2026-11-30','2026-11-30 24:00'],['2026-11-30','2026-11-30 16:00:00']]){
+  ctx.system={...feed,data_date,updated_at,risk:{...feed.risk,as_of:data_date}};
+  ctx.isRecentCloseObservation=(data=ctx.system)=>ctx.originalRecent(data,now);
+  assert.equal(ctx.originalRecent(ctx.system,now),false,'normalized invalid calendar/clock must not pass: '+data_date+' '+updated_at);
+  ctx.show();assert.match(els.quickRisk.textContent,/有效行情待更新/,'invalid calendar/clock must not render historical risk');
+ }
+});
 for(const path of ['remote/index.html','app/src/main/assets/index.html'])check('Archived snapshots reject future check clocks: '+path,()=>{
  const page=fs.readFileSync(path,'utf8');
  const recent=page.match(/^function isRecentCloseObservation\([\s\S]*?(?=\nfunction )/m)?.[0];
