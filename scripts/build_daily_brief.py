@@ -116,6 +116,8 @@ def quality(feed,edition,now,archive=None):
     raw=str(feed.get("data_date") or "")
     try: source_day=date.fromisoformat(raw)
     except ValueError: return False,"市場資料日缺失"
+    if "market_data_as_of" in market and market["market_data_as_of"]!=raw:
+        return False,"市場來源日期與收盤基準日不符"
     if closure_reason(source_day) is not None:
         return False,"資料日為交易所休市日："+raw
     lag=(now.date()-source_day).days
