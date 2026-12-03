@@ -1,0 +1,489 @@
+{
+  "schema": 1,
+  "status": "PARTIAL",
+  "round": "2026-12-04T07:00:00+08:00",
+  "started_at": "2026-12-04T07:01:00+08:00",
+  "verified_at": "2026-12-04T07:09:27+08:00",
+  "repairs": 1,
+  "main_before": "e1ce31d92b1c8bcedb896f09ef3a870737ac56df",
+  "source": "ff24c7422afa84cd1bd5c53a5455a064e52fcf15",
+  "merge": "8f1607a4b2abf426ee65f193681d7b0affd17016",
+  "main_after": "3377b3673fd2d4cd6f08c7c90a6b95fcb437afdc",
+  "merged": true,
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/289",
+  "defect": "Date.parse normalized nonexistent2026-11-31 to Dec1 and accepted24:00/seconds-bearing check strings; original historical gate admitted them into actual home rendering and browser/native save/restore. Synthetic production-function replay, not a claimed real market incident.",
+  "fix": "Require16-character string updated_at, finite timestamps then exact source-date and Taipei-minute round trips. Real leap/month boundaries, legitimate later checks, +2-minute tolerance and seven-day historical read-only limits preserved.",
+  "changed_files": [
+    {
+      "path": "remote/index.html",
+      "git_blob": "b40e51ce0608c7c0bae789ed3942a17f1d49939f"
+    },
+    {
+      "path": "app/src/main/assets/index.html",
+      "git_blob": "19a77e6e73cee3c5428dbaa701d1423a4fd812f3"
+    },
+    {
+      "path": "tests/smoke.cjs",
+      "git_blob": "7636fdc9647f3d0ab27b9cfa5973a8e2256c01bd"
+    },
+    {
+      "path": "tests/system_feed.cjs",
+      "git_blob": "0b1862993455dc2b0c022666c73120684d0a742a"
+    }
+  ],
+  "tests": {
+    "red": {
+      "smoke": "83/85; both actual pages accepted nonexistent Nov31",
+      "cache": "future or noncanonical check clock must not overwrite verified cache"
+    },
+    "green": {
+      "smoke": 85,
+      "system_feed": "PASS browser/native wrong-save and restore rejection preserve valid cache/current display",
+      "python": 1095,
+      "seconds": 18.575
+    },
+    "independent": {
+      "smoke": 85,
+      "system_feed": "PASS",
+      "python": 1095,
+      "seconds": 19.235,
+      "diff_check": "PASS"
+    },
+    "merged": {
+      "smoke": 85,
+      "system_feed": "PASS",
+      "audit": "ok;31-item revalidation not performed"
+    },
+    "network_guard": "Python LINE credentials removed and outbound sockets prohibited except process-owned loopback test ports"
+  },
+  "pr_ci": [
+    {
+      "name": "Vercel Preview Comments",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/runs/144673615165"
+    },
+    {
+      "name": "node-tests",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224064585/job/144673565221"
+    },
+    {
+      "name": "test-decision",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224064399/job/144673564874"
+    },
+    {
+      "name": "feed-acceptance",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224064409/job/144673564480"
+    },
+    {
+      "name": "mobile-web",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224064301/job/144673564285"
+    },
+    {
+      "name": "build-debug",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224064315/job/144673564078"
+    },
+    {
+      "name": "smoke",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224064282/job/144673563723"
+    },
+    {
+      "name": "node-tests",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224055984/job/144673547763"
+    },
+    {
+      "name": "test-decision",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224055995/job/144673535242"
+    },
+    {
+      "name": "smoke",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224055963/job/144673535186"
+    },
+    {
+      "name": "build-debug",
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224055950/job/144673535027"
+    }
+  ],
+  "source_vercel_status": "success before merge",
+  "main_ci": [
+    {
+      "name": "JEI Daily Brief and Optional LINE",
+      "id": 47224474718,
+      "status": "completed",
+      "result": "skipped",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224474718"
+    },
+    {
+      "name": "JEI Stalled Market Feed Recovery",
+      "id": 47224474607,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224474607"
+    },
+    {
+      "name": "Validate JEI Stock Decision",
+      "id": 47224419018,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224419018"
+    },
+    {
+      "name": "JEI feed acceptance",
+      "id": 47224418994,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418994"
+    },
+    {
+      "name": "JEI Smoke Tests",
+      "id": 47224418939,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418939"
+    },
+    {
+      "name": "Build JEI Android APK",
+      "id": 47224418857,
+      "status": "completed",
+      "result": "failure",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418857"
+    },
+    {
+      "name": "JEI Compute Provenance Audit (GitHub Actions)",
+      "id": 47224418998,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418998"
+    },
+    {
+      "name": "JEI Research Engine Tests",
+      "id": 47224418954,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418954"
+    },
+    {
+      "name": "JEI Mobile Browser Acceptance",
+      "id": 47224418911,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418911"
+    },
+    {
+      "name": "Android Debug APK",
+      "id": 47224418897,
+      "status": "completed",
+      "result": "success",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224418897"
+    }
+  ],
+  "deployment": {
+    "state": "READY",
+    "target": "production",
+    "id": "dpl_5qnJsAexFpeNPFpvTyAV534Ut5dh",
+    "source": "8f1607a4b2abf426ee65f193681d7b0affd17016",
+    "url": "https://jei-stock-radar-good-d475.vercel.app",
+    "downloaded_at": "2026-12-04T07:08:40+08:00",
+    "html_sha256": "973718273da90c35a10de765e8034859948039de6b456e8c27e656decc963934",
+    "bytes": 184258,
+    "exact_tested_source_match": true,
+    "actual_downloaded_gate_and_home_replays": [
+      "PASS invalid calendar/24:00/seconds rejected; real month/leap/later checks retained",
+      "PASS prior future-clock rejection"
+    ],
+    "system_json_sha256": "588438b6d8d8a90cbce9f1ebbbbaabcb15cc597bd3afbae1c14e6499060ca144",
+    "initial_blocker": "Starting main status still Deployment rate limited—retry in24 hours; this new ordinary tested source and merge deployments succeeded. No manual rebuild retries, promotions, quota/account/paid changes.",
+    "prior_fix_288": "Now included in production source; not counted as a new repair this round"
+  },
+  "market": {
+    "data_date": "2026-12-03",
+    "official_close_count": 1958,
+    "live_count": 0,
+    "last_checked": "2026-12-03 23:04",
+    "minutes_since_check_at_070840": 484.68,
+    "note": "Preopen overnight elapsed time, not measured in-session quote delay or proof of five-minute SLA"
+  },
+  "brief_checks": {
+    "close": {
+      "date": "2026-12-04",
+      "checked_at": "2026-12-04T05:46+08:00",
+      "status": "pending",
+      "note": "今日官方收盤尚未就緒；最新 2026-12-03"
+    },
+    "morning": {
+      "date": "2026-12-03",
+      "checked_at": "2026-12-03T06:56+08:00",
+      "status": "ready",
+      "note": "已核對封存收盤基準日 2026-12-02；歷史唯讀，非今日即時行情或新選股"
+    }
+  },
+  "line": {
+    "schema": 1,
+    "updated_at": "2026-12-04T07:08:25+08:00",
+    "editions": {
+      "morning": {
+        "date": "2026-11-30",
+        "edition": "morning",
+        "checked_at": "2026-11-30T09:45:26+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46336729759",
+        "http_status": 200,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-11-30",
+          "edition": "morning",
+          "checked_at": "2026-11-30T09:45:26+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46336729759",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "close": {
+        "date": "2026-12-03",
+        "edition": "close",
+        "checked_at": "2026-12-03T23:30:26+08:00",
+        "status": "already_accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47139297417/attempts/1",
+        "http_status": 409,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-12-03",
+          "edition": "close",
+          "checked_at": "2026-12-03T20:32:44+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47106605615/attempts/1",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday": {
+        "date": "2026-12-04",
+        "edition": "intraday",
+        "checked_at": "2026-12-04T07:08:25+08:00",
+        "status": "blocked",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47224474607/attempts/1",
+        "reason_code": "live_gate"
+      },
+      "intraday_risk": {
+        "date": "2026-12-02",
+        "edition": "intraday_risk",
+        "checked_at": "2026-12-02T13:08:03+08:00",
+        "status": "already_accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46814838954",
+        "http_status": 409,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-12-02",
+          "edition": "intraday_risk",
+          "checked_at": "2026-12-02T13:06:43+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46796086554",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday_momentum": {
+        "date": "2026-12-03",
+        "edition": "intraday_momentum",
+        "checked_at": "2026-12-03T13:08:41+08:00",
+        "status": "already_accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47040100737/attempts/1",
+        "http_status": 409,
+        "attempts": 1,
+        "accepted_attempt": {
+          "date": "2026-12-03",
+          "edition": "intraday_momentum",
+          "checked_at": "2026-12-03T10:09:21+08:00",
+          "status": "accepted",
+          "api_accepted": true,
+          "delivery_confirmed": false,
+          "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47016864939/attempts/1",
+          "http_status": 200,
+          "attempts": 1
+        }
+      },
+      "intraday_index": {
+        "date": "2026-12-03",
+        "edition": "intraday_index",
+        "checked_at": "2026-12-03T23:03:20+08:00",
+        "status": "no_alert",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47133884202/attempts/1",
+        "reason_code": "market_closed_or_outside_window"
+      }
+    },
+    "policy_checks": {
+      "morning": {
+        "date": "2026-12-03",
+        "edition": "morning",
+        "checked_at": "2026-12-03T06:08:39+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46981796626/attempts/1",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      },
+      "close": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T15:54:23+08:00",
+        "status": "policy_skipped",
+        "api_accepted": false,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/1",
+        "record_kind": "policy_check",
+        "policy_code": "dispatch_window_not_open"
+      }
+    }
+  },
+  "android": {
+    "manifest": {
+      "versionCode": 42,
+      "versionName": "3.9.19 RISK GUARD",
+      "uiVersion": "3.9.16-partial-quotes",
+      "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk",
+      "message": "Android 背景警報須驗證至少 500 檔且覆蓋至少 35%。APK 版本已核對，Android 實機仍待驗收。"
+    },
+    "source_version": 43,
+    "pr_debug_run": 47224064315,
+    "debug_build": "compileDebugJavaWithJavac/assembleDebug SUCCESS19s",
+    "artifact": {
+      "artifacts": [
+        {
+          "id": 15784040281,
+          "name": "JEI-Stock-Radar-debug",
+          "size_in_bytes": 2283703,
+          "url": "https://api.github.com/repos/alwaysjei1234-sys/JEI-Stock-Radar/actions/artifacts/15784040281",
+          "archive_download_url": "https://api.github.com/repos/alwaysjei1234-sys/JEI-Stock-Radar/actions/artifacts/15784040281/zip",
+          "expired": false,
+          "created_at": "2026-12-03T23:06:39Z",
+          "expires_at": "2026-12-17T23:06:38Z",
+          "updated_at": "2026-12-03T23:06:39Z",
+          "digest": "sha256:85b76b1902846329ec04200592958f6b3354379d6d030d8994a264a2ed261cb7",
+          "workflow_run": {
+            "id": 47224064315,
+            "repository_id": 1404957322,
+            "head_repository_id": 1404957322,
+            "head_branch": "fix/archive-calendar-clock-20261204-0700",
+            "head_sha": "ff24c7422afa84cd1bd5c53a5455a064e52fcf15"
+          }
+        }
+      ]
+    },
+    "binary_bytes_downloaded": false,
+    "signed_release_run": 47224418857,
+    "signed_error": "Original V42 keystore credentials missing; refusing incompatible update. Never generate another signer.",
+    "phone_ota": "NOT_TESTED"
+  },
+  "colab": {
+    "schema": 1,
+    "colab_status": "STALE",
+    "reason": "heartbeat_expired",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "fallback": "github_actions",
+    "restart_possible": false,
+    "requested_action": "inspect_colab_manually_actions_fallback_active",
+    "colab_task": {
+      "kind": "audit_observed_picks",
+      "task_id": "observed-2026-12-03-3da157b7efc347b0559f4268062294d9452ebff79fdbc8cb4be01a9c3ef388d5",
+      "official_day": "2026-12-03"
+    },
+    "colab_task_ack": null,
+    "colab_requested_audit": null,
+    "status_changed_at_utc": "2026-12-03T08:04:57.587485+00:00",
+    "drive_access": "authenticated",
+    "heartbeat_age_minutes": 9710.9,
+    "backup_run": 47224418998,
+    "backup_result": "success including observed checkpoint and authorized Drive read",
+    "local_audit": "UNKNOWN without local heartbeat access; does not override authenticated Actions STALE"
+  },
+  "picks": {
+    "frozen": 595,
+    "updated_at": "2026-12-03 15:01",
+    "latest_official_day": "2026-12-03",
+    "latest_failed_refresh_read": 47213470126,
+    "error": "No contemporaneous verified mainline snapshot:2026-12-01",
+    "refresh_regressions": "44+14 pass",
+    "archive_report": "success; no fabricated historical picks or OOS claim"
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "draft": true,
+    "disabled": true,
+    "changes": 0,
+    "router_self_tests": 7,
+    "python_tests": 1079,
+    "seconds": 15.927,
+    "gateway": "PASS",
+    "ci": "success(fresh check-runs)",
+    "actual_model": "NOT_RUN",
+    "pc_probe": false
+  },
+  "acceptance31": {
+    "full_pass_delta": 0,
+    "completion_percent": null,
+    "note": "31-item revalidation not performed; physical LINE delivery/OTA and independent OOS not proven"
+  },
+  "knowledge": {
+    "loaded_page_sequence": 107,
+    "entries_listed": 87,
+    "read": "00-04 and latest0603 Archive Future Clock v1",
+    "new_file": "libfile_dc891543f4ec8191820b7979a418b469",
+    "readback_verified": true,
+    "official_reference": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse",
+    "historical_completion": "not complete",
+    "avoided_duplicate_fix": "vercel-ignore-build script and regression tests already present; no duplicate ignore rule added"
+  },
+  "protected_history_sha256": {
+    "pick_history": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+    "strategy_performance": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+  },
+  "remaining": [
+    "Original V42 signer and physical OTA",
+    "LINE device delivery unverified",
+    "Missing contemporaneous Dec1 frozen signal snapshot",
+    "Authenticated Colab heartbeat stale and no fresh ack/request",
+    "Actual Ollama inference not run",
+    "31-item milestone not demonstrated"
+  ]
+}
