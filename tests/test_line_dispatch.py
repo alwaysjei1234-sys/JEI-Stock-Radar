@@ -36,7 +36,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
         response.status=200;response.headers={'x-line-request-id':'original'}
         duplicate=HTTPError(line.PUSH,409,'conflict',{'x-line-accepted-request-id':'original'},None)
         receipts=[]
-        with patch.object(line,'quota_ok',return_value=True), patch.object(line.urllib.request,'urlopen',side_effect=[response,duplicate,duplicate]) as network, patch.object(line.time,'sleep') as pause:
+        with patch.object(line,'quota_ok',return_value=True), patch.object(line, 'open_line_request',side_effect=[response,duplicate,duplicate]) as network, patch.object(line.time,'sleep') as pause:
             for stamp in ('18:10','18:40','19:10'):
                 report={'date':'2026-11-03','edition':'close','status':'ready','title':'close '+stamp}
                 receipt={'delivery_confirmed':False}
@@ -62,7 +62,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
             report['title']='changed later'
             if len(requests)<3:raise HTTPError(line.PUSH,503,'SECRET_TOKEN',{},None)
             return response
-        with patch.object(line,'quota_ok',return_value=True) as quota, patch.object(line.urllib.request,'urlopen',side_effect=respond), patch.object(line.time,'sleep') as pause:
+        with patch.object(line,'quota_ok',return_value=True) as quota, patch.object(line, 'open_line_request',side_effect=respond), patch.object(line.time,'sleep') as pause:
             line.push(report,'close','SECRET_TOKEN','U'+'a'*32,receipt)
         self.assertEqual(quota.call_count,1)
         self.assertEqual(len(requests),3)
@@ -80,7 +80,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
         from urllib.error import HTTPError
         receipt={}
         errors=[TimeoutError('SECRET_TOKEN'),HTTPError(line.PUSH,409,'conflict',{'x-line-accepted-request-id':'original'},None)]
-        with patch.object(line,'quota_ok',return_value=True), patch.object(line.urllib.request,'urlopen',side_effect=errors) as network, patch.object(line.time,'sleep') as pause:
+        with patch.object(line,'quota_ok',return_value=True), patch.object(line, 'open_line_request',side_effect=errors) as network, patch.object(line.time,'sleep') as pause:
             line.push({'date':'2026-11-02'},'close','SECRET_TOKEN','U'+'a'*32,receipt)
         self.assertEqual(network.call_count,2)
         pause.assert_called_once_with(1)
@@ -92,7 +92,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
         for code in (400,401,403,409,429):
             with self.subTest(code=code):
                 receipt={}
-                with patch.object(line,'quota_ok',return_value=True), patch.object(line.urllib.request,'urlopen',side_effect=HTTPError(line.PUSH,code,'SECRET_TOKEN',{},None)) as network, patch.object(line.time,'sleep') as pause:
+                with patch.object(line,'quota_ok',return_value=True), patch.object(line, 'open_line_request',side_effect=HTTPError(line.PUSH,code,'SECRET_TOKEN',{},None)) as network, patch.object(line.time,'sleep') as pause:
                     with self.assertRaises(RuntimeError):line.push({'date':'2026-11-02'},'close','SECRET_TOKEN','U'+'a'*32,receipt)
                 self.assertEqual(network.call_count,1);pause.assert_not_called()
                 self.assertEqual(receipt['status'],'failed')
@@ -103,7 +103,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
         for error in (HTTPError(line.PUSH,500,'SECRET_TOKEN',{},None),URLError('SECRET_TOKEN')):
             with self.subTest(error=type(error).__name__):
                 receipt={}
-                with patch.object(line,'quota_ok',return_value=True), patch.object(line.urllib.request,'urlopen',side_effect=error) as network, patch.object(line.time,'sleep') as pause:
+                with patch.object(line,'quota_ok',return_value=True), patch.object(line, 'open_line_request',side_effect=error) as network, patch.object(line.time,'sleep') as pause:
                     with self.assertRaises(RuntimeError) as raised:line.push({'date':'2026-11-02'},'close','SECRET_TOKEN','U'+'a'*32,receipt)
                 self.assertEqual(network.call_count,3)
                 self.assertEqual(pause.call_args_list,[call(1),call(2)])
@@ -117,7 +117,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
         response.status=200
         response.headers={'x-line-request-id':'request-123'}
         receipt={'delivery_confirmed':False}
-        with patch.object(line,'quota_ok',return_value=True), patch.object(line.urllib.request,'urlopen',return_value=response):
+        with patch.object(line,'quota_ok',return_value=True), patch.object(line, 'open_line_request',return_value=response):
             line.push({'date':'2026-11-02'},'close','SECRET_TOKEN','U'+'a'*32,receipt=receipt)
         self.assertEqual(receipt['status'],'accepted')
         self.assertEqual(receipt['request_id'],'request-123')
@@ -132,7 +132,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
             with self.subTest(headers=headers):
                 receipt={}
                 error=HTTPError(line.PUSH,409,'Conflict',headers,None)
-                with patch.object(line,'quota_ok',return_value=True), patch.object(line.urllib.request,'urlopen',side_effect=error):
+                with patch.object(line,'quota_ok',return_value=True), patch.object(line, 'open_line_request',side_effect=error):
                     if accepted:
                         line.push({'date':'2026-11-02'},'close','token','U'+'a'*32,receipt=receipt)
                         self.assertEqual(receipt['status'],'already_accepted')
@@ -145,7 +145,7 @@ class AcceptanceReceiptTests(unittest.TestCase):
     def test_quota_block_does_not_contact_push_endpoint(self):
         from unittest.mock import patch
         receipt={}
-        with patch.object(line,'quota_ok',return_value=False), patch.object(line.urllib.request,'urlopen') as network:
+        with patch.object(line,'quota_ok',return_value=False), patch.object(line, 'open_line_request') as network:
             line.push({'date':'2026-11-02'},'close','token','U'+'a'*32,receipt=receipt)
         network.assert_not_called()
         self.assertEqual(receipt['status'],'quota_blocked')
@@ -206,7 +206,7 @@ class HttpFramingReceiptTests(unittest.TestCase):
                 report['title']='mutated after ambiguous attempt'
                 self.malformed_response()
             raise HTTPError(line.PUSH,409,'already accepted',{'x-line-accepted-request-id':'original'},None)
-        with patch.object(line,'quota_ok',return_value=True) as quota,patch.object(line.urllib.request,'urlopen',side_effect=respond),patch.object(line.time,'sleep') as pause:
+        with patch.object(line,'quota_ok',return_value=True) as quota,patch.object(line, 'open_line_request',side_effect=respond),patch.object(line.time,'sleep') as pause:
             line.push(report,'close','SECRET_TOKEN','U'+'a'*32,receipt)
         quota.assert_called_once()
         self.assertEqual(len(requests),2)
@@ -231,7 +231,7 @@ class HttpFramingReceiptTests(unittest.TestCase):
             (root/'remote/brief.json').write_text(json.dumps({'close':report}))
             result=root/'receipt.json'
             env={'JEI_LINE_ENABLED':'true','JEI_LINE_CHANNEL_ACCESS_TOKEN':'SECRET_TOKEN','JEI_LINE_USER_ID':'U'+'a'*32}
-            with patch.object(line,'ROOT',root),patch.object(line,'datetime',Clock),patch.dict('os.environ',env,clear=True),patch('sys.argv',['send_line_brief','--edition','close','--result-path',str(result)]),patch.object(line,'quota_ok',return_value=True),patch.object(line.urllib.request,'urlopen',side_effect=lambda *args,**kwargs:self.malformed_response()) as network,patch.object(line.time,'sleep') as pause:
+            with patch.object(line,'ROOT',root),patch.object(line,'datetime',Clock),patch.dict('os.environ',env,clear=True),patch('sys.argv',['send_line_brief','--edition','close','--result-path',str(result)]),patch.object(line,'quota_ok',return_value=True),patch.object(line, 'open_line_request',side_effect=lambda *args,**kwargs:self.malformed_response()) as network,patch.object(line.time,'sleep') as pause:
                 with self.assertRaises(SystemExit) as raised:line.main()
             receipt=json.loads(result.read_text())
             self.assertEqual(network.call_count,3)
@@ -331,7 +331,7 @@ class QuotaPreflightRecoveryTests(unittest.TestCase):
                  TimeoutError('SECRET_TOKEN'),self.response({'totalUsage':10}),
                  self.response({})]
         receipt={'delivery_confirmed':False}
-        with patch.object(line.urllib.request,'urlopen',side_effect=replies) as network, patch.object(line.time,'sleep') as pause:
+        with patch.object(line, 'open_line_request',side_effect=replies) as network, patch.object(line.time,'sleep') as pause:
             line.push({'date':'2026-11-03'},'close','SECRET_TOKEN','U'+'a'*32,receipt)
         methods=[c.args[0].get_method() for c in network.call_args_list]
         self.assertEqual(methods,['GET','GET','GET','GET','POST'])
@@ -344,7 +344,7 @@ class QuotaPreflightRecoveryTests(unittest.TestCase):
         from unittest.mock import patch,call
         from urllib.error import URLError
         receipt={}
-        with patch.object(line.urllib.request,'urlopen',side_effect=URLError('SECRET_TOKEN')) as network, patch.object(line.time,'sleep') as pause:
+        with patch.object(line, 'open_line_request',side_effect=URLError('SECRET_TOKEN')) as network, patch.object(line.time,'sleep') as pause:
             with self.assertRaises(RuntimeError) as error:
                 line.push({'date':'2026-11-03'},'close','token','U'+'a'*32,receipt)
         self.assertEqual(network.call_count,3)
@@ -357,7 +357,7 @@ class QuotaPreflightRecoveryTests(unittest.TestCase):
         from unittest.mock import patch
         from urllib.error import HTTPError
         for status in (400,401,403,429):
-            with self.subTest(status=status), patch.object(line.urllib.request,'urlopen',side_effect=HTTPError(line.BASE,status,'SECRET_TOKEN',{},None)) as network, patch.object(line.time,'sleep') as pause:
+            with self.subTest(status=status), patch.object(line, 'open_line_request',side_effect=HTTPError(line.BASE,status,'SECRET_TOKEN',{},None)) as network, patch.object(line.time,'sleep') as pause:
                 with self.assertRaises(RuntimeError):
                     line.push({'date':'2026-11-03'},'close','token','U'+'a'*32,{})
                 self.assertEqual(network.call_count,1)
@@ -366,7 +366,7 @@ class QuotaPreflightRecoveryTests(unittest.TestCase):
     def test_malformed_or_non_object_quota_does_not_retry_or_push(self):
         from unittest.mock import patch
         for body in ([],None,'invalid'):
-            with self.subTest(body=body), patch.object(line.urllib.request,'urlopen',return_value=self.response(body)) as network, patch.object(line.time,'sleep') as pause:
+            with self.subTest(body=body), patch.object(line, 'open_line_request',return_value=self.response(body)) as network, patch.object(line.time,'sleep') as pause:
                 with self.assertRaises(ValueError):
                     line.push({'date':'2026-11-03'},'close','token','U'+'a'*32,{})
                 self.assertEqual(network.call_count,1)
@@ -375,7 +375,7 @@ class QuotaPreflightRecoveryTests(unittest.TestCase):
     def test_boolean_quota_values_never_authorize_push(self):
         from unittest.mock import patch
         for maximum,used in ((True,0),(200,False)):
-            with self.subTest(maximum=maximum,used=used), patch.object(line.urllib.request,'urlopen',side_effect=[self.response({'type':'limited','value':maximum}),self.response({'totalUsage':used})]) as network:
+            with self.subTest(maximum=maximum,used=used), patch.object(line, 'open_line_request',side_effect=[self.response({'type':'limited','value':maximum}),self.response({'totalUsage':used})]) as network:
                 receipt={}
                 line.push({'date':'2026-11-03'},'close','token','U'+'a'*32,receipt)
                 self.assertEqual(receipt['status'],'quota_blocked')

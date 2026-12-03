@@ -207,7 +207,7 @@ class BriefDispatchPolicyTests(unittest.TestCase):
             path=Path(temp)/'outbox.json'
             outbox.freeze({edition:report},edition,now,path,{})
             with patch.object(sender,'quota_ok',return_value=True), \
-                 patch.object(sender.urllib.request,'urlopen',side_effect=[accepted,duplicate]) as network:
+                 patch.object(sender,'open_line_request',side_effect=[accepted,duplicate]) as network:
                 for _ in range(2):
                     receipt={'date':report['date'],'edition':edition,
                              'checked_at':now.isoformat(),'delivery_confirmed':False}

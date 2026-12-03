@@ -38,7 +38,7 @@ class VerifyLinePushTests(unittest.TestCase):
         duplicate = HTTPError(test_push.line.PUSH,409,'PRIVATE',
                               {'x-line-accepted-request-id':'PRIVATE_ID'},None)
         with patch.object(test_push.line,'quota_ok',return_value=True), patch.object(
-                test_push.line.urllib.request,'urlopen',side_effect=[response,duplicate]) as network:
+                test_push.line,'open_line_request',side_effect=[response,duplicate]) as network:
             accepted, repeated = self.verify(), self.verify()
         self.assertEqual(accepted['status'],'accepted')
         self.assertEqual(repeated['status'],'already_accepted')
@@ -53,7 +53,7 @@ class VerifyLinePushTests(unittest.TestCase):
 
     def test_quota_failure_does_not_send_or_claim_acceptance(self):
         with patch.object(test_push.line,'quota_ok',return_value=False), patch.object(
-                test_push.line.urllib.request,'urlopen') as network:
+                test_push.line,'open_line_request') as network:
             result=self.verify()
         network.assert_not_called()
         self.assertEqual(result['status'],'quota_blocked')
@@ -61,7 +61,7 @@ class VerifyLinePushTests(unittest.TestCase):
 
     def test_transport_failure_is_bounded_and_error_text_is_not_published(self):
         with patch.object(test_push.line,'quota_ok',return_value=True), patch.object(
-                test_push.line.urllib.request,'urlopen',side_effect=OSError('PRIVATE_TOKEN')), patch.object(
+                test_push.line,'open_line_request',side_effect=OSError('PRIVATE_TOKEN')), patch.object(
                 test_push.line.time,'sleep'):
             result=self.verify()
         self.assertEqual(result['attempts'],3)
