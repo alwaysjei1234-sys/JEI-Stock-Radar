@@ -23,6 +23,56 @@ PAPER={"last_processed_day":"2026-10-16","capital_per_strategy":1000000,
        "strategies":{"fixed5":{"name":"固定 +5%","summary":{"estimated_liquidation_equity_ntd":970000}}}}
 
 class BriefTests(unittest.TestCase):
+    def test_explicit_market_source_day_must_match_brief_baseline(self):
+        for edition in ('morning','close'):
+            for value in ('2026-10-15','2026-10-19',None,True,20261016,[],{},
+                          '2026-10-16T13:30:00+08:00','PRIVATE_SOURCE_VALUE'):
+                with self.subTest(edition=edition,value=value):
+                    feed=copy.deepcopy(FEED)
+                    feed['market']['market_data_as_of']=value
+                    valid,note=b.quality(feed,edition,CLOSE)
+                    self.assertFalse(valid)
+                    self.assertEqual(note,'市場來源日期與收盤基準日不符')
+                    self.assertNotIn('PRIVATE_SOURCE_VALUE',note)
+            for explicit in (False,True):
+                feed=copy.deepcopy(FEED)
+                if explicit:feed['market']['market_data_as_of']=feed['data_date']
+                self.assertTrue(b.quality(feed,edition,CLOSE)[0])
+
+    def test_build_and_line_notice_do_not_promote_conflicting_source_picks(self):
+        feed=copy.deepcopy(FEED)
+        feed['market']['market_data_as_of']='2026-10-15'
+        feed['attack'][0]['name']='UNVERIFIED_PICK'
+        feed['risk']['reasons']=['UNVERIFIED_RISK']
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);feed_path=root/'feed.json';paper_path=root/'paper.json'
+            output=root/'brief.json';archive=root/'archive.json'
+            feed_path.write_text(json.dumps(feed));paper_path.write_text(json.dumps(PAPER))
+            report=b.build('close',CLOSE,feed_path,paper_path,output,archive)
+            self.assertEqual(report['status'],'pending')
+            published=json.loads(output.read_text())
+            dispatch,edition=line.select_dispatch(published,'close',CLOSE)
+            self.assertEqual(edition,'close_unavailable')
+            body=str(line.payload(dispatch,'U'+'a'*32))
+            self.assertNotIn('UNVERIFIED_',body)
+            self.assertNotIn('NEVER_PUBLIC',body)
+            self.assertIn('未通過驗證',body)
+
+    def test_conflicting_retained_source_uses_price_archive_without_old_signals(self):
+        now,feed,archive=self.retained_case()
+        # Prior-session date is valid when it agrees with the actual baseline.
+        feed['market']['market_data_as_of']=feed['data_date']
+        self.assertTrue(b.quality(feed,'morning',now,archive)[0])
+        feed['market']['market_data_as_of']='2026-10-29'
+        feed['risk']['reasons']=['UNVERIFIED_RISK']
+        feed['attack'][0]['name']='UNVERIFIED_PICK'
+        report=b.generate('morning',now,feed,PAPER,us_fn=lambda n:[],
+                          global_fn=lambda n:[],news_fn=lambda n:[],archive=archive)
+        self.assertEqual(report['status'],'ready')
+        self.assertEqual(report['source_date'],'2026-10-30')
+        self.assertIn('評分與選股暫停',report['note'])
+        self.assertNotIn('UNVERIFIED_',str(report))
+
     def test_stream_failures_do_not_abort_or_fabricate_morning_brief(self):
         # Exercise the actual urllib response.read boundary and build/persist path.
         class BrokenResponse:
