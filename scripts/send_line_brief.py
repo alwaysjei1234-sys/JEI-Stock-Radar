@@ -157,7 +157,7 @@ def push(report,edition,token,recipient,receipt=None,message_payload=None,send_g
             receipt["status"]="failed"
             if not 500<=e.code<600 or attempt==3:
                 raise RuntimeError("LINE 發送未被接受（HTTP "+str(e.code)+"）") from None
-        except OSError:
+        except (OSError, HTTPException):
             receipt["status"]="failed"
             if attempt==3:
                 raise RuntimeError("LINE 網路重試未確認接受") from None
