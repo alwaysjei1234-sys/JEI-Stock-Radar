@@ -1,5 +1,7 @@
 """Service outages must not cause hundreds of doomed full-market requests."""
 import copy
+import http.client
+import ssl
 import unittest
 from datetime import datetime
 from unittest.mock import patch, call
@@ -97,6 +99,41 @@ class MisOutageProbeTests(unittest.TestCase):
         with patch.object(u,'fetch_mis_channels') as fetch:
             self.assertEqual(u.mis_service_probe([]),(True,0,None))
         fetch.assert_not_called()
+
+    def test_raw_response_stream_failures_stop_the_service_probe(self):
+        # Exercise real fetch_mis_channels/read_json_with_budget, not a fake
+        # replacement for their exception classification.
+        class BrokenResponse:
+            def __init__(self, error): self.error=error
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def read1(self, size): raise self.error
+        for error in (http.client.IncompleteRead(b'partial',20),
+                      http.client.BadStatusLine('do-not-publish-stream-detail'),
+                      ssl.SSLError('do-not-publish-stream-detail'),
+                      OSError('do-not-publish-stream-detail')):
+            with self.subTest(error=type(error).__name__), \
+                 patch.object(u.urllib.request,'urlopen',side_effect=lambda *a,**k: BrokenResponse(error)) as request, \
+                 patch.object(u.time,'sleep'):
+                self.assertEqual(u.mis_service_probe(['tse_2330.tw']), (False,3,'network'))
+                self.assertEqual(request.call_count,3)
+
+    def test_transient_stream_failure_can_recover_on_next_probe(self):
+        with patch.object(u,'fetch_mis_channels',side_effect=[http.client.IncompleteRead(b'partial',10),[]]) as fetch, patch.object(u.time,'sleep') as pause:
+            self.assertEqual(u.mis_service_probe(['tse_2330.tw']),(True,2,None))
+        self.assertEqual(fetch.call_count,2)
+        pause.assert_called_once_with(1)
+
+    def test_broken_stream_does_not_fan_out_or_publish_raw_error(self):
+        error=http.client.IncompleteRead(b'do-not-publish-stream-detail',100)
+        with patch.object(u,'fetch_mis_channels',side_effect=error) as fetch, patch.object(u.time,'sleep'):
+            _,count,index,errors,stats=u.enrich_live(self.rows(100),datetime(2026,11,4,10,tzinfo=u.TZ))
+        self.assertEqual(fetch.call_count,3)
+        self.assertEqual((count,index),(0,None))
+        self.assertTrue(stats['bulk_scan_skipped'])
+        self.assertEqual(stats['outage_reason'],'network')
+        self.assertIsNone(stats['unavailable_http_status'])
+        self.assertNotIn('do-not-publish-stream-detail',str(errors))
 
     def test_full_updater_retains_readonly_close_during_real_probe_outage(self):
         import test_midnight_archive_recovery as fixture
