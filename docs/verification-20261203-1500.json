@@ -1,0 +1,329 @@
+{
+  "status": "PARTIAL",
+  "run_time_taipei": "2026-12-03 14:59–15:07",
+  "page_start_sequence": 90,
+  "main_before": "83e2ec86b03f7cdef13f5ef09acc2aca8be2abb8",
+  "main_after": "5474c147cd41b9820f85b87117bac0ca1817c652",
+  "source_repairs": 0,
+  "operational_recoveries": 1,
+  "new_pr": null,
+  "modified_source_files": [],
+  "modified_tests": [],
+  "source_merge_this_run": false,
+  "reason_zero_repair": "Fresh diagnosis found a112minute feed-check stall, absent new market schedule executions, missing historical signal evidence and existing functioning fail-closed guards. No new deterministic source defect established; did not fabricate a commit or weaken gates.",
+  "examined_sources": [
+    "scripts/market_feed_watchdog.py",
+    ".github/workflows/recover-stale-market-feed.yml",
+    "scripts/validate_market_session.py",
+    "scripts/update_system.py:official close selection/archive publication",
+    "scripts/update_pick_validation.py:close_verified",
+    "scripts/recover_pick_history.py",
+    "scripts/recover_mainline_paper.py"
+  ],
+  "recovery": {
+    "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47010852974/attempts/2",
+    "original_cancelled_job": 143928004647,
+    "new_job": 144074221336,
+    "result": "success",
+    "attempt": 2,
+    "workflow_head_metadata": "553780efba36cb6f4fe0de882effd46eb33f9c9a",
+    "actual_checkout_expected_and_published_base": "83e2ec86b03f7cdef13f5ef09acc2aca8be2abb8",
+    "workflow_definition_equal_to_current": true,
+    "checkout_ref": "main",
+    "shared_lock": "jei-market-feed",
+    "new_schedule": false,
+    "watchdog_before": "stalled112m",
+    "watchdog_after": "recent0m",
+    "data_commit": "dbfd363a4322c3bf0fcf8675df80d6f0239be4e4",
+    "line_commit": "5474c147cd41b9820f85b87117bac0ca1817c652",
+    "push_attempt": 1
+  },
+  "market": {
+    "initial": {
+      "updated_at": "2026-12-03 13:08",
+      "mode": "盤中即時",
+      "live_count": 1281,
+      "expired_check_minutes": 112,
+      "not_current_trades": true
+    },
+    "final": {
+      "updated_at": "2026-12-03 15:01",
+      "data_date": "2026-12-03",
+      "source_data_date": "2026-12-03",
+      "mode": "今日收盤",
+      "close_count": 1958,
+      "live_count": 0,
+      "live_valid": false,
+      "index": {
+        "change_pct": 1.92,
+        "data_date": "2026-12-03",
+        "source": "TWSE MI_INDEX dated response",
+        "date_verified": true,
+        "checked_at": "2026-12-03 15:01"
+      },
+      "candidate_readiness": "research_only"
+    },
+    "actual_builder_log": {
+      "official_close_selected": "2026-12-03",
+      "raw_twse_rows": 1395,
+      "raw_tpex_rows": 992,
+      "note": "Source counts before stock-universe filtering, not sum of published1958 stocks."
+    },
+    "close_verification": {
+      "at": "2026-12-03T15:03:40.862282+08:00",
+      "close_verified": true,
+      "archive_valid_prices": 1959,
+      "day": "2026-12-03",
+      "source_data_date": "2026-12-03",
+      "market_data_as_of": "2026-12-03",
+      "institutional_status": {
+        "ok": false,
+        "partial": false,
+        "data_date": null,
+        "count": 0,
+        "errors": [
+          "TWSE法人:T86 dated endpoints unavailable or unverified for 2026-12-03",
+          "TPEx法人:TPEx institutional response dates not verified for 2026-12-03",
+          "TWSE T86: no dated reconciled institutional totals",
+          "TPEx OpenAPI: no dated reconciled institutional totals"
+        ],
+        "debug": {}
+      },
+      "line_gate": [
+        "目前不在台股盤中時段",
+        "行情狀態為 今日收盤，不是盤中即時",
+        "盤中行情尚未通過有效性驗證",
+        "有效成交 0/500 檔，覆蓋未達門檻",
+        "行情快照時間不在台股盤中時段"
+      ],
+      "deployed": {
+        "updated_at": "2026-12-03 15:01",
+        "mode": "今日收盤",
+        "close_count": 1958,
+        "matches_git_bytes": true,
+        "sha256": "bccc0ca33dfc91fdd7f50d0c5cd89e241ffccb2d4e78b80afda084f5afc2b092",
+        "feed_check_age_seconds": 160.862282,
+        "age_note": "Refresh/check age, not execution latency or13:30 close-time age."
+      }
+    },
+    "universe_archive_relation": {
+      "published_stock_codes": 1958,
+      "archive_valid_prices": 1959,
+      "all_published_codes_covered": true,
+      "extra_archive_code": "6160",
+      "note": "Archive and published stock universes are distinct; no missing published stock price detected."
+    },
+    "institutional_verified": false,
+    "continuous_five_minute_acceptance": false,
+    "new_market_schedule_since0630_seen": false,
+    "other_scheduled_work": "NetworkConsensus47044116047 actually succeeded13:39 Taipei. Do not claim all GitHub schedules stopped; market schedule root cause remains unknown.",
+    "initial_local_audit": {
+      "at": "15:00:38",
+      "status": "ok",
+      "critical": [],
+      "note": "Off-session audit status does not prove a fresh feed; independent watchdog correctly reported112m stall."
+    },
+    "final_local_audit": {
+      "at": "15:03:40",
+      "status": "ok",
+      "critical": [],
+      "remaining": [
+        "live_not_verified expected off-session",
+        "institutional_unverified"
+      ]
+    },
+    "session_validation": "pass",
+    "watchdog_final": "recent2m"
+  },
+  "tests": {
+    "python": {
+      "count": 1072,
+      "seconds": 13.443,
+      "result": "pass",
+      "source_sha": "83e2ec86b03f7cdef13f5ef09acc2aca8be2abb8"
+    },
+    "smoke": {
+      "passed": 73,
+      "total": 73
+    },
+    "post_recovery_changes": "Only remote/system.json/history.json/daily_prices.json/pick_validation.json/line_status.json. No source/test changes.",
+    "post_recovery_actual_close_guard": true
+  },
+  "line": {
+    "latest_updated_at": "2026-12-03T15:01:46+08:00",
+    "intraday": {
+      "date": "2026-12-03",
+      "edition": "intraday",
+      "checked_at": "2026-12-03T15:01:46+08:00",
+      "status": "blocked",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47010852974/attempts/2",
+      "reason_code": "live_gate"
+    },
+    "momentum": {
+      "date": "2026-12-03",
+      "edition": "intraday_momentum",
+      "checked_at": "2026-12-03T13:08:41+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47040100737/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-03",
+        "edition": "intraday_momentum",
+        "checked_at": "2026-12-03T10:09:21+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47016864939/attempts/1",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "close": {
+      "date": "2026-12-02",
+      "edition": "close",
+      "checked_at": "2026-12-02T20:09:35+08:00",
+      "status": "already_accepted",
+      "api_accepted": true,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46878244823/attempts/1",
+      "http_status": 409,
+      "attempts": 1,
+      "accepted_attempt": {
+        "date": "2026-12-02",
+        "edition": "close",
+        "checked_at": "2026-12-02T18:58:18+08:00",
+        "status": "accepted",
+        "api_accepted": true,
+        "delivery_confirmed": false,
+        "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/46836496403/attempts/2",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    "today_close_receipt": "No today-close API acceptance observed; current brief generation47054631463 was skipped.",
+    "delivery_confirmed": false,
+    "recovery_receipt_artifact": {
+      "id": 15694231647,
+      "name": "jei-line-recovery-result-47010852974-2",
+      "size_in_bytes": 302,
+      "url": "https://api.github.com/repos/alwaysjei1234-sys/JEI-Stock-Radar/actions/artifacts/15694231647",
+      "archive_download_url": "https://api.github.com/repos/alwaysjei1234-sys/JEI-Stock-Radar/actions/artifacts/15694231647/zip",
+      "expired": false,
+      "created_at": "2026-12-03T07:01:47Z",
+      "expires_at": "2026-12-17T07:01:46Z",
+      "updated_at": "2026-12-03T07:01:47Z",
+      "digest": "sha256:1ac919215f377ca18e066472a8a2eaad79fe7916f33ea426f8e52be01f48c02c",
+      "workflow_run": {
+        "id": 47010852974,
+        "repository_id": 1404957322,
+        "head_repository_id": 1404957322,
+        "head_branch": "main",
+        "head_sha": "553780efba36cb6f4fe0de882effd46eb33f9c9a"
+      }
+    },
+    "artifact_note": "Metadata checked, this receipt ZIP not downloaded."
+  },
+  "pick": {
+    "prior_failed_run": 47040424301,
+    "prior_error_job": 144027090881,
+    "latest_failed_run": 47054631403,
+    "latest_failed_job": 144074812638,
+    "latest_archive_report_job": 144074909090,
+    "archive_report_result": "success",
+    "latest_error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "pure_diagnosis": {
+      "pick": "No contemporaneous verified mainline snapshot: 2026-12-01",
+      "paper": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+      "picks": 595,
+      "official_day": "2026-12-03",
+      "captured": false,
+      "hashes": {
+        "remote/pick_history.json": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+        "remote/strategy_performance.json": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+      },
+      "unchanged": true
+    },
+    "note": "Report repriced against official12/3 closes; no invented frozen signals or independent OOS claims."
+  },
+  "android": {
+    "manifest_version": 42,
+    "latest_formal_build_checked": 47000568217,
+    "result": "failure",
+    "blocker": "Original V42 signer credentials missing",
+    "stable_apk_bytes": 2315398,
+    "stable_sha256": "d482cf4ddad86edb6770551f1940e9a2a37ff9e43132ba089feb534c95e86cb8",
+    "new_apk": false,
+    "device_ota": "NOT_TESTED",
+    "issue172": "open"
+  },
+  "colab": {
+    "public_status": "STALE",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "last_authenticated_artifact_time": "2026-12-03 13:06 Taipei",
+    "last_age_minutes": 8628.6,
+    "fresh_heartbeat_this_round": false,
+    "ack": null,
+    "requested_audit": null,
+    "latest_compute_run": 47040054429,
+    "run_result": "failure on prior immutable feed freshness",
+    "artifact": 15687861860,
+    "artifact_digest": "c29a1204a254765a2075a7d3fa4230b5079c670f7acd0161f11c501151907624",
+    "artifact_rechecked_via_fresh_metadata": true,
+    "checkpoint": "5/5 complete/reused5",
+    "fallback_recovery_this_round": "success",
+    "restarted": false,
+    "local_unknown_note": "Local audit had noDriveinput; does not override authenticated artifact."
+  },
+  "pilot": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "ci": "green",
+    "route_tests": 7,
+    "full_tests": 1079,
+    "seconds": 12.551,
+    "changes": 0,
+    "new_inference_calls": 0,
+    "draft": true,
+    "enabled": false
+  },
+  "acceptance31": {
+    "full_pass_delta": 0,
+    "completion_percent": null,
+    "not_full_revalidation": true,
+    "progress": "Today's official dual-market close recovered and independently checked against archive; not converted into a numerical full31 completion claim.",
+    "remaining": [
+      "Continuous5minute operation",
+      "today institutional sources",
+      "Dec1 frozen snapshots",
+      "paper historical rule compatibility",
+      "original APK signer/device",
+      "fresh Colab heartbeat",
+      "canonical31mapping"
+    ]
+  },
+  "historical_checkpoint_completion": {
+    "old_pr": 275,
+    "old_source": "5238a5eba85176b69a2af6c9c03a2ff934c0c45b",
+    "counted_as_new_repair": false,
+    "report_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/blob/f38750d23ae074fbdd54f90640f018ba64a0f054/docs/verification-20261203-1300.json",
+    "exact_readback": true,
+    "original_deployed_verification": "UNVERIFIED; original request never returned a completed receipt"
+  },
+  "knowledge": {
+    "new_library_files": 0,
+    "reason": "Existing cancelled-job/latest-main operation already covered by11:07 knowledge; no new reusable method found after00–04/lateststock records, current source/tests and workflow comparison.",
+    "existing_source_fix_knowledge": "libfile_f63501f986748191920b4ff8ef237a00",
+    "coverage": "Read core00–04, latestPR275 record; no full historical import claim."
+  },
+  "tool_limit": {
+    "operation": "generic GitHub workflow inventory",
+    "error": "Returned no structuredContent.content; JSON.parse(undefined) raised SyntaxError.",
+    "alternative": "Did not repeat unsupported inventory; used checked-in workflow equality and actual scheduled/rerun execution evidence instead.",
+    "workflow_enable_state": "not verified"
+  }
+}
