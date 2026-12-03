@@ -183,6 +183,65 @@ class AcceptanceReceiptTests(unittest.TestCase):
             self.assertEqual(result['error_type'],'OSError')
             self.assertNotIn('SECRET_TOKEN',str(result))
 
+class HttpFramingReceiptTests(unittest.TestCase):
+    @staticmethod
+    def malformed_response():
+        import io, http.client
+        from contextlib import closing
+        class Socket:
+            def makefile(self, *args, **kwargs):
+                return io.BytesIO(b'PRIVATE_HTTP_RESPONSE_BODY\r\n\r\n')
+        # Exercise stdlib status-line parsing, not a fabricated return code.
+        with closing(http.client.HTTPResponse(Socket())) as response:
+            response.begin()
+
+    def test_parser_failure_retries_same_frozen_request_and_recognizes_409(self):
+        from unittest.mock import patch, call
+        from urllib.error import HTTPError
+        report={'date':'2026-11-02','title':'original'}
+        requests=[];receipt={'delivery_confirmed':False}
+        def respond(request,timeout):
+            requests.append(request)
+            if len(requests)==1:
+                report['title']='mutated after ambiguous attempt'
+                self.malformed_response()
+            raise HTTPError(line.PUSH,409,'already accepted',{'x-line-accepted-request-id':'original'},None)
+        with patch.object(line,'quota_ok',return_value=True) as quota,patch.object(line.urllib.request,'urlopen',side_effect=respond),patch.object(line.time,'sleep') as pause:
+            line.push(report,'close','SECRET_TOKEN','U'+'a'*32,receipt)
+        quota.assert_called_once()
+        self.assertEqual(len(requests),2)
+        self.assertEqual(requests[0].data,requests[1].data)
+        self.assertEqual(requests[0].get_header('X-line-retry-key'),requests[1].get_header('X-line-retry-key'))
+        self.assertEqual(pause.call_args_list,[call(1)])
+        self.assertEqual((receipt['status'],receipt['http_status'],receipt['request_id']),('already_accepted',409,'original'))
+        self.assertFalse(receipt['delivery_confirmed'])
+        self.assertNotIn('PRIVATE_HTTP_RESPONSE_BODY',str(receipt))
+
+    def test_cli_parser_exhaustion_writes_sanitized_bounded_receipt(self):
+        import json, tempfile
+        from pathlib import Path
+        from unittest.mock import patch, call
+        now=datetime(2026,11,2,18,10,tzinfo=ZoneInfo('Asia/Taipei'))
+        class Clock(datetime):
+            @classmethod
+            def now(cls,tz=None):return now
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);(root/'remote').mkdir()
+            report={'date':now.date().isoformat(),'edition':'close','status':'ready','title':'fixture','blocks':[]}
+            (root/'remote/brief.json').write_text(json.dumps({'close':report}))
+            result=root/'receipt.json'
+            env={'JEI_LINE_ENABLED':'true','JEI_LINE_CHANNEL_ACCESS_TOKEN':'SECRET_TOKEN','JEI_LINE_USER_ID':'U'+'a'*32}
+            with patch.object(line,'ROOT',root),patch.object(line,'datetime',Clock),patch.dict('os.environ',env,clear=True),patch('sys.argv',['send_line_brief','--edition','close','--result-path',str(result)]),patch.object(line,'quota_ok',return_value=True),patch.object(line.urllib.request,'urlopen',side_effect=lambda *args,**kwargs:self.malformed_response()) as network,patch.object(line.time,'sleep') as pause:
+                with self.assertRaises(SystemExit) as raised:line.main()
+            receipt=json.loads(result.read_text())
+            self.assertEqual(network.call_count,3)
+            self.assertEqual(pause.call_args_list,[call(1),call(2)])
+            self.assertEqual((receipt['status'],receipt['stage'],receipt['attempts'],receipt['error_type']),('failed','push',3,'RuntimeError'))
+            self.assertFalse(receipt['delivery_confirmed'])
+            self.assertNotIn('http_status',receipt)
+            for private in ('PRIVATE_HTTP_RESPONSE_BODY','SECRET_TOKEN','U'+'a'*32):
+                self.assertNotIn(private,result.read_text()+str(raised.exception))
+
 class WorkflowDispatchPolicyTests(unittest.TestCase):
     def test_schedule_and_manual_send_policy(self):
         import os, subprocess, tempfile, shlex, sys
