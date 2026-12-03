@@ -1,0 +1,171 @@
+{
+  "status": "PARTIAL",
+  "record_kind": "late_completion_of_interrupted_checkpoint",
+  "event_time_taipei": "2026-12-03 13:02–13:09",
+  "recorded_at_taipei": "2026-12-03 15:02",
+  "counted_as_new_repair_in_later_run": false,
+  "source_repairs_in_original_run": 1,
+  "main_before": "6045605c6e57f3b4b89a50c59924dbef50635317",
+  "source_commit": "5238a5eba85176b69a2af6c9c03a2ff934c0c45b",
+  "merge_commit": "14636282580df7c64d6812a71bc63587ba69d29e",
+  "last_observed_main_in_original_run": "86b66a532ca80d5fd2bb7dc2c4e8617f13cad6f6",
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/275",
+  "merged": true,
+  "changed_files": [
+    "scripts/early_index_crash_alert.py",
+    "tests/test_early_index_crash_alert.py"
+  ],
+  "root_cause": "Raw IncompleteRead/BadStatusLine from actual MIS response parser escaped early-index dispatch and CLI boundary. Catch HTTPException only at source-fetch boundary; preserve unverified/index_source_unavailable and no push.",
+  "production_error_causality": "Not established; do not attribute actual source outage to raw framing exceptions.",
+  "red": {
+    "tests": 19,
+    "uncaught_errors": 2
+  },
+  "green": {
+    "target": 19,
+    "seconds": 0.031,
+    "full": 1072,
+    "full_seconds": 13.495,
+    "smoke": 73,
+    "independent_target": 19,
+    "independent_seconds": 0.026,
+    "merge_target": 19,
+    "merge_seconds": 0.028,
+    "diff_check": "pass"
+  },
+  "regression_scope": [
+    "real fetch_mis_channels/read_json_with_budget plus CLI/finally receipt",
+    "IncompleteRead",
+    "BadStatusLine",
+    "RemoteDisconnected existing OSError control",
+    "one request/closed response/zero LINE calls",
+    "synthetic secret and raw-body exclusion"
+  ],
+  "pr_ci": [
+    {
+      "run": 47039949652,
+      "type": "siren regression",
+      "result": "success",
+      "notify": "skipped by PR safety rule"
+    },
+    {
+      "run": 47039949611,
+      "type": "research",
+      "result": "success"
+    },
+    {
+      "run": 47039949702,
+      "type": "smoke",
+      "result": "success"
+    }
+  ],
+  "main_ci": {
+    "early_index": {
+      "run": 47040054397,
+      "result": "success",
+      "receipt": "13:05:54 unverified/index_source_unavailable; no acceptance"
+    },
+    "research": {
+      "run": 47040054406,
+      "result": "success"
+    },
+    "smoke": {
+      "run": 47040054420,
+      "result": "success"
+    },
+    "audit": {
+      "run": 47040054429,
+      "result": "failure",
+      "reason": "stale_intraday_check_timestamp on prior12:13 snapshot",
+      "coordination_publish": "success"
+    },
+    "recovery": {
+      "run": 47040100737,
+      "job": 144025996549,
+      "result": "success",
+      "watchdog": "stalled53m to recent0m",
+      "data_commit": "cd36220ec31c1fb3478e208911f98b81d835f4d8",
+      "first_push_success": true
+    }
+  },
+  "market_at_original_end": {
+    "updated_at": "2026-12-03 13:08",
+    "valid_trades": 1281,
+    "universe": 1961,
+    "coverage_pct": 65.3,
+    "analysis_count": 1277,
+    "index_verified": true,
+    "index_change_pct": 1.9008528311711341,
+    "quotes_checked_at": "2026-12-03T13:08:37.743290+08:00",
+    "institutional_verified": false,
+    "not_continuous_five_minute_acceptance": true
+  },
+  "original_local_audit": {
+    "at": "13:09:44",
+    "status": "ok",
+    "critical": [],
+    "institutional_unverified": true,
+    "watchdog": "recent1m",
+    "session_validation": "pass"
+  },
+  "original_public_deployment": "UNVERIFIED: request was started but no completed tool receipt or saved deployed-feed-1300.json remains. Do not substitute later deployment or metadata as original byte verification.",
+  "line": {
+    "momentum_at": "13:08:41",
+    "http_status": 409,
+    "status": "already_accepted",
+    "first200_at": "10:09:21",
+    "delivery_confirmed": false,
+    "index": "13:05:54 unverified/index_source_unavailable",
+    "intraday": "old09:22 blocked/live_gate"
+  },
+  "colab": {
+    "artifact_id": 15687861860,
+    "zip_sha256": "c29a1204a254765a2075a7d3fa4230b5079c670f7acd0161f11c501151907624",
+    "crc": "pass",
+    "manifest_files": 8,
+    "all_bytes_sha256_match": true,
+    "drive_access": "authenticated",
+    "status": "STALE",
+    "age_minutes_at1306": 8628.6,
+    "checkpoint": "5/5 complete/reused5",
+    "ack": null,
+    "requested_audit": null,
+    "restarted": false
+  },
+  "pick": {
+    "error": "No contemporaneous verified mainline snapshot: 2026-12-01",
+    "paper_error": "Historical strategy rules differ; cannot reconstruct b4472a2b0d544ea9accb98474b0bbd9e7fa26f27",
+    "count": 595,
+    "captured": false,
+    "ledgers_unchanged": true,
+    "independent_oos": false
+  },
+  "android": {
+    "manifest_version": 42,
+    "no_new_apk": true,
+    "latest_formal_build": 47000568217,
+    "result": "failure/original signer missing",
+    "ota": "NOT_TESTED"
+  },
+  "pilot": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "route_tests": 7,
+    "full_tests": 1079,
+    "seconds": 12.617,
+    "changes": 0,
+    "new_inference_calls": 0,
+    "draft": true,
+    "enabled": false
+  },
+  "acceptance31": {
+    "full_pass_delta": 0,
+    "completion_percent": null
+  },
+  "knowledge": {
+    "id": "StockRadar-IndexStreamReceipt-5238a5eb",
+    "library_file_id": "libfile_f63501f986748191920b4ff8ef237a00",
+    "saved_readback": true
+  },
+  "limits": "Source repair/tests/merge were actually completed13h. Overall report and Page handoff were interrupted; this file completes that checkpoint later without claiming new source work or unobserved original deployment."
+}
