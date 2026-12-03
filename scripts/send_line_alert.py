@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from scripts.market_sessions import closure_reason
+from scripts.strategy_health import published_quality_brief_block
 from scripts.send_line_brief import TAIPEI, can_send, push
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,6 +102,10 @@ def build_alert(feed, now):
     score = risk.get("score")
     if isinstance(score, bool) or not isinstance(score, (int, float)) or not 0 <= score <= 100:
         return None
+    # Preserve dated observed-strategy risk separately from market freshness.
+    # Reuse the brief validator; high intraday momentum is not proven efficacy.
+    quality = published_quality_brief_block(feed)
+    quality_blocks = [quality] if quality is not None else []
     day = now.astimezone(TAIPEI).date().isoformat()
     note = "交易所盤中行情已驗證；提醒非即時下單指示，勿憑此訊息追價。"
     if risk.get("level") == "red" and score >= 75:
@@ -110,7 +115,7 @@ def build_alert(feed, now):
             "date": day, "edition": "intraday_risk", "status": "ready",
             "title": "🔴 JEI 台股盤中高風險警報",
             "note": note,
-            "blocks": [
+            "blocks": quality_blocks + [
                 {"title": "大盤風險", "items": [f"警戒分數 {score}/100｜{str(risk.get('label') or '高風險')[:30]}", *reasons]},
                 {"title": "應對方式", "items": ["優先檢查持股曝險與價格；這不是自動賣出指令。"]},
             ],
@@ -139,7 +144,7 @@ def build_alert(feed, now):
         "date": day, "edition": "intraday_momentum", "status": "ready",
         "title": "🔥 JEI 盤中強勢股觀察",
         "note": note,
-        "blocks": [
+        "blocks": quality_blocks + [
             {"title": "異動觀察（非漲停預測）", "items": picks[:3]},
             {"title": "風險提醒", "items": ["僅代表有足夠行情覆蓋下的動能篩選，不保證成交、上漲或漲停。"]},
         ],

@@ -10,7 +10,8 @@ from zoneinfo import ZoneInfo
 
 from scripts.build_daily_brief import generate
 from scripts.send_line_brief import payload
-from scripts.strategy_health import published_quality_brief_block
+from scripts.strategy_health import published_quality_brief_block, annotate_public_feed
+from scripts.send_line_alert import build_alert
 
 NOW=datetime(2026,11,17,18,10,tzinfo=ZoneInfo("Asia/Taipei"))
 READER="U"+"a"*32
@@ -122,6 +123,66 @@ class BriefLineStrategyHealthTests(unittest.TestCase):
         report=self.ready(feed)
         self.assertEqual(report["status"],"ready")
         self.assertFalse(any(x.get("kind")=="strategy_quality" for x in report["blocks"]))
+
+
+
+class IntradayStrategyHealthTests(unittest.TestCase):
+    def live(self, *, risk=False):
+        source=data()
+        source['updated_at']='2026-11-17 10:10'
+        source['market'].update(mode='盤中即時',live_valid=True,live_count=700,close_count=1900)
+        source['risk'].update(as_of='2026-11-17',level='red' if risk else 'green',score=85 if risk else 30)
+        source['monster']=[{'code':'2330','name':'合成候選','score':96,'price':100,'change_pct':5}]
+        return source
+
+    def alert(self, source):
+        return build_alert(source, NOW.replace(hour=10,minute=15))
+
+    def test_published_underperformance_survives_intraday_momentum_and_risk_payload(self):
+        for risk in (False, True):
+            source=self.live(risk=risk)
+            # Exercise the actual producer -> alert -> bounded LINE formatter.
+            observed={'schema':1,'mode':'forward_official_close_pick_validation',
+                      'latest_official_day':'2026-11-16',
+                      'groups':{family:{h:{'completed':30,'win_rate_pct':20,'avg_estimated_net_pct':-2}
+                                        for h in ('3','7')}
+                                for family in ('attack','next','monster','tomorrow_monster','future_monster')}}
+            annotate_public_feed(source,observed,'2026-11-17',market_open=True)
+            before=copy.deepcopy(source)
+            with self.subTest(risk=risk):
+                report=self.alert(source)
+                self.assertIsNotNone(report)
+                self.assertEqual(report['edition'],'intraday_risk' if risk else 'intraday_momentum')
+                blocks=[x for x in report['blocks'] if x.get('kind')=='strategy_quality']
+                self.assertEqual(len(blocks),1)
+                body=payload(report,READER)['messages'][0]['text']
+                self.assertIn('10組成熟觀察全部未達標',body)
+                self.assertIn('新候選僅供模擬研究',body)
+                self.assertIn('沒有獨立樣本外或真實成交績效',body)
+                self.assertLess(body.index('策略觀察績效警戒'),body.index('大盤風險' if risk else '異動觀察'))
+                self.assertLessEqual(sum(2 if ord(c)>0xffff else 1 for c in body),3500)
+                self.assertNotIn('DO_NOT_LEAK',body)
+                self.assertEqual(source,before)
+
+    def test_partial_weakness_remains_partial_in_momentum_message(self):
+        source=self.live()
+        source['strategy_health'].update(status='SOME_OBSERVED_SHORT_HORIZONS_WEAK',
+             recommendation_mode='review_before_using',underperforming_windows=3)
+        body=payload(self.alert(source),READER)['messages'][0]['text']
+        self.assertIn('3 組未達標',body)
+        self.assertNotIn('全部未達標',body)
+
+    def test_invalid_health_does_not_fabricate_warning_or_bypass_market_gate(self):
+        for change in ({'latest_official_day':'2026-11-18'},
+                       {'latest_official_day':'2026-11-01'},
+                       {'source':'untrusted'}, {'underperforming_windows':True}):
+            source=self.live(); source['strategy_health'].update(change)
+            with self.subTest(change=change):
+                report=self.alert(source)
+                self.assertFalse(any(b.get('kind')=='strategy_quality' for b in report['blocks']))
+        for fields in ({'stale':True},{'mode':'今日收盤'},{'live_count':499}):
+            source=self.live();source['market'].update(fields)
+            self.assertIsNone(self.alert(source))
 
 
 if __name__=="__main__":
