@@ -1,0 +1,107 @@
+{
+  "kind": "explicit_subset_of_real_isolated_scan",
+  "original_bytes": 813049,
+  "original_sha256": "d56004da95d13553faf903050a21be2bcf85e2eedb64bb659a6b02c1ebb5cac5",
+  "base_main": "cf742370974e1a3fdf540678675a3b71ee8afc53",
+  "original_updated_at": "2026-12-02 18:10",
+  "data_date": "2026-12-02",
+  "risk_actionable": false,
+  "market": {
+    "status": "紅燈防守",
+    "mode": "最近收盤",
+    "last_checked_at": "2026-12-03 09:07",
+    "index": {
+      "change_pct": -0.69,
+      "data_date": "2026-12-02",
+      "source": "TWSE MI_INDEX dated response",
+      "date_verified": true,
+      "checked_at": "2026-12-02 18:10"
+    },
+    "live_count": 567,
+    "close_count": 1961,
+    "live_coverage_pct": 28.9,
+    "live_valid": false,
+    "stale": true,
+    "historical_readonly": true,
+    "post_close_refresh": false,
+    "live_diagnostics": {
+      "attempted": true,
+      "market_open": true,
+      "quote_refresh_window": true,
+      "updater_time_taipei": "2026-12-03 09:07",
+      "valid_trades": 567,
+      "mis_stats": {
+        "requested_channels": 1968,
+        "returned_messages": 1907,
+        "matched_codes": 1924,
+        "rejected_date": 0,
+        "rejected_time": 958,
+        "duplicate_messages": 0,
+        "rejected_price": 399,
+        "missing_last_trade": 399,
+        "missing_previous_close": 0,
+        "index_quote_status": "verified",
+        "rejected_identity": 0,
+        "malformed_messages": 0,
+        "service_probe_attempts": 1,
+        "bulk_scan_skipped": false,
+        "unavailable_http_status": null,
+        "outage_reason": null,
+        "skipped_channels": 0,
+        "incomplete_with_volume": 79,
+        "retry_requested": 100,
+        "retry_recovered": 30,
+        "omitted_symbols": 62,
+        "priority_retry_requested": 0,
+        "priority_retry_recovered": 0,
+        "quotes_checked_at": "2026-12-03T09:17:05.666869+08:00",
+        "conflicting_symbols": 0,
+        "rejected_conflict_messages": 0,
+        "index_checked_at": "2026-12-03T09:17:12.198026+08:00"
+      },
+      "required_trades": 500,
+      "required_coverage_pct": 35,
+      "errors": [
+        "Market JSON response exceeded attempt budget",
+        "MIS retry: Market JSON response exceeded attempt budget"
+      ],
+      "reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀"
+    },
+    "analysis_scope": {
+      "mode": "official_close",
+      "count": 1961,
+      "universe_count": 1961
+    },
+    "brief": "盤中資料不足｜今日盤中成交價覆蓋未達驗證門檻，暫停新判讀｜最近有效收盤 2026-12-02｜歷史名單僅供研究",
+    "market_data_as_of": "2026-12-02",
+    "session_status": "盤中資料不足",
+    "no_new_picks": true,
+    "candidate_readiness": "research_only",
+    "status_updated_at": "2026-12-03 09:07",
+    "session_reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀",
+    "next_expected_session": null
+  },
+  "partial_metadata": {
+    "asof": "2026-12-03 09:07",
+    "verified_count": 567,
+    "coverage_pct": 28.9,
+    "complete": false
+  },
+  "example_quotes": [
+    {
+      "code": "3026",
+      "price": 459.5,
+      "quote_time": "2026-12-03 09:16:51"
+    },
+    {
+      "code": "3019",
+      "price": 123,
+      "quote_time": "2026-12-03 09:16:01"
+    },
+    {
+      "code": "3017",
+      "price": 2960,
+      "quote_time": "2026-12-03 09:15:56"
+    }
+  ]
+}
