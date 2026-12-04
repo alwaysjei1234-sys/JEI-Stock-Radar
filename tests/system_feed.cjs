@@ -73,7 +73,7 @@ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
  calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?oldLive:newer)}};
  await ctx.api.refresh();assert.equal(calls.length,2,'stale HTTP200 primary must probe repository');
  assert.equal(ctx.api.current().updated_at,newer.updated_at,'newer repository snapshot must win');
- for(const backup of [{...newer,updated_at:'2026-12-04 09:51'},{...newer,updated_at:'2026-12-04 11:05'},null]){
+ for(const backup of [{...newer,updated_at:'2026-12-04 10:58'},{...newer,updated_at:'2026-12-04 09:51'},{...newer,updated_at:'2026-12-04 11:05'},null]){
   calls=[];ctx.fetch=async url=>{calls.push(url);if(!url.startsWith('/')&&backup===null)throw Error('offline');return {ok:true,json:async()=>structuredClone(url.startsWith('/')?oldLive:backup)}};
   await ctx.api.refresh();assert.equal(calls.length,2);assert.equal(ctx.api.current().updated_at,newer.updated_at,'older/future/offline sources must not regress the newer displayed snapshot');
   assert.match(elements.sysStatus.textContent,/備援尚無較新資料/);assert.equal(timers.size,0);assert.equal(ctx.api.pending(),false);
