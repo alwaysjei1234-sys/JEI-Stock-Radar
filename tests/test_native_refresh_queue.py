@@ -25,6 +25,64 @@ def method(source, name, return_type='void'):
 
 
 class NativeRefreshQueueTests(unittest.TestCase):
+    def test_background_invalid_source_clock_uses_backup_before_alert_gate(self):
+        java = shutil.which('java')
+        if not java:
+            self.skipTest('Java compiler runtime required; provided by Android CI')
+        source = (JAVA_DIR / 'RiskWorker.java').read_text()
+        bodies = method(source, 'getStaticFeed', 'String')
+        if 'private boolean validSystemClock(' in source:
+            bodies += '\n' + method(source, 'validSystemClock', 'boolean')
+            from test_android_risk_gate import method as static_method
+            bodies += '\n' + static_method(source, 'private static SimpleDateFormat taipeiParser(')
+        bodies = bodies.replace('System.currentTimeMillis()', 'NOW')
+        harness = '''import java.util.*;
+import java.text.SimpleDateFormat;
+public class BackgroundClockHarness {
+  static final long NOW=java.time.Instant.parse("2026-12-04T11:00:00Z").toEpochMilli();
+  static final String SYSTEM_JSON="https://jei-stock-radar.vercel.app/remote/system.json",
+      UPDATE_JSON="https://jei-stock-radar.vercel.app/remote/update.json";
+  static class JSONObject {
+    final String clock;
+    JSONObject(String raw){clock=raw;}
+    boolean has(String key){return true;}
+    String optString(String key,String fallback){
+      if(key.equals("updated_at")) return clock;
+      if(key.equals("data_date")) return clock.startsWith("2026-02-30")?"2026-02-30":"2026-12-04";
+      return fallback;
+    }
+  }
+  String primary,backup;int calls;
+  String get(String url){calls++;return url.startsWith("https://raw.")?backup:primary;}
+  METHODS
+  public static void main(String[] args)throws Exception{
+    BackgroundClockHarness h=new BackgroundClockHarness();
+    String valid="2026-12-04 18:10";
+    for(String bad:new String[]{"2026-12-04 19:03","2026-12-04 99:99",
+        "2026-12-03 18:10","2026-02-30 18:10","2026-12-04 24:00","2026-12-04 18:10junk"}){
+      h.primary=bad;h.backup=valid;h.calls=0;
+      if(!valid.equals(h.getStaticFeed(SYSTEM_JSON))||h.calls!=2)
+        throw new AssertionError("Background invalid primary blocked backup: "+bad);
+      h.primary=bad;h.backup=bad;h.calls=0;
+      try{h.getStaticFeed(SYSTEM_JSON);throw new AssertionError("Both invalid source clocks accepted");}
+      catch(Exception expected){if(h.calls!=2)throw expected;}
+    }
+    h.primary="2026-12-04 19:02";h.backup=valid;h.calls=0;
+    if(!h.primary.equals(h.getStaticFeed(SYSTEM_JSON))||h.calls!=1)
+      throw new AssertionError("Two-minute tolerance or next refresh changed");
+    h.primary="update-clock-not-applicable";h.calls=0;
+    if(!h.primary.equals(h.getStaticFeed(UPDATE_JSON))||h.calls!=1)
+      throw new AssertionError("Market clock rule leaked into update checks");
+    System.out.println("PASS background source clock fallback, invalid backup, tolerance and independent update check");
+  }
+}'''.replace('METHODS', bodies)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'BackgroundClockHarness.java'
+            path.write_text(harness)
+            result = subprocess.run([java, str(path)], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            print(result.stdout.strip())
+
     def test_real_bridge_bursts_errors_and_retries(self):
         java = shutil.which('java')
         if not java:
