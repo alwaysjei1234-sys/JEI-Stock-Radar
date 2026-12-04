@@ -1518,7 +1518,12 @@ async function fetchSystemSource(url,request={}){
  request.cancel=()=>{clearTimeout(timer);controller.abort()};
  try{
   return await Promise.race([
-   (async()=>{const r=await fetch(url+(url.includes('?')?'&':'?')+'ts='+Date.now(),{cache:'no-store',signal:controller.signal});if(!r.ok)throw new Error('HTTP '+r.status);return validateSystemFeed(await r.json())})(),
+   (async()=>{
+    const r=await fetch(url+(url.includes('?')?'&':'?')+'ts='+Date.now(),{cache:'no-store',signal:controller.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+    const feed=validateSystemFeed(await r.json()),stamp=systemFeedCheckTime(feed);
+    if(!Number.isFinite(stamp)||stamp>Date.now()+120000)throw new Error('行情來源更新時間無效');
+    return feed;
+   })(),
    new Promise((_,reject)=>{timer=setTimeout(()=>{reject(new Error('資料讀取逾時'));controller.abort()},12000)})
   ])
  }finally{clearTimeout(timer)}

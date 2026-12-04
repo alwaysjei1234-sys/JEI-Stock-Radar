@@ -137,7 +137,22 @@ for(const source of [html,offline]){
  await ctx.api.refresh();assert.equal(ctx.api.current().updated_at,newerClose.updated_at,'older backup cannot regress display when primary fails');
  calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(newerClose)}};
  await ctx.api.refresh();assert.equal(calls.length,1,'unchanged official close does not trigger extra backup traffic');
- console.log('PASS system feed primary, backup, schema, timeout, body stall, overlap, late response, retry, stale-primary, official-close monotonicity and privacy recovery');
+ const validClose={...latestClose,updated_at:'2026-12-04 18:10'};
+ for(const bad of [{...latestClose,updated_at:'2026-12-04 19:05'},
+   {...latestClose,updated_at:'2026-12-04 99:99'},
+   {...latestClose,updated_at:'2026-12-03 18:10'},
+   {...latestClose,data_date:'2026-02-30',updated_at:'2026-02-30 18:10'}]){
+  calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?bad:validClose)}};
+  await ctx.api.refresh();
+  assert.equal(calls.length,2,'invalid or future close clock must fall back before source selection');
+  assert.equal(ctx.api.current().updated_at,validClose.updated_at);
+  ctx.fetch=async url=>{if(url.startsWith('/'))throw Error('HTTP503');return {ok:true,json:async()=>structuredClone(bad)}};
+  await ctx.api.refresh();assert.equal(ctx.api.current().updated_at,validClose.updated_at,'invalid backup must preserve the last valid feed');
+  assert.equal(ctx.api.pending(),false);assert.equal(timers.size,0);
+ }
+ calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>({...validClose,updated_at:'2026-12-04 19:02'})}};
+ await ctx.api.refresh();assert.equal(calls.length,1,'existing two-minute clock-skew tolerance remains allowed');
+ console.log('PASS system feed source clocks, primary, backup, schema, timeout, body stall, overlap, late response, retry, official-close monotonicity and privacy recovery');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 // Close snapshots survive restarts, but never become today's trusted feed.

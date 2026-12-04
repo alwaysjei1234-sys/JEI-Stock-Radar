@@ -114,7 +114,18 @@ async function verifyOfficialCloseRecovery(browser,base){
   await p.evaluate(()=>refreshSystem());
   assert.equal(await p.evaluate(()=>system.updated_at),recovered,'failed primary plus older backup cannot regress display');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(CLOSE_CACHE_KEY)).updated_at),recovered);
-  console.log('PASS official close primary/backup monotonicity, newer recovery and persisted cache');
+  failed=false;backup={...close,updated_at:at(2)};
+  for(const invalid of [at(65),'invalid-clock']){
+   primary={...close,updated_at:invalid};const beforeInvalid=requests;
+   await p.evaluate(()=>refreshSystem());
+   assert.equal(requests,beforeInvalid+1,'invalid/future official close must select valid backup');
+   assert.equal(await p.evaluate(()=>system.updated_at),backup.updated_at);
+  }
+  const validStamp=backup.updated_at;failed=true;backup={...close,updated_at:at(65)};
+  await p.evaluate(()=>refreshSystem());
+  assert.equal(await p.evaluate(()=>system.updated_at),validStamp,'future backup cannot replace last valid feed');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(CLOSE_CACHE_KEY)).updated_at),validStamp);
+  console.log('PASS official close source clocks, primary/backup monotonicity, newer recovery and persisted cache');
  }finally{await context.close()}
 }
 async function run(){
