@@ -1291,7 +1291,7 @@ function systemFeedCheckTime(feed){
  return Number.isFinite(stamp)&&new Date(stamp+8*3600000).toISOString().slice(0,16).replace('T',' ')===value?stamp:NaN;
 }
 function systemFeedNeedsProbe(feed){
- if(feed.market.mode!=='盤中即時')return false;
+ if(!['盤中即時','資料過期'].includes(feed.market.mode))return false;
  const stamp=systemFeedCheckTime(feed),age=Date.now()-stamp;
  return !Number.isFinite(stamp)||age>10*60000||age< -120000;
 }
