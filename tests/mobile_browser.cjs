@@ -95,10 +95,13 @@ async function run(){
   }));
 
   // Serve the checked-in feed deterministically; external GitHub availability is not a UI test.
-  let backupRequests=0;
+  const onlineFeed=JSON.parse(await fs.readFile(path.join(ROOT,'remote','system.json'),'utf8'));
+  const feedClock=new Date(onlineFeed.updated_at.replace(' ','T')+':00+08:00');
+  await page.clock.setFixedTime(feedClock);
+  let backupRequests=0,backupFeed=null;
   await page.route('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json**',async route=>{
     backupRequests++;
-    const body=await fs.readFile(path.join(ROOT,'remote','system.json'),'utf8');
+    const body=backupFeed?JSON.stringify(backupFeed):JSON.stringify(onlineFeed);
     await route.fulfill({status:200,contentType:'application/json',body});
   });
   await page.goto(base+'index.html',{waitUntil:'domcontentloaded'});
@@ -124,6 +127,21 @@ async function run(){
   await page.evaluate(async()=>{await refreshSystem()});
   assert.equal(backupRequests,backupBeforeFailure+1,'recovered primary is used on the next refresh');
   console.log('PASS browser system feed switches to backup and recovers primary');
+  await page.clock.setFixedTime(new Date(feedClock.getTime()+20*60000));
+  backupFeed={...onlineFeed,updated_at:new Date(feedClock.getTime()+19*60000+8*3600000).toISOString().slice(0,16).replace('T',' ')};
+  const beforeStale=backupRequests;
+  await page.evaluate(async()=>{await refreshSystem()});
+  assert.equal(backupRequests,beforeStale+1,'stale HTTP200 primary probes repository immediately');
+  assert.equal(await page.evaluate(()=>system.updated_at),backupFeed.updated_at);
+  const retainedStamp=backupFeed.updated_at;
+  backupFeed=onlineFeed;
+  await page.evaluate(async()=>{await refreshSystem()});
+  assert.equal(await page.evaluate(()=>system.updated_at),retainedStamp,'older sources cannot regress displayed snapshot');
+  assert.match(await page.locator('#sysStatus').innerText(),/備援尚無較新資料/);
+  backupFeed=null;
+  await page.clock.setFixedTime(feedClock);
+  await page.evaluate(async()=>{await refreshSystem()});
+  console.log('PASS stale fast primary selects newer backup and retains newer displayed data');
   let archiveBackups=0;
   for(const name of ['history.json','daily_prices.json']){
     await page.route(base+name+'**',route=>route.fulfill({status:503,body:'unavailable'}));
