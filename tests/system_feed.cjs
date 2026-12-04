@@ -65,7 +65,22 @@ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
  assert.equal(calls.length,2);assert.equal(ctx.api.pending(),false);assert.equal(timers.size,0);
  ctx.fetch=async()=>({ok:true,json:async()=>structuredClone(fixture)});
  await ctx.api.refresh();assert.match(elements.sysStatus.textContent,/已取得/);assert.ok(renderCount>=4);
- console.log('PASS system feed primary, backup, schema, timeout, body stall, overlap, late response, retry and privacy recovery');
+ // Deployment limits can leave a fast HTTP200 primary frozen while GitHub is newer.
+ class FeedDate extends Date {constructor(...a){super(...(a.length?a:['2026-12-04T11:00:00+08:00']))}static now(){return Date.parse('2026-12-04T11:00:00+08:00')}}
+ ctx.Date=FeedDate;
+ const oldLive={...fixture,data_date:'2026-12-04',updated_at:'2026-12-04 09:52',market:{mode:'盤中即時',live_valid:true}};
+ const newer={...oldLive,updated_at:'2026-12-04 10:59'};
+ calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?oldLive:newer)}};
+ await ctx.api.refresh();assert.equal(calls.length,2,'stale HTTP200 primary must probe repository');
+ assert.equal(ctx.api.current().updated_at,newer.updated_at,'newer repository snapshot must win');
+ for(const backup of [{...newer,updated_at:'2026-12-04 09:51'},{...newer,updated_at:'2026-12-04 11:05'},null]){
+  calls=[];ctx.fetch=async url=>{calls.push(url);if(!url.startsWith('/')&&backup===null)throw Error('offline');return {ok:true,json:async()=>structuredClone(url.startsWith('/')?oldLive:backup)}};
+  await ctx.api.refresh();assert.equal(calls.length,2);assert.equal(ctx.api.current().updated_at,newer.updated_at,'older/future/offline sources must not regress the newer displayed snapshot');
+  assert.match(elements.sysStatus.textContent,/備援尚無較新資料/);assert.equal(timers.size,0);assert.equal(ctx.api.pending(),false);
+ }
+ calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(newer)}};
+ await ctx.api.refresh();assert.equal(calls.length,1,'fresh fast primary must avoid redundant repository fetch');
+ console.log('PASS system feed primary, backup, schema, timeout, body stall, overlap, late response, retry, stale-primary preference and privacy recovery');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 // Close snapshots survive restarts, but never become today's trusted feed.

@@ -1466,6 +1466,17 @@ function sendChat(){
  if(aiMode==='local')setTimeout(()=>chatSay('bot',answerChat(q)),80);else sendAiConsult(q)
 }
 let systemFetchPending=false;
+function systemFeedCheckTime(feed){
+ const value=feed?.updated_at;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(value)||value.slice(0,10)!==feed.data_date)return NaN;
+ const stamp=Date.parse(value.replace(' ','T')+'+08:00');
+ return Number.isFinite(stamp)&&new Date(stamp+8*3600000).toISOString().slice(0,16).replace('T',' ')===value?stamp:NaN;
+}
+function systemFeedNeedsProbe(feed){
+ if(feed.market.mode!=='盤中即時')return false;
+ const stamp=systemFeedCheckTime(feed),age=Date.now()-stamp;
+ return !Number.isFinite(stamp)||age>10*60000||age< -120000;
+}
 const CLOSE_CACHE_KEY='jei.verified-close.v1';
 function readCloseCache(){
  if(typeof JEINative!=='undefined'&&typeof JEINative.loadCloseSnapshot==='function')return JEINative.loadCloseSnapshot();
@@ -1515,20 +1526,35 @@ async function refreshSystem(){
  if(systemFetchPending)return; // Avoid overlapping polls and out-of-order stale responses.
  systemFetchPending=true;
  try{
-  const primaryRequest={},backupRequest={};let hedgeTimer,startBackup,backupStarted=false,j;
+  const primaryRequest={},backupRequest={};let hedgeTimer,startBackup,backupStarted=false,j,stalePrimary,retainedStale=false;
   const backup=new Promise((resolve,reject)=>{
    startBackup=()=>{
     if(backupStarted)return;backupStarted=true;clearTimeout(hedgeTimer);
-    fetchSystemSource('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json',backupRequest).then(resolve,reject);
+    fetchSystemSource('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json',backupRequest).then(value=>{
+     if(stalePrimary){
+      const candidate=systemFeedCheckTime(value),prior=systemFeedCheckTime(stalePrimary),now=Date.now();
+      if(!Number.isFinite(candidate)||candidate>now+120000||candidate<=(Number.isFinite(prior)&&prior<=now+120000?prior:-Infinity))throw Error('備援尚無較新資料');
+     }
+     return value;
+    }).then(resolve,reject);
    };
    hedgeTimer=setTimeout(startBackup,1500);
   });
   try{
-   const primary=fetchSystemSource('/remote/system.json',primaryRequest).catch(e=>{startBackup();throw e});
+   const primary=fetchSystemSource('/remote/system.json',primaryRequest).then(value=>{
+    if(systemFeedNeedsProbe(value)){stalePrimary=value;startBackup();throw Error('主來源行情時間過期')}
+    return value;
+   }).catch(e=>{startBackup();throw e});
    j=await Promise.any([primary,backup]);
-  }catch(e){throw new Error('主來源與備援讀取失敗：'+(e.errors||[e]).map(x=>x.message).join('；'))}
+  }catch(e){
+   if(stalePrimary){
+    const prior=systemFeedCheckTime(system),candidate=systemFeedCheckTime(stalePrimary);
+    j=Number.isFinite(prior)&&prior<=Date.now()+120000&&(!Number.isFinite(candidate)||prior>candidate)?system:stalePrimary;
+    retainedStale=true;
+   }else throw new Error('主來源與備援讀取失敗：'+(e.errors||[e]).map(x=>x.message).join('；'))
+  }
   finally{clearTimeout(hedgeTimer);primaryRequest.cancel?.();backupRequest.cancel?.()}
-  saveCloseSnapshot(j);system=j;system.holdings=JEI_PRIVATE_APP?(system.holdings||{}):{};seedMarketFromSystem();renderSystem();showFeedStatus();$('sysStatus').textContent='JEI 資料已取得（資料時間：'+system.updated_at+'；不代表即時行情）'
+  saveCloseSnapshot(j);system=j;system.holdings=JEI_PRIVATE_APP?(system.holdings||{}):{};seedMarketFromSystem();renderSystem();showFeedStatus();$('sysStatus').textContent=(retainedStale?'主來源行情過期，備援尚無較新資料；保留資料（時間：':'JEI 資料已取得（資料時間：')+system.updated_at+'；不代表即時行情）'
  }catch(e){$('sysStatus').textContent=(system.market?.historical_readonly?'更新失敗，保留 '+system.data_date+' 收盤歷史參考｜':'JEI feed 更新失敗，畫面可能是舊資料｜')+e.message;$('netDot').classList.add('off');$('netText').textContent='資料更新失敗・請勿視為即時行情'}
  finally{systemFetchPending=false}
 }
