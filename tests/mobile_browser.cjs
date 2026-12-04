@@ -143,6 +143,15 @@ async function run(){
   assert.equal(await page.evaluate(()=>system.updated_at),retainedStamp,'older sources cannot regress displayed snapshot');
   assert.match(await page.locator('#sysStatus').innerText(),/備援尚無較新資料/);
   backupFeed=null;
+  await page.route(base+'system.json**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({...onlineFeed,market:{...onlineFeed.market,mode:'資料過期',stale:true,live_valid:false,historical_readonly:true}})}));
+  backupFeed={...onlineFeed,updated_at:new Date(feedClock.getTime()+20*60000+8*3600000).toISOString().slice(0,16).replace('T',' ')};
+  const beforeExplicitStale=backupRequests;
+  await page.evaluate(async()=>{await refreshSystem()});
+  assert.equal(backupRequests,beforeExplicitStale+1,'explicit stale-status primary probes recovered repository data');
+  assert.equal(await page.evaluate(()=>system.updated_at),backupFeed.updated_at);
+  console.log('PASS explicit stale-status primary selects newer recovered backup');
+  await page.unroute(base+'system.json**');
+  backupFeed=null;
   await page.clock.setFixedTime(feedClock);
   await page.evaluate(async()=>{await refreshSystem()});
   console.log('PASS stale fast primary selects newer backup and retains newer displayed data');

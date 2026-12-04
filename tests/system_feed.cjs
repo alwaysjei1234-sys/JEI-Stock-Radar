@@ -80,6 +80,11 @@ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
  }
  calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(newer)}};
  await ctx.api.refresh();assert.equal(calls.length,1,'fresh fast primary must avoid redundant repository fetch');
+ const staleStatus={...oldLive,market:{...oldLive.market,mode:'資料過期',stale:true,live_valid:false,historical_readonly:true}};
+ const recovered={...newer,updated_at:'2026-12-04 11:00'};
+ calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?staleStatus:recovered)}};
+ await ctx.api.refresh();assert.equal(calls.length,2,'explicit stale-status primary must probe repository for recovered data');
+ assert.equal(ctx.api.current().updated_at,recovered.updated_at,'explicit stale-status primary must select newer recovered feed');
  console.log('PASS system feed primary, backup, schema, timeout, body stall, overlap, late response, retry, stale-primary preference and privacy recovery');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
