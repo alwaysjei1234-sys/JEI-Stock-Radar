@@ -72,6 +72,15 @@ class BriefPublicationRaceTests(unittest.TestCase):
         self.assertEqual(git(self.worker, 'status', '--porcelain').stdout, '')
         self.assertFalse((self.worker / '.git/rebase-merge').exists())
 
+    def test_offline_system_demotion_and_report_are_published_together(self):
+        (self.worker / 'remote/system.json').write_text(json.dumps({'revision': 'historical readonly'}))
+        (self.worker / 'remote/brief.json').write_text(json.dumps({'morning': 'original', 'close': 'historical readonly'}))
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        actual = json.loads(git(self.base, '--git-dir='+str(self.remote), 'show', 'main:remote/system.json').stdout)
+        self.assertEqual(actual, {'revision': 'historical readonly'})
+        self.assertEqual(git(self.worker, 'status', '--porcelain').stdout, '')
+
     def test_unchanged_report_does_not_make_a_commit(self):
         before = git(self.worker, 'rev-parse', 'HEAD').stdout
         self.assertEqual(self.publish().returncode, 0)
