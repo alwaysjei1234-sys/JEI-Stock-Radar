@@ -1,12 +1,12 @@
 {
   "status": "PARTIAL",
   "round": "2026-12-04 14:00 Asia/Taipei",
-  "evidence_closed_at": "2026-12-04 14:06 Asia/Taipei",
+  "evidence_closed_at": "2026-12-04 14:07 Asia/Taipei",
   "repairs": 1,
   "main_before": "038a4f34d0ab8d24fd9cbd8613776c419a29275e",
   "head": "d0ae88c1c4914660df0b8d3652d636954e268f4f",
   "merge": "2cc23be755868674d1d7dc3aab3d6c1f66cfbd4e",
-  "main_after": "2cc23be755868674d1d7dc3aab3d6c1f66cfbd4e",
+  "main_after": "a08ca30d62b94c4dee3da7574440b22921a50ed2",
   "page_start_sequence": 114,
   "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/293",
   "files": [
@@ -137,13 +137,34 @@
     "recovery": {
       "run": 47278517734,
       "job": 144858086497,
-      "status": "in_progress_at14:05",
-      "new_schedule_created": false
+      "status": "success",
+      "completed_at": "2026-12-04 14:05:52",
+      "source_commit": "a4202580",
+      "meaning": "Fresh monitor check and fail-closed stale state, NOT current official close restoration",
+      "error": "TPEx daily close unavailable: dated coverage too low0 complete stocks; historical TimeoutError"
+    },
+    "final_state": {
+      "sha": "a08ca30d62b94c4dee3da7574440b22921a50ed2",
+      "updated_at": "2026-12-04 11:13",
+      "mode": "資料過期",
+      "live_count": 0,
+      "stale": true,
+      "last_checked_at": "2026-12-04 14:05",
+      "status_updated_at": "2026-12-04 14:05"
     }
   },
   "line": {
     "morning": "HTTP200 API accepted09:27;HTTP409 dedup10:11",
-    "intraday": "11:13 no_alert/conditions_not_met",
+    "intraday": {
+      "date": "2026-12-04",
+      "edition": "intraday",
+      "checked_at": "2026-12-04T14:05:52+08:00",
+      "status": "blocked",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47278517734/attempts/1",
+      "reason_code": "live_gate"
+    },
     "delivery_confirmed": false,
     "send_invoked_this_round": false
   },
