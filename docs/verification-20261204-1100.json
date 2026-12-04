@@ -3,14 +3,14 @@
   "record_id": "StockRadar-StalePrimary-f45953d5",
   "round": "2026-12-04T11:00:00+08:00",
   "started_at": "2026-12-04T11:00:54+08:00",
-  "evidence_closed_at": "2026-12-04T11:12:15+08:00",
+  "evidence_closed_at": "2026-12-04T11:14:00+08:00",
   "status": "PARTIAL",
   "main": {
     "before": "1cf4328cc8bb570f6c08f8640845e6e2845803df",
     "first_source": "6b3686d591cfd484f38d0870c1a799c624ff4883",
     "final_source": "f45953d521a5dac49b3e28ce8863cd7f2f86ca5e",
     "merge": "896982bf51a6324d0e07ea133146312d4aec3527",
-    "after": "896982bf51a6324d0e07ea133146312d4aec3527"
+    "after": "038a4f34d0ab8d24fd9cbd8613776c419a29275e"
   },
   "knowledge_load": {
     "page_sequence": 113,
@@ -373,11 +373,28 @@
     "recovery": {
       "run": 47257131071,
       "job": 144787134081,
-      "status": "in_progress at11:12",
+      "status": "success",
       "step": "Rebuild only if the primary writer really stopped",
       "attribution": "Existing recovery triggered from research workflow; not forced, not yet claimed successful.",
       "earlier_run": 47248103165,
-      "earlier_reason": "feed_check_recent_7m at09:59 correctly skipped; no scheduler timing guarantee."
+      "earlier_reason": "feed_check_recent_7m at09:59 correctly skipped; no scheduler timing guarantee.",
+      "previous_status": "in_progress at11:12",
+      "completed_at": "2026-12-04T11:13:09+08:00",
+      "source_commit": "37b4844f"
+    },
+    "post_recovery": {
+      "main": "038a4f34d0ab8d24fd9cbd8613776c419a29275e",
+      "updated_at": "2026-12-04 11:13",
+      "quotes_checked_at": "2026-12-04T11:13:05.461934+08:00",
+      "valid_live": 948,
+      "coverage_pct": 48.4,
+      "analysis_sample": 945,
+      "close_count": 1959,
+      "live_valid": true,
+      "risk_score": 75,
+      "official_close_errors": "MI_INDEX response status/date is not verified for2026-12-04; intraday MIS verified independently",
+      "no_line_sent": "本次未達高可信警報條件，沒有發送",
+      "attribution": "Existing stalled-feed recovery, not invented data or waived gates"
     }
   },
   "line": {
@@ -429,6 +446,16 @@
         "status": "ready",
         "note": "封存收盤基準日 2026-12-03；台股行情驗證未通過，評分與選股暫停；非即時行情"
       }
+    },
+    "latest_intraday": {
+      "date": "2026-12-04",
+      "edition": "intraday",
+      "checked_at": "2026-12-04T11:13:08+08:00",
+      "status": "no_alert",
+      "api_accepted": false,
+      "delivery_confirmed": false,
+      "evidence_url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47257131071/attempts/1",
+      "reason_code": "conditions_not_met"
     }
   },
   "android": {
@@ -556,7 +583,7 @@
     "page_append": "Stable-ID append/readback follows source report."
   },
   "remaining": [
-    "Existing upstream recovery still rebuilding at evidence close; inspect terminal run before claiming freshness restored",
+    "Recovery succeeded11:13;5minute continued cadence still not proven; recompute audit needs fresh run",
     "Quote feed5minute continuity",
     "Immutable signal gapsDec1–3 and historical paper-rule mismatch",
     "OriginalAndroid signer, native network path and physicalOTA",
