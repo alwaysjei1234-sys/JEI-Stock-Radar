@@ -56,4 +56,3 @@ class PickCloseMetadataGuardTests(unittest.TestCase):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'No contemporaneous'):
                 recover(prior, prices, sources, now)
             self.assertEqual(prior, original)
-
