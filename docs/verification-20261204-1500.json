@@ -1,0 +1,232 @@
+{
+  "status": "PARTIAL",
+  "round": "2026-12-04 15:00 Asia/Taipei",
+  "evidence_closed": "2026-12-04 15:08 Asia/Taipei",
+  "repairs": 1,
+  "page_loaded_sequence": 115,
+  "page_initial_error": "UNAVAILABLE Sheep MCP session closed RPC INTERNAL; full-read retry succeeded",
+  "main_before": "9dc2b7bd38832eeb0b1daf6809328b74949b3c69",
+  "head": "25ea787cb5b99b254eb25574d0405f39720dda0d",
+  "merge": "e75cff3bcbe8a587c7a3fd8e605597833b1de8c3",
+  "main_after": "72178785ff0e911f65171a996d0ee4624f5df495",
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/294",
+  "files": [
+    "remote/index.html",
+    "app/src/main/assets/index.html",
+    "tests/system_feed.cjs",
+    "tests/mobile_browser.cjs"
+  ],
+  "root_cause": "Explicit 資料過期 primary was excluded by systemFeedNeedsProbe and won HTTP200 without checking newer repository data.",
+  "fix": "Extend existing stale timestamp probe to explicit stale-status mode, preserving historical-close paths, ordering, risk/trust/privacy gates and native networking.",
+  "tests": {
+    "red": "feed assertion expected2requests actual1",
+    "green": "feed suite PASS;smoke86/86;syntax/diff check PASS",
+    "python": {
+      "local_count": 1099,
+      "local_seconds": 19.977,
+      "independent_head": "25ea787cb5b99b254eb25574d0405f39720dda0d",
+      "independent_count": 1099,
+      "independent_seconds": 17.531
+    },
+    "chromium": {
+      "run": 47286221249,
+      "job": 144883424933,
+      "result": "success",
+      "log_read": true,
+      "pass": "explicit stale-status primary selects newer recovered backup"
+    },
+    "pr_checks": [
+      {
+        "name": "Vercel Preview Comments",
+        "id": 144883467047,
+        "result": "success",
+        "url": "https://vercel.com/github"
+      },
+      {
+        "name": "smoke",
+        "id": 144883425485,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286221414/job/144883425485"
+      },
+      {
+        "name": "feed-acceptance",
+        "id": 144883425406,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286221291/job/144883425406"
+      },
+      {
+        "name": "node-tests",
+        "id": 144883425240,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286221301/job/144883425240"
+      },
+      {
+        "name": "build-debug",
+        "id": 144883425037,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286221243/job/144883425037"
+      },
+      {
+        "name": "mobile-web",
+        "id": 144883424933,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286221249/job/144883424933"
+      },
+      {
+        "name": "test-decision",
+        "id": 144883424912,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286221267/job/144883424912"
+      },
+      {
+        "name": "smoke",
+        "id": 144883409587,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286216485/job/144883409587"
+      },
+      {
+        "name": "test-decision",
+        "id": 144883409448,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286216377/job/144883409448"
+      },
+      {
+        "name": "node-tests",
+        "id": 144883409068,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286216385/job/144883409068"
+      },
+      {
+        "name": "build-debug",
+        "id": 144883408799,
+        "result": "success",
+        "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47286216405/job/144883408799"
+      }
+    ],
+    "protected_hashes": {
+      "pick_history": "473297605456394463d406d403ab748b28b57c119fc0cc1efb4fa72a71b39038",
+      "pick_validation": "f94258a76df095aa8474bd7e01ff756ebf1c94933b80144fe561d30602c6169a",
+      "strategy_performance": "7d10829012439dc92c8c8f1437cd86053407d3c066163decb609ba4157a63269"
+    }
+  },
+  "deployment": {
+    "id": "dpl_FJ4PfuJ3gRo2GX6Mzohnh953DECN",
+    "state": "READY",
+    "target": "production",
+    "source": "e75cff3bcbe8a587c7a3fd8e605597833b1de8c3",
+    "public_html": {
+      "read_at": "2026-12-04T15:06:14+08:00",
+      "http": 200,
+      "sha256": "33e4ce27fa5c2b269f7af7a871bd593d2f631590513b89832a07f89991932d98",
+      "matches_source": true,
+      "actual_html_vm_regression": "PASS"
+    },
+    "public_system": {
+      "read_at": "2026-12-04T15:06:15+08:00",
+      "updated_at": "2026-12-04 11:13",
+      "mode": "資料過期",
+      "sha256": "aa36757bdbe98cb2e568939d3454d4d2dabd94f7754dedac0b0fc850d914c1dd"
+    }
+  },
+  "market": {
+    "current_trusted_live": 0,
+    "quote_time": "2026-12-04 11:13",
+    "delay_at_1506_minutes": 233,
+    "raw_retained_sample": 948,
+    "coverage_pct_retained": 48.4,
+    "mode": "資料過期",
+    "official_payload_check": {
+      "TPEx_total": 985,
+      "TPEx_complete_ordinary": 864,
+      "TWSE_total": 1395,
+      "TWSE_complete_ordinary": 1084,
+      "day": "2026-12-04",
+      "merge_replay": "PASS",
+      "production_write": false,
+      "tpex_reencoded_json_sha256": "e1b84a9b5f78ca8a098860e788bb3f4c9712a45ca48fd57616d99521ac6e2343"
+    },
+    "recovery": {
+      "run": 47278517734,
+      "attempt": 2,
+      "job": 144882851259,
+      "result": "success",
+      "explicit_rerun_this_round": true,
+      "first_attempt": "15:06:04 selected2380fullrows;push race with newmain led to retry",
+      "second_attempt": "TPEx dated and historical timeout;published stale monitor state",
+      "published_data_commit": "bf07d2ff42cba01066e65ea577bb6a0025b93fe6",
+      "restored_current_official_close": false
+    }
+  },
+  "line": {
+    "morning_api_accepted": true,
+    "physical_delivery": false,
+    "latest_intraday": "blocked/live_gate; no send due stale/offhours",
+    "source": "remote/line_status.json",
+    "no_test_send": true
+  },
+  "android": {
+    "manifest": 42,
+    "debug_pr": "success",
+    "signed_main_run": 47286451137,
+    "job": 144884164545,
+    "result": "failure Original V42 keystore credentials missing",
+    "physical_ota": "NOT_VERIFIED"
+  },
+  "colab": {
+    "status": "STALE",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "drive": "authenticated",
+    "heartbeat_age_minutes": 10188.6,
+    "ack": null,
+    "requested_audit": null,
+    "restarted": false,
+    "actions": {
+      "run": 47286451132,
+      "audit_job": 144884164838,
+      "result": "success",
+      "checkpoint": "restored cache key from47278472175 (log observed);artifact bytes not read",
+      "artifact_id": 15817552635,
+      "artifact_digest": "sha256:03caf322f0afef83bf1b457ad685106704fd2a7459fb1eb3a81025fe143d4610"
+    }
+  },
+  "picks": {
+    "count": 595,
+    "report_updated": "2026-12-04 08:22",
+    "expected": 33,
+    "sealed": 30,
+    "missing": [
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "failed_refresh": 47278696970,
+    "job": 144858676337,
+    "error": "No contemporaneous verified mainline snapshot:2026-12-01",
+    "no_backfill_no_oos": true
+  },
+  "ollama": {
+    "pr": 226,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "changes": 0,
+    "router": 7,
+    "full": 1079,
+    "seconds": 15.763,
+    "gateway": "PASS fixture",
+    "six_checks": "success",
+    "model": "NOT_RUN",
+    "enabled": false
+  },
+  "acceptance31": {
+    "delta": 0,
+    "completion": null,
+    "full_revalidation": false
+  },
+  "remaining": [
+    "Publish verified dual-market close despite source timeout/main race",
+    "Sustained5min feed cadence",
+    "Original signer and physicalOTA",
+    "PhysicalLINEdelivery",
+    "FreshDriveheartbeat",
+    "Missingfrozenpicks Dec1-3"
+  ]
+}
