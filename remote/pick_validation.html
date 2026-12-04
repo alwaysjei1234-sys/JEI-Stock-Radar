@@ -24,7 +24,7 @@ td,th{text-align:left;border-bottom:1px solid #2a4d67;padding:10px}th{white-spac
 <div class="metric"><span>最新驗證收盤</span><strong id="asOf">--</strong></div>
 <div class="metric"><span>封存觀察紀錄</span><strong id="total">--</strong></div>
 <div class="metric"><span>目前已完成期數</span><strong id="matured">--</strong></div>
-</div><p class="mut" id="status" role="status">正在讀取 JEI 雲端驗證資料…</p></section>
+</div><p class="note warn" id="signalCoverage" role="status">封存完整性未驗證</p><p class="mut" id="status" role="status">正在讀取 JEI 雲端驗證資料…</p></section>
 <section><h2>分類與觀察期比較</h2>
 <div class="grid">
 <label>選股類型<select id="group">
@@ -54,8 +54,24 @@ const GROUPS={attack:'今日主攻',next:'下一棒',monster:'突然妖股',tomo
 let report=null;
 const fmt=n=>n===null||n===undefined||!Number.isFinite(Number(n))?'--':(Number(n)>=0?'+':'')+Number(n).toFixed(2)+'%';
 function cell(row,value){const td=document.createElement('td');td.textContent=String(value);row.appendChild(td);return td}
+function renderSignalCoverage(){
+ const el=$('signalCoverage'),coverage=report.signal_coverage;
+ const visibleDays=(report.picks||[]).map(p=>p.day).filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+ const latest=coverage?.latest_frozen_pick_day||visibleDays.at(-1)||'無選股訊號';
+ el.className='note warn';
+ if(!coverage||!Array.isArray(coverage.missing_sessions)){
+  el.textContent='封存完整性未驗證｜最後可見選股日 '+latest+'｜收盤估值更新不代表選股訊號持續封存。';return;
+ }
+ const missing=coverage.missing_sessions;
+ if(coverage.status==='incomplete'&&missing.length){
+  el.textContent='選股訊號缺少封存｜最後選股日 '+latest+'｜最後封存交易日 '+(coverage.latest_sealed_session_day||'未知')+'｜缺少 '+missing.length+' 個交易日：'+missing.join('、')+'。收盤估值更新不代表訊號已連續封存，不可視為完整樣本。';
+ }else if(coverage.status==='complete'&&!missing.length&&coverage.latest_sealed_session_day){
+  el.className='note';el.textContent='已驗證封存區間完整｜最後選股日 '+latest+'｜最後封存交易日 '+coverage.latest_sealed_session_day+'（含已核對空名單交易日）；不代表獨立樣本外或實盤績效。';
+ }else el.textContent='封存完整性未驗證｜尚無完整選股封存證據；不顯示連續樣本聲稱。';
+}
 function render(){
  if(!report)return;
+ renderSignalCoverage();
  const g=$('group').value,h=Number($('horizon').value);
  const stats=report.groups?.[g]?.[String(h)]||{},records=(report.picks||[]).filter(x=>x.group===g).sort((a,b)=>b.day.localeCompare(a.day)||a.rank-b.rank);
  $('asOf').textContent=report.latest_official_day||'--';

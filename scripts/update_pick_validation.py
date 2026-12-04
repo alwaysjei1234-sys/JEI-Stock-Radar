@@ -128,7 +128,7 @@ def archive_session_day(key):
     return closure_reason(day) is None
 
 
-def compile_report(frozen, archive, updated_at):
+def compile_report(frozen, archive, updated_at, empty_session_days=()):
     days_data = archive["days"]
     corporate_actions=validated_actions(archive)
     official_days = sorted(k for k,v in days_data.items()
@@ -201,6 +201,19 @@ def compile_report(frozen, archive, updated_at):
                 if events:latest.update(gross_return_pct=None,corporate_action_unadjusted=True,events=events)
                 break
         observed.append({**p, "outcomes":progression, "latest_observation":latest})
+    # Outcome-price freshness does not prove that signals were sealed each day.
+    # Explicit verified no-candidate sessions count as sealed, never as picks.
+    pick_days={p["day"] for p in observed}
+    sealed_days=pick_days | {d for d in empty_session_days if d in days_data}
+    first_sealed=min(sealed_days) if sealed_days else None
+    expected=[d for d in days if first_sealed is not None and d>=first_sealed]
+    missing=[d for d in expected if d not in sealed_days]
+    coverage={"status":("incomplete" if missing else "complete") if sealed_days else "unavailable",
+              "latest_frozen_pick_day":max(pick_days) if pick_days else None,
+              "latest_sealed_session_day":max(sealed_days) if sealed_days else None,
+              "expected_sessions":len(expected),
+              "sealed_sessions":sum(d in sealed_days for d in expected),
+              "missing_sessions":missing}
     groups = {}
     for group in GROUPS:
         groups[group] = {}
@@ -232,7 +245,7 @@ def compile_report(frozen, archive, updated_at):
         "updated_at":updated_at, "latest_official_day":official_days[-1] if official_days else None,
         "horizons_trading_days":list(HORIZONS), "groups":groups, "picks":observed,
         "duplicate_signal_summary":duplicate_signal_summary(observed),
-        "total_frozen_picks":len(frozen),
+        "total_frozen_picks":len(frozen), "signal_coverage":coverage,
         "analysis_notes":[
             "每個交易日的主攻／下一棒／妖股／明日妖股／未來妖股取當時前五檔，當日官方收盤價封存；不得事後換股或補選贏家。",
             "3、7、15、20、30、40、60 為後續交易日數（20日約1個月、40日約2個月、60日約3個月），未到期一律 pending。",
@@ -334,7 +347,8 @@ def update(feed, archive, prior, now):
                 captured=True
     # Even without a fresh feed, all previously sealed picks get their horizons
     # recomputed from verified official close archives.
-    report=compile_report(stored,archive,local.strftime("%Y-%m-%d %H:%M"))
+    report=compile_report(stored,archive,local.strftime("%Y-%m-%d %H:%M"),
+                          empty_session_days=[s["day"] for s in empty_sessions])
     if len(report["picks"])!=len(stored):
         raise ValueError("封存推薦無法完整核對官方歷史收盤價，拒絕產生不完整績效")
     report_ids={p["id"] for p in report["picks"]}
@@ -362,7 +376,7 @@ def main(report_only=False):
     # Refresh when the schema or risk fields change, even on a non-trading day.
     if (captured or not REPORT.exists() or
             any(json.loads(REPORT.read_text(encoding="utf-8")).get(key) != report.get(key)
-                for key in ("schema", "mode", "latest_official_day", "horizons_trading_days", "duplicate_signal_summary", "groups", "picks", "total_frozen_picks", "analysis_notes", "estimated_costs", "empty_sessions")) or
+                for key in ("schema", "mode", "latest_official_day", "horizons_trading_days", "duplicate_signal_summary", "groups", "picks", "total_frozen_picks", "analysis_notes", "estimated_costs", "empty_sessions", "signal_coverage")) or
             (bool(report["picks"]) and "max_close_drawdown_pct" not in REPORT.read_text(encoding="utf-8"))):
         temp=REPORT.with_suffix(".json.tmp")
         temp.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
