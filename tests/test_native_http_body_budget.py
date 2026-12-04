@@ -145,7 +145,8 @@ class BackgroundHttpBodyBudgetTests(unittest.TestCase):
             bodies += '\n' + method(source, 'validSystemClock', 'boolean')
             from test_android_risk_gate import method as static_method
             bodies += '\n' + static_method(source, 'private static SimpleDateFormat taipeiParser(')
-        bodies = bodies.replace('12000', '300').replace('16 * 1024 * 1024', '64')
+        # Scale socket/body budgets without changing the 120000-ms clock rule.
+        bodies = bodies.replace('12000)', '300)').replace('12000,', '300,').replace('16 * 1024 * 1024', '64')
         server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), BackgroundBodyServer)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         base = 'http://127.0.0.1:' + str(server.server_port)
