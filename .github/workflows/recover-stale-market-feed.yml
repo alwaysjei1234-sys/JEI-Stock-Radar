@@ -22,6 +22,7 @@ on:
     paths:
       - 'scripts/market_feed_watchdog.py'
       - 'tests/test_market_feed_watchdog.py'
+      - 'tests/test_recovery_publication_race.py'
       - '.github/workflows/recover-stale-market-feed.yml'
 permissions:
   contents: write
@@ -37,7 +38,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify watchdog clock and fail-closed recovery rules
-        run: python -m unittest discover -s tests -p 'test_market_feed_watchdog.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_market_feed_watchdog.py' -v
+          python -m unittest discover -s tests -p 'test_recovery_publication_race.py' -v
   recover:
     # GitHub may delay scheduled triggers for hours. A successful main-branch
     # research push can provide a bounded independent wakeup for this watchdog.
@@ -88,36 +91,51 @@ jobs:
           set -euo pipefail
           git config user.name 'JEI Market Recovery Bot'
           git config user.email 'actions@users.noreply.github.com'
+          python scripts/update_system.py
+          python -m scripts.validate_market_session remote/system.json
+          python -m scripts.market_feed_watchdog --input remote/system.json --expect-fresh
+          python -m scripts.update_pick_validation --report-only
+          if git diff --quiet -- remote/system.json remote/history.json remote/daily_prices.json remote/pick_validation.json; then
+            echo 'Feed unchanged: recovery produced a fresh verified check without changes'
+            exit 0
+          fi
+          git add remote/system.json remote/history.json remote/daily_prices.json remote/pick_validation.json
+          git commit -m 'data: recover stalled market feed check'
           for attempt in 1 2 3 4; do
             if [ "$attempt" -gt 1 ]; then
               git fetch origin main
-              git reset --hard origin/main
-              python -m scripts.market_feed_watchdog \
-                --input remote/system.json --output "$RUNNER_TEMP/recovery_check"
-              if grep -q '^recover=false$' "$RUNNER_TEMP/recovery_check"; then
-                echo 'Another worker recovered feed already; no write needed'
-                exit 0
+              # Preserve the verified candidate across unrelated main commits.
+              # Conflicting data/code must be reviewed, never force-pushed.
+              if ! git -c rebase.autoStash=false rebase origin/main; then
+                git rebase --abort
+                echo 'Candidate conflicts with current main; preserved locally, publication stopped'
+                exit 1
               fi
-              rm -f "$RUNNER_TEMP/recovery_check"
+              # Revalidate with current main code and current wall clock after rebase.
+              python -m scripts.validate_market_session remote/system.json
+              python -m scripts.market_feed_watchdog --input remote/system.json --expect-fresh
             fi
-            python scripts/update_system.py
-            python -m scripts.validate_market_session remote/system.json
-            python -m scripts.market_feed_watchdog --input remote/system.json --expect-fresh
-            python -m scripts.update_pick_validation --report-only
-            if git diff --quiet -- remote/system.json remote/history.json remote/daily_prices.json remote/pick_validation.json; then
-              echo 'Feed unchanged: recovery produced a fresh verified check without changes'
-              exit 0
-            fi
-            git add remote/system.json remote/history.json remote/daily_prices.json remote/pick_validation.json
-            git commit -m 'data: recover stalled market feed check'
             if git push origin HEAD:main; then
               echo "Recovered market feed on attempt $attempt"
               exit 0
             fi
-            echo "Main changed during fallback update; rebuilding from newest data"
+            echo "Publication rejected; rechecking candidate on current main without refetching APIs"
           done
           echo 'Failed to publish verified recovered feed after four attempts'
           exit 1
+
+      - name: Preserve unpublished public feed candidate after failure
+        if: failure() && steps.freshness.outputs.recover == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jei-unpublished-feed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            remote/system.json
+            remote/history.json
+            remote/daily_prices.json
+            remote/pick_validation.json
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Dispatch any verified red risk after recovery or fresh-feed check
         # A valid intraday risk alert must not depend only on the primary
