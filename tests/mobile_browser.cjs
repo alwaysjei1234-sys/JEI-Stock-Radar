@@ -135,6 +135,10 @@ async function run(){
   await page.evaluate(async()=>{await refreshSystem()});
   assert.equal(backupRequests,backupBeforeFailure+1,'recovered primary is used on the next refresh');
   console.log('PASS browser system feed switches to backup and recovers primary');
+  // Exercise the intraday source-selection branch independently of whether
+  // today's checked-in production snapshot is now an official close.
+  const probeFeed={...onlineFeed,market:{...onlineFeed.market,mode:'盤中即時'}};
+  await page.route(base+'system.json**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify(probeFeed)}));
   await page.clock.setFixedTime(new Date(feedClock.getTime()+20*60000));
   backupFeed={...onlineFeed,updated_at:new Date(feedClock.getTime()+19*60000+8*3600000).toISOString().slice(0,16).replace('T',' ')};
   const beforeStale=backupRequests;
