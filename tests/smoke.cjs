@@ -788,7 +788,21 @@ check('Android and remote dashboard show actual MIS quote check rather than a mi
  }
 });
 
+for(const name of ['remote/pick_validation.html'])check('Signal coverage warning separates close repricing from frozen picks: '+name,()=>{
+ const page=fs.readFileSync(name,'utf8');
+ const source=page.match(/^function renderSignalCoverage\(\)\{[\s\S]*?\n\}/m)?.[0];
+ assert.ok(source,'actual coverage renderer required');
+ const el={textContent:'',className:''},data={latest_official_day:'2026-12-03',picks:[{day:'2026-11-30'}]};
+ const ctx={report:data,$:()=>el};vm.runInNewContext(source+';globalThis.render=renderSignalCoverage;',ctx);
+ ctx.render();assert.match(el.textContent,/完整性未驗證/);assert.match(el.textContent,/2026-11-30/);
+ data.signal_coverage={status:'incomplete',latest_frozen_pick_day:'2026-11-30',latest_sealed_session_day:'2026-11-30',missing_sessions:['2026-12-01','2026-12-02','2026-12-03']};
+ ctx.render();assert.match(el.textContent,/缺少封存/);assert.match(el.textContent,/2026-12-01/);assert.match(el.textContent,/不代表/);assert.equal(el.className,'note warn');
+ data.signal_coverage={status:'complete',latest_frozen_pick_day:'2026-11-30',latest_sealed_session_day:'2026-12-03',missing_sessions:[]};
+ ctx.render();assert.match(el.textContent,/封存區間完整/);assert.match(el.textContent,/空名單/);assert.match(el.textContent,/獨立/);
+});
+
 if(passed+failed<30){console.error('FAIL expected at least 30 independent checks');process.exitCode=1;}
 console.log(`JEI smoke summary: ${passed}/${passed+failed} passed (${Math.round(100*passed/(passed+failed))}%)`);
+
 
 

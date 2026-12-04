@@ -513,9 +513,9 @@ async function run(){
      '7':{completed:0,pending:2,missing_price:0,win_rate_pct:null,avg_estimated_net_pct:null,median_estimated_net_pct:null,worst_estimated_net_pct:null}
     }},
     picks:[
-     {day:'2026-10-16',group:'attack',rank:1,code:'3017',name:'測試〈script〉',score:95,signal_close:3315,
-      outcomes:[{trading_days:3,status:'complete',end_day:'2026-10-21',estimated_net_return_pct:5.52},{trading_days:7,status:'pending'}]},
-     {day:'2026-10-16',group:'attack',rank:2,code:'6531',name:'待觀察',score:90,signal_close:882,
+     {day:'2026-10-13',group:'attack',rank:1,code:'3017',name:'測試〈script〉',score:95,signal_close:3315,
+      outcomes:[{trading_days:3,status:'complete',end_day:'2026-10-16',estimated_net_return_pct:5.52},{trading_days:7,status:'pending'}]},
+     {day:'2026-10-13',group:'attack',rank:2,code:'6531',name:'待觀察',score:90,signal_close:882,
       outcomes:[{trading_days:3,status:'pending'},{trading_days:7,status:'pending'}]}
     ]
    })
@@ -524,6 +524,14 @@ async function run(){
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('最後報告更新'));
   assert.equal(await page.locator('#asOf').innerText(),'2026-10-16');
   assert.equal(await page.locator('#total').innerText(),'2');
+  assert.match(await page.locator('#signalCoverage').innerText(),/完整性未驗證/);
+  await page.evaluate(()=>{report.signal_coverage={status:'incomplete',latest_frozen_pick_day:'2026-10-13',latest_sealed_session_day:'2026-10-13',missing_sessions:['2026-10-14','2026-10-15','2026-10-16']};render()});
+  assert.match(await page.locator('#signalCoverage').innerText(),/缺少封存/);
+  assert.match(await page.locator('#signalCoverage').innerText(),/2026-10-14/);
+  assert.match(await page.locator('#signalCoverage').innerText(),/不代表/);
+  await page.evaluate(()=>{report.signal_coverage={status:'complete',latest_frozen_pick_day:'2026-10-13',latest_sealed_session_day:'2026-10-16',missing_sessions:[]};render()});
+  assert.match(await page.locator('#signalCoverage').innerText(),/封存區間完整/);
+  assert.match(await page.locator('#signalCoverage').innerText(),/空名單/);
   assert.match(await page.locator('#comparison').innerText(),/樣本尚未達30筆/);
   assert.match(await page.locator('#pickRows').innerText(),/5.52%/);
   assert.equal(await page.locator('#pickRows script').count(),0,'untrusted pick names are text only');
