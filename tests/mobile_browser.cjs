@@ -62,6 +62,14 @@ async function verifyOfflineRecovery(browser,base){
  // Native callback shares the same cache path, including the bundled fallback UI.
  await p.goto(base.replace('/remote/','/app/src/main/assets/')+'index.html',{waitUntil:'domcontentloaded'});
  await p.evaluate(raw=>window.JEI_NATIVE.onSystemData(raw),JSON.stringify(feed));
+ const cachedBefore=await p.evaluate(()=>localStorage.getItem(CLOSE_CACHE_KEY));
+ for(const incoming of [{...feed,updated_at:'2026-11-03 23:54'},
+   {...feed,data_date:'2026-11-04',updated_at:'2026-11-04 05:05',market:{...feed.market,market_data_as_of:'2026-11-04'}}]){
+  await p.evaluate(raw=>window.JEI_NATIVE.onSystemData(raw),JSON.stringify(incoming));
+  assert.equal(await p.evaluate(()=>system.updated_at),feed.updated_at,'native callback cannot regress or future-date the displayed feed');
+  assert.equal(await p.evaluate(()=>localStorage.getItem(CLOSE_CACHE_KEY)),cachedBefore,'rejected native callback preserves the close cache');
+ }
+ console.log('PASS native callback rejects older/future feeds and preserves close cache');
  await p.reload({waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>/更新失敗/.test(document.querySelector('#sysStatus').textContent));
  assert.match(await p.locator('#riskTitle').innerText(),/前次收盤/);
