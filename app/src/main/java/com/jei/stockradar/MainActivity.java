@@ -333,15 +333,24 @@ public class MainActivity extends Activity {
                 return content.contains("<title>JEI 當沖模擬交易</title>");
             JSONObject j = new JSONObject(content);
             if (SYSTEM_JSON.equals(sourceUrl)) {
-                // Match validateSystemFeed in the WebView before selecting a source.
+                // Reject bad clocks before source selection, so a WebView rejection
+                // cannot strand a valid repository backup behind an HTTP200 primary.
                 Object day = j.opt("data_date");
                 Object updatedAt = j.opt("updated_at");
                 JSONObject market = j.optJSONObject("market");
                 Object mode = market == null ? null : market.opt("mode");
-                return mode instanceof String && !((String) mode).trim().isEmpty()
+                if (!(mode instanceof String && !((String) mode).trim().isEmpty()
                         && day instanceof String && ((String) day).matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
                         && (!market.has("market_data_as_of") || day.equals(market.opt("market_data_as_of")))
-                        && updatedAt instanceof String && !((String) updatedAt).trim().isEmpty();
+                        && updatedAt instanceof String
+                        && ((String) updatedAt).matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")
+                        && ((String) updatedAt).substring(0, 10).equals(day))) return false;
+                SimpleDateFormat clock = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+                clock.setTimeZone(TimeZone.getTimeZone("Asia/Taipei"));
+                clock.setLenient(false);
+                Date checked = clock.parse((String) updatedAt);
+                return checked != null && clock.format(checked).equals(updatedAt)
+                        && checked.getTime() <= System.currentTimeMillis() + 120000L;
             }
             if (UPDATE_JSON.equals(sourceUrl)) {
                 Object version = j.opt("versionCode");
