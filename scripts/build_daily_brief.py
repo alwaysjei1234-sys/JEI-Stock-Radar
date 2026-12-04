@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """JEI public daily research briefs. Never publish personal holdings."""
 import argparse
+import copy
 import html
 import http.client
 import json
@@ -14,11 +15,11 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 try:
-    from scripts.market_sessions import closure_reason
+    from scripts.market_sessions import closure_reason, next_expected_session
 except ModuleNotFoundError as exc:
     if exc.name != "scripts":
         raise
-    from market_sessions import closure_reason
+    from market_sessions import closure_reason, next_expected_session
 
 try:
     from scripts.strategy_health import published_quality_brief_block
@@ -348,8 +349,44 @@ def recover_previous_close_archive(now, archive, previous):
     }
 
 
+def closure_readonly_feed(feed, now):
+    """Demote old close metadata offline; never renew quote verification or prices."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("session rollover requires timezone")
+    local = now.astimezone(TAIPEI)
+    reason = closure_reason(local.date())
+    if not reason or not isinstance(feed, dict) or feed.get("schema") != 4:
+        return feed
+    market, risk = feed.get("market"), feed.get("risk")
+    if (not isinstance(market, dict) or not isinstance(risk, dict)
+            or market.get("mode") not in ("今日收盤", "最近收盤")):
+        return feed
+    try:
+        day = date.fromisoformat(feed["data_date"])
+    except (KeyError, TypeError, ValueError):
+        return feed
+    if day.isoformat() != feed["data_date"] or day >= local.date():
+        return feed
+    out = copy.deepcopy(feed)
+    out["market"].update(mode="最近收盤", session_status="休市",
+        session_reason=reason, next_expected_session=next_expected_session(local.date()),
+        stale=True, historical_readonly=True, live_valid=False, live_count=0,
+        live_coverage_pct=0, post_close_refresh=False, no_new_picks=True,
+        partial_live=None, market_data_as_of=feed["data_date"],
+        brief=f"今日休市（{reason}）｜最近有效收盤 {feed['data_date']}｜歷史參考，暫停新訊號")
+    out["risk"]["actionable"] = False
+    out["summary"] = f"今日休市（{reason}）；保留 {feed['data_date']} 歷史收盤，暫停新選股及交易訊號。"
+    # Only the status clock advances. Original publication / quote-check clocks
+    # and all prices, ranks, scores, archives and frozen signals stay unchanged.
+    if out != feed:
+        out["market"]["status_updated_at"] = local.strftime("%Y-%m-%d %H:%M")
+    return out
+
+
 def build(edition,now,feed_path=FEED,paper_path=PAPER,output_path=OUTPUT,archive_path=ARCHIVE):
     feed,paper=load(feed_path),load(paper_path)
+    original_feed = feed
+    feed = closure_readonly_feed(feed, now)
     prior=load(output_path)
     result={"schema":1,"privacy":"公開市場摘要，不含個人持股、成本、LINE 資料或憑證",
             "morning":prior.get("morning"),"close":prior.get("close"),
@@ -377,6 +414,8 @@ def build(edition,now,feed_path=FEED,paper_path=PAPER,output_path=OUTPUT,archive
         result[edition]=checked
     output_path.parent.mkdir(parents=True,exist_ok=True)
     output_path.write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    if feed != original_feed:
+        feed_path.write_text(json.dumps(feed,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     return checked
 
 def main():
