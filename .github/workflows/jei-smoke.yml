@@ -27,6 +27,8 @@ jobs:
         run: node scripts/jei-smoke.mjs
       - name: System feed failover and timeout recovery
         run: node tests/system_feed.cjs
+      - name: Pick report deadline, retry and overlapping refresh recovery
+        run: node tests/pick_report_fetch.cjs
       - name: Partial quotes freshness and Android UI parity
         run: node tests/partial_quotes.cjs
       - name: AI chat failure recovery

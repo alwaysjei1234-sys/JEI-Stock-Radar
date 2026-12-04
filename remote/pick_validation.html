@@ -109,15 +109,34 @@ function render(){
  for(const item of report.analysis_notes||[]){const p=document.createElement('p');p.className='mut';p.textContent='• '+item;notes.appendChild(p)}
  $('status').textContent='資料來源：JEI 已封存官方收盤｜最後報告更新 '+(report.updated_at||'--')+'｜本頁不會更動選股結果或下單';
 }
+let refreshGeneration=0,refreshController=null;
 async function refresh(){
+ const generation=++refreshGeneration;
+ if(refreshController)refreshController.abort();
+ const controller=new AbortController();refreshController=controller;
+ let timer;
+ const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{
+  controller.abort();reject(Error('讀取逾時，請重試'));
+ },12000)});
  $('status').textContent='正在核對雲端資料…';
  try{
-  const response=await fetch('./pick_validation.json?ts='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw Error('HTTP '+response.status);
-  const data=await response.json();
-  if(data.schema!==1||data.mode!=='forward_official_close_pick_validation'||!Array.isArray(data.picks))throw Error('驗證資料格式錯誤');
+  const data=await Promise.race([deadline,(async()=>{
+   const response=await fetch('./pick_validation.json?ts='+Date.now(),{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const value=await response.json();
+   if(!value||value.schema!==1||value.mode!=='forward_official_close_pick_validation'||!Array.isArray(value.picks))throw Error('驗證資料格式錯誤');
+   return value;
+  })()]);
+  if(generation!==refreshGeneration)return;
   report=data;render();
- }catch(e){$('status').textContent='尚未取得合格的選股驗證報告：'+String(e?.message||e)+'，不顯示虛構績效'}
+ }catch(e){
+  if(generation!==refreshGeneration)return;
+  const previous=report?'保留上次報告（更新 '+(report.updated_at||'時間未提供')+'）；本次更新失敗：':'尚未取得合格的選股驗證報告：';
+  $('status').textContent=previous+String(e?.message||e)+'，請重試；不補造績效';
+ }finally{
+  clearTimeout(timer);
+  if(generation===refreshGeneration)refreshController=null;
+ }
 }
 $('group').addEventListener('change',render);
 $('horizon').addEventListener('change',render);
