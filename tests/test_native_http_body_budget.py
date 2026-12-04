@@ -141,6 +141,10 @@ class BackgroundHttpBodyBudgetTests(unittest.TestCase):
         if 'private String readBody(' in source:
             bodies += '\n' + method(source, 'readBody', 'String')
         bodies += '\n' + method(source, 'getStaticFeed', 'String')
+        if 'private boolean validSystemClock(' in source:
+            bodies += '\n' + method(source, 'validSystemClock', 'boolean')
+            from test_android_risk_gate import method as static_method
+            bodies += '\n' + static_method(source, 'private static SimpleDateFormat taipeiParser(')
         bodies = bodies.replace('12000', '300').replace('16 * 1024 * 1024', '64')
         server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), BackgroundBodyServer)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -152,13 +156,18 @@ class BackgroundHttpBodyBudgetTests(unittest.TestCase):
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
+import java.text.SimpleDateFormat;
+import java.util.*;
 public class BackgroundBodyHarness {
-  // Only the has accessor is needed by the extracted production fallback.
-  // This adapter is not an Android JSON parser/device test.
+  // Fixed valid public clock isolates the HTTP body-budget test from the
+  // clock rejection matrix in test_native_refresh_queue. Not an Android parser.
   static class JSONObject {
     final String text;
     JSONObject(String text){this.text=text;}
     boolean has(String key){return text.contains("\\\""+key+"\\\"");}
+    String optString(String key,String fallback){
+      return key.equals("updated_at")?"2026-11-10 10:00":key.equals("data_date")?"2026-11-10":fallback;
+    }
   }
   static final String SYSTEM_JSON="BASE/slow.json", UPDATE_JSON="BASE/update.json";
   METHODS

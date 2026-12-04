@@ -276,6 +276,18 @@ public class RiskWorker extends Worker {
         return new String(body.toByteArray(), StandardCharsets.UTF_8);
     }
 
+    private boolean validSystemClock(JSONObject data, long now) {
+        String updated = data.optString("updated_at", "");
+        if (!updated.matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")
+                || !updated.substring(0, 10).equals(data.optString("data_date", ""))) return false;
+        try {
+            SimpleDateFormat clock = taipeiParser("yyyy-MM-dd HH:mm");
+            Date stamp = clock.parse(updated);
+            return stamp != null && clock.format(stamp).equals(updated)
+                    && stamp.getTime() <= now + 120000L;
+        } catch (Exception invalidClock) { return false; }
+    }
+
     // Only static public JEI files may use GitHub Raw as a read-only failover.
     private String getStaticFeed(String primaryUrl) throws Exception {
         if (!primaryUrl.equals(SYSTEM_JSON) && !primaryUrl.equals(UPDATE_JSON))
@@ -283,15 +295,20 @@ public class RiskWorker extends Worker {
         try {
             String result = get(primaryUrl);
             JSONObject data = new JSONObject(result);
-            if (primaryUrl.equals(SYSTEM_JSON) && !data.has("market"))
+            if (primaryUrl.equals(SYSTEM_JSON) && (!data.has("market")
+                    || !validSystemClock(data, System.currentTimeMillis())))
                 throw new Exception("market feed unavailable");
             if (primaryUrl.equals(UPDATE_JSON) && !data.has("versionCode"))
                 throw new Exception("update feed unavailable");
             return result;
         } catch (Exception primaryFailure) {
             String fileName = primaryUrl.substring(primaryUrl.lastIndexOf('/') + 1);
-            return get("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/"
+            String result = get("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/"
                     + fileName);
+            if (primaryUrl.equals(SYSTEM_JSON)
+                    && !validSystemClock(new JSONObject(result), System.currentTimeMillis()))
+                throw new Exception("GitHub fallback market clock unavailable");
+            return result;
         }
     }
 
