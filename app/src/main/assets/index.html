@@ -1350,8 +1350,9 @@ async function refreshSystem(){
     if(backupStarted)return;backupStarted=true;clearTimeout(hedgeTimer);
     fetchSystemSource('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json',backupRequest).then(value=>{
      if(stalePrimary){
-      const candidate=systemFeedCheckTime(value),prior=systemFeedCheckTime(stalePrimary),now=Date.now();
-      if(!Number.isFinite(candidate)||candidate>now+120000||candidate<=(Number.isFinite(prior)&&prior<=now+120000?prior:-Infinity))throw Error('備援尚無較新資料');
+      const candidate=systemFeedCheckTime(value),prior=systemFeedCheckTime(stalePrimary),displayed=systemFeedCheckTime(system),now=Date.now();
+      const floor=Math.max(Number.isFinite(prior)&&prior<=now+120000?prior:-Infinity,Number.isFinite(displayed)&&displayed<=now+120000?displayed:-Infinity);
+      if(!Number.isFinite(candidate)||candidate>now+120000||candidate<=floor)throw Error('備援尚無較新資料');
      }
      return value;
     }).then(resolve,reject);

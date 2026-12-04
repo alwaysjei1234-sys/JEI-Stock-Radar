@@ -134,6 +134,10 @@ async function run(){
   assert.equal(backupRequests,beforeStale+1,'stale HTTP200 primary probes repository immediately');
   assert.equal(await page.evaluate(()=>system.updated_at),backupFeed.updated_at);
   const retainedStamp=backupFeed.updated_at;
+  backupFeed={...onlineFeed,updated_at:new Date(feedClock.getTime()+18*60000+8*3600000).toISOString().slice(0,16).replace('T',' ')};
+  await page.evaluate(async()=>{await refreshSystem()});
+  assert.equal(await page.evaluate(()=>system.updated_at),retainedStamp,'backup newer than primary but older than displayed must not regress snapshot');
+  assert.match(await page.locator('#sysStatus').innerText(),/備援尚無較新資料/);
   backupFeed=onlineFeed;
   await page.evaluate(async()=>{await refreshSystem()});
   assert.equal(await page.evaluate(()=>system.updated_at),retainedStamp,'older sources cannot regress displayed snapshot');
