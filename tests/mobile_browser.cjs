@@ -45,7 +45,7 @@ async function verifyOfflineRecovery(browser,base){
   return route.continue();
  });
  await p.goto(base+'index.html',{waitUntil:'domcontentloaded'});
- await p.waitForFunction(()=>/已取得/.test(document.querySelector('#sysStatus').textContent));
+ await p.waitForFunction(()=>!!localStorage.getItem(CLOSE_CACHE_KEY)&&!systemFetchPending);
  const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem(CLOSE_CACHE_KEY)));
  assert.equal(stored.data_date,'2026-11-03');
  assert.equal(Object.hasOwn(stored,'holdings'),false,'private holdings must never enter the public close cache');
@@ -92,7 +92,7 @@ async function verifyOfficialCloseRecovery(browser,base){
   const stamp=new Date(source.updated_at.replace(' ','T')+':00+08:00');
   const at=minutes=>new Date(stamp.getTime()+(minutes+480)*60000).toISOString().slice(0,16).replace('T',' ');
   const close={...source,market:{...source.market,mode:'今日收盤',stale:false}};
-  let primary=close,backup=close,requests=0,failed=false;
+  let primary={...close,updated_at:at(-120)},backup=close,requests=0,failed=false;
   await p.clock.setFixedTime(new Date(stamp.getTime()+60*60000));
   await p.route('https://**',route=>route.abort());
   await p.route('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json**',route=>{
@@ -101,6 +101,8 @@ async function verifyOfficialCloseRecovery(browser,base){
   await p.route(base+'system.json**',route=>failed?route.fulfill({status:503,body:'offline'}):route.fulfill({contentType:'application/json',body:JSON.stringify(primary)}));
   await p.goto(base+'index.html',{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>/已取得/.test(document.querySelector('#sysStatus').textContent));
+  assert.equal(await p.evaluate(()=>system.updated_at),close.updated_at,'cold start must select newer backup over an hour-old official-close primary');
+  assert.equal(requests,1,'cold-start close probe performs one repository read');
   const saved=await p.evaluate(()=>localStorage.getItem(CLOSE_CACHE_KEY)),before=requests;
   primary={...close,updated_at:at(-20)};backup={...close,updated_at:at(-1)};
   await p.evaluate(()=>refreshSystem());
