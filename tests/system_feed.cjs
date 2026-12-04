@@ -7,13 +7,14 @@ const offline=fs.readFileSync('app/src/main/assets/index.html','utf8');
 assert.equal(offline.slice(offline.indexOf('let systemFetchPending=false;'),offline.indexOf('function checkUpdate(){')),code,'packaged Android fallback must use the same recovery logic');
 const fixture={updated_at:'2026-11-03 16:31',data_date:'2026-11-03',market:{mode:'最近收盤',actionable:false},holdings:{private:'must be stripped'}};
 const elements={};let calls=[],timers=new Map(),timerId=0,renderCount=0;
-const ctx={AbortController,Date,Promise,JEI_PRIVATE_APP:false,nativeOk:()=>false,
+class FixtureDate extends Date {constructor(...a){super(...(a.length?a:['2026-11-03T16:32:00+08:00']))}static now(){return Date.parse('2026-11-03T16:32:00+08:00')}}
+const ctx={AbortController,Date:FixtureDate,Promise,JEI_PRIVATE_APP:false,nativeOk:()=>false,
  $:id=>elements[id]??=( {textContent:'',classList:{add(){}}} ),
  seedMarketFromSystem(){},renderSystem(){renderCount++},showFeedStatus(){},
  setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout(id){timers.delete(id)},
  fetch:async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(fixture)}}};
 vm.createContext(ctx);
-vm.runInContext('let system={sentinel:true};'+code+';globalThis.api={refresh:refreshSystem,pending:()=>systemFetchPending,current:()=>system};',ctx);
+vm.runInContext('let system={sentinel:true};'+code+';globalThis.api={refresh:refreshSystem,pending:()=>systemFetchPending,current:()=>system,set:f=>system=f};',ctx);
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
 // The Android bridge bypasses refreshSystem's browser request selection.
 // Replay its actual callback against already displayed data, for both assets.
@@ -152,6 +153,32 @@ for(const source of [html,offline]){
  }
  calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>({...validClose,updated_at:'2026-12-04 19:02'})}};
  await ctx.api.refresh();assert.equal(calls.length,1,'existing two-minute clock-skew tolerance remains allowed');
+ // Cold starts have no newer displayed clock to expose a frozen deployment.
+ class LateDate extends Date {constructor(...a){super(...(a.length?a:['2026-12-04T23:00:00+08:00']))}static now(){return Date.parse('2026-12-04T23:00:00+08:00')}}
+ ctx.Date=LateDate;
+ for(const mode of ['今日收盤','最近收盤']){
+  const primary={...latestClose,updated_at:'2026-12-04 19:09',market:{...latestClose.market,mode}};
+  const backup={...primary,updated_at:'2026-12-04 21:38'};
+  ctx.api.set({});calls=[];
+  ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?primary:backup)}};
+  await ctx.api.refresh();
+  assert.equal(calls.length,2,'cold start must compare an hour-old close publication with backup');
+  assert.equal(ctx.api.current().updated_at,backup.updated_at);
+  assert.equal(ctx.api.current().market.stale,false,'source probe must not relabel verified close as stale');
+  for(const older of [{...primary,updated_at:'2026-12-04 19:08'},null]){
+   ctx.api.set({});calls=[];
+   ctx.fetch=async url=>{calls.push(url);if(!url.startsWith('/')&&older===null)throw Error('offline');return {ok:true,json:async()=>structuredClone(url.startsWith('/')?primary:older)}};
+   await ctx.api.refresh();
+   assert.equal(ctx.api.current().updated_at,primary.updated_at,'older/offline backup must retain the valid close');
+   assert.equal(ctx.api.current().market.stale,false);
+   assert.equal(ctx.api.pending(),false);assert.equal(timers.size,0);
+  }
+ }
+ for(const updated_at of ['2026-12-04 22:00','2026-12-04 22:59']){
+  ctx.api.set({});calls=[];
+  ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>({...latestClose,updated_at})}};
+  await ctx.api.refresh();assert.equal(calls.length,1,'close publication at most one hour old avoids redundant backup traffic');
+ }
  console.log('PASS system feed source clocks, primary, backup, schema, timeout, body stall, overlap, late response, retry, official-close monotonicity and privacy recovery');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
