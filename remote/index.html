@@ -1473,8 +1473,10 @@ function systemFeedCheckTime(feed){
  return Number.isFinite(stamp)&&new Date(stamp+8*3600000).toISOString().slice(0,16).replace('T',' ')===value?stamp:NaN;
 }
 function systemFeedNeedsProbe(feed){
+ const stamp=systemFeedCheckTime(feed),displayed=systemFeedCheckTime(system),now=Date.now();
+ if(Number.isFinite(stamp)&&Number.isFinite(displayed)&&displayed<=now+120000&&stamp<displayed)return true;
  if(!['盤中即時','資料過期'].includes(feed.market.mode))return false;
- const stamp=systemFeedCheckTime(feed),age=Date.now()-stamp;
+ const age=now-stamp;
  return !Number.isFinite(stamp)||age>10*60000||age< -120000;
 }
 const CLOSE_CACHE_KEY='jei.verified-close.v1';
@@ -1531,6 +1533,8 @@ async function refreshSystem(){
    startBackup=()=>{
     if(backupStarted)return;backupStarted=true;clearTimeout(hedgeTimer);
     fetchSystemSource('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json',backupRequest).then(value=>{
+     const incoming=systemFeedCheckTime(value),current=systemFeedCheckTime(system),clock=Date.now();
+     if(Number.isFinite(incoming)&&Number.isFinite(current)&&current<=clock+120000&&incoming<current)throw Error('備援資料較舊');
      if(stalePrimary){
       const candidate=systemFeedCheckTime(value),prior=systemFeedCheckTime(stalePrimary),displayed=systemFeedCheckTime(system),now=Date.now();
       const floor=Math.max(Number.isFinite(prior)&&prior<=now+120000?prior:-Infinity,Number.isFinite(displayed)&&displayed<=now+120000?displayed:-Infinity);

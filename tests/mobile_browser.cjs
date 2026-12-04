@@ -84,11 +84,45 @@ async function verifyOfflineRecovery(browser,base){
  await ctx.close();
  console.log('PASS offline restart restores dated close in browser and bundled UI; private data excluded; malformed and expired snapshots rejected');
 }
+async function verifyOfficialCloseRecovery(browser,base){
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true});
+ try{
+  const p=await context.newPage();
+  const source=JSON.parse(await fs.readFile(path.join(ROOT,'remote/system.json'),'utf8'));
+  const stamp=new Date(source.updated_at.replace(' ','T')+':00+08:00');
+  const at=minutes=>new Date(stamp.getTime()+(minutes+480)*60000).toISOString().slice(0,16).replace('T',' ');
+  const close={...source,market:{...source.market,mode:'今日收盤',stale:false}};
+  let primary=close,backup=close,requests=0,failed=false;
+  await p.clock.setFixedTime(new Date(stamp.getTime()+60*60000));
+  await p.route('https://**',route=>route.abort());
+  await p.route('https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json**',route=>{
+   requests++;return route.fulfill({contentType:'application/json',body:JSON.stringify(backup)});
+  });
+  await p.route(base+'system.json**',route=>failed?route.fulfill({status:503,body:'offline'}):route.fulfill({contentType:'application/json',body:JSON.stringify(primary)}));
+  await p.goto(base+'index.html',{waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>/已取得/.test(document.querySelector('#sysStatus').textContent));
+  const saved=await p.evaluate(()=>localStorage.getItem(CLOSE_CACHE_KEY)),before=requests;
+  primary={...close,updated_at:at(-20)};backup={...close,updated_at:at(-1)};
+  await p.evaluate(()=>refreshSystem());
+  assert.equal(requests,before+1,'older official close primary must probe backup');
+  assert.equal(await p.evaluate(()=>system.updated_at),close.updated_at);
+  assert.equal(await p.evaluate(()=>localStorage.getItem(CLOSE_CACHE_KEY)),saved,'older close sources must preserve cache');
+  backup={...close,updated_at:at(1)};
+  await p.evaluate(()=>refreshSystem());
+  assert.equal(await p.evaluate(()=>system.updated_at),backup.updated_at,'newer official close backup must recover');
+  const recovered=backup.updated_at;failed=true;backup=close;
+  await p.evaluate(()=>refreshSystem());
+  assert.equal(await p.evaluate(()=>system.updated_at),recovered,'failed primary plus older backup cannot regress display');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(CLOSE_CACHE_KEY)).updated_at),recovered);
+  console.log('PASS official close primary/backup monotonicity, newer recovery and persisted cache');
+ }finally{await context.close()}
+}
 async function run(){
   const port=await listen(),base='http://127.0.0.1:'+port+'/remote/';
   const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   try{
   await verifyOfflineRecovery(browser,base);
+  await verifyOfficialCloseRecovery(browser,base);
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));

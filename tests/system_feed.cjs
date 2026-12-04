@@ -118,7 +118,26 @@ for(const source of [html,offline]){
  calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?staleStatus:recovered)}};
  await ctx.api.refresh();assert.equal(calls.length,2,'explicit stale-status primary must probe repository for recovered data');
  assert.equal(ctx.api.current().updated_at,recovered.updated_at,'explicit stale-status primary must select newer recovered feed');
- console.log('PASS system feed primary, backup, schema, timeout, body stall, overlap, late response, retry, stale-primary preference and privacy recovery');
+ class CloseDate extends Date {constructor(...a){super(...(a.length?a:['2026-12-04T19:00:00+08:00']))}static now(){return Date.parse('2026-12-04T19:00:00+08:00')}}
+ ctx.Date=CloseDate;
+ const latestClose={...fixture,data_date:'2026-12-04',updated_at:'2026-12-04 18:08',market:{mode:'今日收盤',close_count:1948,stale:false}};
+ ctx.fetch=async()=>({ok:true,json:async()=>structuredClone(latestClose)});
+ await ctx.api.refresh();
+ const olderClose={...latestClose,updated_at:'2026-12-04 16:50'};
+ for(const backup of [{...latestClose,updated_at:'2026-12-04 18:07'},null]){
+  calls=[];ctx.fetch=async url=>{calls.push(url);if(!url.startsWith('/')&&backup===null)throw Error('offline');return {ok:true,json:async()=>structuredClone(url.startsWith('/')?olderClose:backup)}};
+  await ctx.api.refresh();
+  assert.equal(calls.length,2,'older official-close HTTP200 primary must probe backup');
+  assert.equal(ctx.api.current().updated_at,latestClose.updated_at,'older close sources cannot regress displayed data');
+ }
+ const newerClose={...latestClose,updated_at:'2026-12-04 18:09'};
+ ctx.fetch=async url=>({ok:true,json:async()=>structuredClone(url.startsWith('/')?olderClose:newerClose)});
+ await ctx.api.refresh();assert.equal(ctx.api.current().updated_at,newerClose.updated_at);
+ ctx.fetch=async url=>{if(url.startsWith('/'))throw Error('HTTP503');return {ok:true,json:async()=>structuredClone(latestClose)}};
+ await ctx.api.refresh();assert.equal(ctx.api.current().updated_at,newerClose.updated_at,'older backup cannot regress display when primary fails');
+ calls=[];ctx.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>structuredClone(newerClose)}};
+ await ctx.api.refresh();assert.equal(calls.length,1,'unchanged official close does not trigger extra backup traffic');
+ console.log('PASS system feed primary, backup, schema, timeout, body stall, overlap, late response, retry, stale-primary, official-close monotonicity and privacy recovery');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 // Close snapshots survive restarts, but never become today's trusted feed.
