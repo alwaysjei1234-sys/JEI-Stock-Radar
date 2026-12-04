@@ -108,9 +108,13 @@ public class BridgeQueueHarness {
         source = (JAVA_DIR / 'MainActivity.java').read_text()
         bodies = '\n'.join(method(source, name, kind) for name, kind in
                            [('validStatic', 'boolean'), ('getRemoteStatic', 'String')])
+        # Fix only the wall clock; execute the actual source validation/fallback.
+        bodies = bodies.replace('System.currentTimeMillis()', 'FIXED_NOW')
         harness = """
 import java.util.*;
+import java.text.SimpleDateFormat;
 public class NativeFeedFallbackHarness {
+  static final long FIXED_NOW=java.time.Instant.parse("2026-12-04T11:00:00Z").toEpochMilli();
   static final String SYSTEM_JSON="https://jei-stock-radar.vercel.app/remote/system.json",
       REMOTE_UI="ui", CASH_UI="cash", PAPER_UI="paper", UPDATE_JSON="update",
       DAILY_JSON="daily", PERFORMANCE_JSON="performance";
@@ -142,6 +146,11 @@ public class NativeFeedFallbackHarness {
       put("data_date", content.equals(WRONG_DATE) ? "20261111" : "2026-11-11");
       if (content.equals(WRONG_SOURCE_DAY)) optJSONObject("market").put("market_data_as_of", "2026-11-10");
       if (!content.equals(MISSING)) put("updated_at", content.equals(WRONG_STAMP) ? 1 : "2026-11-11 23:31");
+      if(content.startsWith("clock:")) {
+        put("data_date", "2026-12-04");
+        put("updated_at", content.substring(6));
+        if(content.equals("clock:2026-02-30 18:10")) put("data_date", "2026-02-30");
+      }
     }
     boolean has(String k){return containsKey(k);}
     Object opt(String k){return get(k);}
@@ -168,6 +177,21 @@ public class NativeFeedFallbackHarness {
       if (!GOOD.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
         throw new AssertionError("Incomplete primary must use the repository backup: "+invalid);
     }
+    String validClose="clock:2026-12-04 18:10";
+    for(String invalid : new String[]{"clock:2026-12-04 19:03", "clock:2026-12-04 99:99",
+        "clock:2026-12-03 18:10", "clock:2026-02-30 18:10", "clock:2026-12-04 24:00",
+        "clock:2026-12-04 18:10junk"}) {
+      h.primary=invalid; h.backup=validClose; h.calls=0;
+      if(!validClose.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
+        throw new AssertionError("Invalid source clock must use backup before WebView callback: "+invalid);
+      h.primary=MISSING; h.backup=invalid; h.calls=0;
+      try {h.getRemoteStatic(SYSTEM_JSON); throw new AssertionError("Invalid backup clock accepted: "+invalid);}
+      catch(Exception e) {if(h.calls!=2 || !e.getMessage().contains("GitHub fallback")) throw e;}
+    }
+    // A failed refresh must not poison the next request or widen clock tolerance.
+    h.primary="clock:2026-12-04 19:02"; h.backup=MISSING; h.calls=0;
+    if(!h.primary.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=1)
+      throw new AssertionError("Exactly two minutes of clock skew must remain allowed");
     for(String bad : new String[]{"update:null", "update:string", "update:boolean", "update:fraction", "update:zero", "update:overflow", "update:wrong-url", "update:null-url"}) {
       h.primary=bad; h.backup="update:valid"; h.calls=0;
       if(!"update:valid".equals(h.getRemoteStatic(UPDATE_JSON)) || h.calls!=2)
