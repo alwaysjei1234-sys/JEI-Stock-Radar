@@ -1,0 +1,200 @@
+{
+  "status": "PARTIAL",
+  "round": "2026-12-04 16:00 Asia/Taipei",
+  "evidence_close": "2026-12-04 16:11 Asia/Taipei",
+  "repairs": 1,
+  "page_start_sequence": 116,
+  "main_before": "72178785ff0e911f65171a996d0ee4624f5df495",
+  "head": "710d6c5cd676c3985308dcf7c137fd0e9f0a62a9",
+  "merge": "a0d90512bcf8cadf6ec6d8f6714eec3a031660b9",
+  "main_after": "14553eb50c8b381e7f9bd6ac91225b3440af0878",
+  "pr": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/pull/295",
+  "files": [
+    ".github/workflows/recover-stale-market-feed.yml",
+    "tests/test_recovery_publication_race.py"
+  ],
+  "root_cause": "After selected official dual-market closes, a rejected main push reset the candidate and refetched APIs; retry timeout lost successful candidate. Production reproduction run47278517734 attempt2 log reread this round.",
+  "fix": "Build/validate once;keep candidatecommit;non-force rebase after publication rejection;revalidate against latest main/session/current clock;abort on conflict. Public unpublished candidate files retained as failure artifact.",
+  "tests": {
+    "red": "three actual extracted-workflow shell/local Git remote tests failed baseline",
+    "green": "three race tests andsix existing concurrency tests PASS",
+    "local_python": {
+      "count": 1102,
+      "seconds": 16.338
+    },
+    "independent": {
+      "head": "710d6c5cd676c3985308dcf7c137fd0e9f0a62a9",
+      "python": 1102,
+      "seconds": 16.741,
+      "smoke": "86/86",
+      "diff_check": "PASS"
+    },
+    "ci": {
+      "run": 47294712392,
+      "job": 144911312172,
+      "result": "success",
+      "logs_read": true,
+      "applicable_checks": [
+        {
+          "name": "Vercel Preview Comments",
+          "id": 144911356191,
+          "result": "success",
+          "url": "https://vercel.com/github"
+        },
+        {
+          "name": "recover",
+          "id": 144911314474,
+          "result": "skipped",
+          "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47294712392/job/144911314474"
+        },
+        {
+          "name": "node-tests",
+          "id": 144911312420,
+          "result": "success",
+          "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47294712415/job/144911312420"
+        },
+        {
+          "name": "smoke",
+          "id": 144911312290,
+          "result": "success",
+          "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47294712371/job/144911312290"
+        },
+        {
+          "name": "tests",
+          "id": 144911312172,
+          "result": "success",
+          "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47294712392/job/144911312172"
+        },
+        {
+          "name": "smoke",
+          "id": 144911293749,
+          "result": "success",
+          "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47294706985/job/144911293749"
+        },
+        {
+          "name": "node-tests",
+          "id": 144911293532,
+          "result": "success",
+          "url": "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/actions/runs/47294706738/job/144911293532"
+        }
+      ],
+      "pr_recovery_job": "skipped by safe pull_request gate"
+    },
+    "post_merge_smoke": {
+      "run": 47294917855,
+      "attempt1": "one pre-existing nativeHTTP timing failure1459ms vs1200ms;actual network/risk code unchanged",
+      "isolated_recheck": "2testsPASS,background392ms/UI319ms",
+      "attempt2_job": 144912552025,
+      "attempt2": "success;1102 fulltests",
+      "threshold_modified": false
+    }
+  },
+  "deployment": {
+    "actions_workflow": "mainpush executed newrecovery47294917963 successfully",
+    "public_web_change": false,
+    "vercel_merge_build": "CANCELED intentionally by ignore-build: public inputs unchanged;events read",
+    "followup_public_data_http": {
+      "read_at": "2026-12-04T16:10:02+08:00",
+      "status": 200,
+      "sha256": "f63cd3401ab90443c527dad8dbe882994c8ed644a6a40676d391fceb7d57a887",
+      "updated_at": "2026-12-04 16:08",
+      "mode": "今日收盤",
+      "close_count": 1948
+    }
+  },
+  "market": {
+    "before": "11:13 retained intraday,0 trustedlive,stale;monitor15:06",
+    "after": {
+      "day": "2026-12-04",
+      "updated_at": "2026-12-04 16:08",
+      "mode": "今日收盤",
+      "valid_official_close": 1948,
+      "live_count": 0,
+      "source_logs": "TWSE1395/TPEx985 totalincludingETFs;ordinary1084+864=1948",
+      "freshness_note": "officialclose,notrealtime;publicationageabout2min at16:10"
+    },
+    "recovery": {
+      "run": 47294917963,
+      "job": 144911990602,
+      "result": "success",
+      "published_attempt": 1,
+      "real_rebase_race": "not induced in production; verified in localGit andCI",
+      "line_not_sent": true
+    },
+    "independent_session_validation": "actualpublic feed checked"
+  },
+  "line": {
+    "latest": "16:08:55 blocked/live_gate,offhours officialclose",
+    "api_accepted": false,
+    "device_received": false,
+    "morning": "priorHTTP200accepted;notdeviceproof"
+  },
+  "android": {
+    "manifest42": true,
+    "latest_debug": "success47286451188",
+    "signed_main_run": 47286451137,
+    "job": 144884164545,
+    "result": "failure OriginalV42 keystore credentials missing",
+    "ota": "NOT_VERIFIED"
+  },
+  "colab": {
+    "status": "STALE",
+    "evidence": "authenticated_google_drive_heartbeat",
+    "age_minutes": 10252.1,
+    "ack": null,
+    "request": null,
+    "restarted": false,
+    "actions": {
+      "run": 47294917894,
+      "job": 144911989801,
+      "result": "success",
+      "public_coordination": "success",
+      "checkpoint": "cache restored from47286451132 logs",
+      "artifact": 15821743353,
+      "digest": "sha256:ed4d68af1e6cf9013235dd40f1c3d7e5d492ce09909d9f715530f60b4c361465",
+      "zip_bytes_read": false
+    }
+  },
+  "picks": {
+    "count": 595,
+    "report_updated": "2026-12-04 16:08",
+    "expected_sessions": 34,
+    "sealed_sessions": 30,
+    "missing": [
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04"
+    ],
+    "failed_run": 47286650715,
+    "job": 144884895658,
+    "error": "No contemporaneous verified mainline snapshot:2026-12-01",
+    "no_manual_backfill": true,
+    "no_oos_claim": true
+  },
+  "ollama": {
+    "pr226": true,
+    "head": "2b005f8cc244f50061dc3e36f74a541d76fa4261",
+    "changes": 0,
+    "router_tests": 7,
+    "full_tests": 1079,
+    "seconds": 13.969,
+    "gateway": "PASS fixture",
+    "checks": "six success freshchecked",
+    "actualmodel": "NOT_RUN",
+    "enabled": false
+  },
+  "acceptance31": {
+    "delta": 0,
+    "completion": null,
+    "full_revalidation": false
+  },
+  "remaining": [
+    "Sustained5min intradaycadence",
+    "Live production rebase-conflict artifact path not induced",
+    "Frozenpick provenance gapDec1-4",
+    "OriginalAndroidsigner andphysicalOTA",
+    "PhysicalLINEdelivery",
+    "RecentauthenticatedDriveheartbeat"
+  ]
+}
