@@ -15,6 +15,39 @@ const ctx={AbortController,Date,Promise,JEI_PRIVATE_APP:false,nativeOk:()=>false
 vm.createContext(ctx);
 vm.runInContext('let system={sentinel:true};'+code+';globalThis.api={refresh:refreshSystem,pending:()=>systemFetchPending,current:()=>system};',ctx);
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
+// The Android bridge bypasses refreshSystem's browser request selection.
+// Replay its actual callback against already displayed data, for both assets.
+for(const source of [html,offline]){
+ const bridge=source.slice(source.indexOf('window.JEI_NATIVE={'),source.indexOf('function init()',source.indexOf('window.JEI_NATIVE={')));
+ class NativeDate extends Date {static now(){return Date.parse('2026-12-04T18:00:00+08:00')}}
+ const labels={},saved=[];
+ const sandbox={Date:NativeDate,window:{},JEI_PRIVATE_APP:false,saved,
+  $:id=>labels[id]??={textContent:''},seedMarketFromSystem(){},renderSystem(){},
+  showFeedStatus(){},tradingWindow:()=>false};
+ vm.createContext(sandbox);
+ vm.runInContext('let system={};'+code+';saveCloseSnapshot=f=>saved.push(f.updated_at);'+bridge+
+  ';globalThis.nativeTest={set:f=>system=f,current:()=>system};',sandbox);
+ const close={data_date:'2026-12-04',updated_at:'2026-12-04 16:50',market:{mode:'今日收盤',stale:false},holdings:{}};
+ sandbox.nativeTest.set(structuredClone(close));
+ const before=sandbox.nativeTest.current();
+ for(const incoming of [{...close,updated_at:'2026-12-04 16:08'},
+   {...close,data_date:'2026-12-03',updated_at:'2026-12-03 23:55'},
+   {...close,updated_at:'2026-12-04 18:05'},{...close,updated_at:'2026-12-04 99:99'}]){
+  sandbox.window.JEI_NATIVE.onSystemData(JSON.stringify(incoming));
+  assert.equal(sandbox.nativeTest.current(),before,'native callback must preserve newer displayed data and reject invalid/future clocks');
+ }
+ assert.deepEqual(saved,[],'rejected native data must not overwrite persisted close snapshots');
+ const newer={...close,updated_at:'2026-12-04 17:59'};
+ sandbox.window.JEI_NATIVE.onSystemData(JSON.stringify(newer));
+ assert.equal(sandbox.nativeTest.current().updated_at,newer.updated_at);
+ sandbox.nativeTest.set({...close,updated_at:'2026-12-04 19:00'});
+ sandbox.window.JEI_NATIVE.onSystemData(JSON.stringify(close));
+ assert.equal(sandbox.nativeTest.current().updated_at,close.updated_at,'a future-dated displayed clock must not block recovery');
+ // Equal clocks may restore trust from a read-only persisted close.
+ sandbox.nativeTest.set({...close,market:{...close.market,historical_readonly:true}});
+ sandbox.window.JEI_NATIVE.onSystemData(JSON.stringify(close));
+ assert.equal(sandbox.nativeTest.current().market.historical_readonly,undefined);
+}
 (async()=>{
  await ctx.api.refresh();
  assert.equal(calls.length,1);assert.match(calls[0],/^\/remote\/system.json\?ts=/);
