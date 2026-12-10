@@ -287,7 +287,21 @@ def parse_tpex_latest_snapshot(payload, date_obj):
         code=str(row.get("SecuritiesCompanyCode") or "").strip()
         close=num(row.get("Close"))
         if re.fullmatch(r"[1-9][0-9]{3}",code) and close is not None and close>0:
-            unique[code]={"code":code,"close":close}
+            record={"code":code,"close":close}
+            # The official latest endpoint supplies full OHLCV too. Preserve
+            # it only when complete; legacy/invalid rows remain price-only.
+            required=("CompanyName","Change","Open","High","Low",
+                      "TradingShares","TransactionAmount")
+            if all(key in row for key in required):
+                full=norm_tpex(row)
+                if (full["name"] and full["pct"] is not None
+                        and all(num(row[key]) is not None and num(row[key])>0
+                                for key in ("Open","High","Low"))
+                        and all(num(row[key]) is not None and num(row[key])>=0
+                                for key in ("TradingShares","TransactionAmount"))):
+                    full["date"]=expected
+                    record=full
+            unique[code]=record
     if observed!={expected}:
         raise RuntimeError(f"TPEx latest OpenAPI date mismatch: expected={expected}; observed={sorted(observed)[:4]}")
     if len(unique)<500:
