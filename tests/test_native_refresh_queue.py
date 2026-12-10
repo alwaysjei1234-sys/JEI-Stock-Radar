@@ -25,6 +25,70 @@ def method(source, name, return_type='void'):
 
 
 class NativeRefreshQueueTests(unittest.TestCase):
+    def _run_background_market_shape(self, scenario):
+        java = shutil.which('java')
+        if not java:
+            self.skipTest('Java runtime required; provided by Android CI')
+        source = (JAVA_DIR / 'RiskWorker.java').read_text()
+        from test_android_risk_gate import method as static_method
+        bodies = '\n'.join((method(source, 'getStaticFeed', 'String'),
+            method(source, 'validSystemClock', 'boolean'),
+            static_method(source, 'private static SimpleDateFormat taipeiParser(')))
+        bodies = bodies.replace('System.currentTimeMillis()', 'NOW')
+        harness = '''import java.util.*;
+import java.text.SimpleDateFormat;
+public class BackgroundShapeHarness {
+  static final long NOW=java.time.Instant.parse("2026-12-10T02:00:00Z").toEpochMilli();
+  static final String SYSTEM_JSON="https://jei-stock-radar.vercel.app/remote/system.json",
+      UPDATE_JSON="https://jei-stock-radar.vercel.app/remote/update.json";
+  // Typed accessor adapter isolates production source-selection control flow.
+  // Markers model missing/null/array/scalar fields; not an Android JSON parser.
+  static class JSONObject {
+    final String shape;
+    JSONObject(String raw){shape=raw;}
+    boolean has(String key){return !shape.equals("missing");}
+    JSONObject optJSONObject(String key){return shape.equals("object")?this:null;}
+    String optString(String key,String fallback){
+      return key.equals("updated_at")?"2026-12-10 10:00":key.equals("data_date")?"2026-12-10":fallback;
+    }
+  }
+  String primary,backup;int calls;
+  String get(String url){calls++;return url.startsWith("https://raw.")?backup:primary;}
+  METHODS
+  public static void main(String[] args)throws Exception{
+    BackgroundShapeHarness h=new BackgroundShapeHarness();
+    for(String bad:new String[]{"missing","null","array","text","number","boolean"}){
+      h.calls=0;
+      if(args[0].equals("primary")){
+        h.primary=bad;h.backup="object";
+        if(!h.getStaticFeed(SYSTEM_JSON).equals("object")||h.calls!=2)
+          throw new AssertionError("Invalid primary market shape blocked backup: "+bad);
+      }else{
+        h.primary="missing";h.backup=bad;
+        try{h.getStaticFeed(SYSTEM_JSON);throw new AssertionError("Invalid backup market shape accepted: "+bad);}
+        catch(Exception expected){if(h.calls!=2)throw expected;}
+      }
+    }
+    h.primary="object";h.backup="null";h.calls=0;
+    if(!h.getStaticFeed(SYSTEM_JSON).equals("object")||h.calls!=1)
+      throw new AssertionError("Valid primary unexpectedly used backup");
+    System.out.println("PASS background market object "+args[0]+" rejection and valid primary");
+  }
+}'''.replace('METHODS', bodies)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'BackgroundShapeHarness.java'
+            path.write_text(harness)
+            result = subprocess.run([java, str(path), scenario], capture_output=True,
+                                    text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            print(result.stdout.strip())
+
+    def test_background_invalid_primary_market_object_uses_backup(self):
+        self._run_background_market_shape('primary')
+
+    def test_background_invalid_backup_market_object_is_rejected(self):
+        self._run_background_market_shape('backup')
+
     def test_background_invalid_source_clock_uses_backup_before_alert_gate(self):
         java = shutil.which('java')
         if not java:
@@ -46,6 +110,7 @@ public class BackgroundClockHarness {
     final String clock;
     JSONObject(String raw){clock=raw;}
     boolean has(String key){return true;}
+    JSONObject optJSONObject(String key){return this;}
     String optString(String key,String fallback){
       if(key.equals("updated_at")) return clock;
       if(key.equals("data_date")) return clock.startsWith("2026-02-30")?"2026-02-30":"2026-12-04";
