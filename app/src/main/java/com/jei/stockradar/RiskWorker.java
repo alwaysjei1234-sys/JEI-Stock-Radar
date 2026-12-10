@@ -280,6 +280,10 @@ public class RiskWorker extends Worker {
         String updated = data.optString("updated_at", "");
         if (!updated.matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")
                 || !updated.substring(0, 10).equals(data.optString("data_date", ""))) return false;
+        JSONObject market = data.optJSONObject("market");
+        if (market != null && market.has("market_data_as_of")
+                && !data.optString("data_date", "").equals(market.optString("market_data_as_of", "")))
+            return false;
         try {
             SimpleDateFormat clock = taipeiParser("yyyy-MM-dd HH:mm");
             Date stamp = clock.parse(updated);
