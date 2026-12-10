@@ -167,6 +167,7 @@ public class BackgroundBodyHarness {
     final String text;
     JSONObject(String text){this.text=text;}
     boolean has(String key){return text.contains("\\\""+key+"\\\"");}
+    JSONObject optJSONObject(String key){return has(key)?this:null;}
     String optString(String key,String fallback){
       return key.equals("updated_at")?"2026-11-10 10:00":key.equals("data_date")?"2026-11-10":fallback;
     }

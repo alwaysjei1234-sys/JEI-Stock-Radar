@@ -295,7 +295,7 @@ public class RiskWorker extends Worker {
         try {
             String result = get(primaryUrl);
             JSONObject data = new JSONObject(result);
-            if (primaryUrl.equals(SYSTEM_JSON) && (!data.has("market")
+            if (primaryUrl.equals(SYSTEM_JSON) && (data.optJSONObject("market") == null
                     || !validSystemClock(data, System.currentTimeMillis())))
                 throw new Exception("market feed unavailable");
             if (primaryUrl.equals(UPDATE_JSON) && !data.has("versionCode"))
@@ -305,9 +305,12 @@ public class RiskWorker extends Worker {
             String fileName = primaryUrl.substring(primaryUrl.lastIndexOf('/') + 1);
             String result = get("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/"
                     + fileName);
-            if (primaryUrl.equals(SYSTEM_JSON)
-                    && !validSystemClock(new JSONObject(result), System.currentTimeMillis()))
-                throw new Exception("GitHub fallback market clock unavailable");
+            if (primaryUrl.equals(SYSTEM_JSON)) {
+                JSONObject data = new JSONObject(result);
+                if (data.optJSONObject("market") == null
+                        || !validSystemClock(data, System.currentTimeMillis()))
+                    throw new Exception("GitHub fallback market feed unavailable");
+            }
             return result;
         }
     }
