@@ -33,7 +33,10 @@ def export_archive(daily, day):
                 not isinstance(raw_price, (int, float)) or
                 not math.isfinite(raw_price) or raw_price <= 0):
             continue
-        quotes[code] = float(raw_price)
+        price = float(raw_price)
+        if code in quotes and quotes[code] != price:
+            raise ValueError("conflicting normalized official close code")
+        quotes[code] = price
     if len(quotes) < MIN_QUOTES:
         raise ValueError(f"官方收盤價覆蓋不足：{len(quotes)}/{MIN_QUOTES}")
     return {
