@@ -64,6 +64,11 @@ class BriefBuildTriggerTests(unittest.TestCase):
         workflow=Path('.github/workflows/jei-daily-brief.yml').read_text()
         callbacks=workflow.split('  workflow_run:',1)[1].split('  pull_request:',1)[0]
         self.assertIn('- Update JEI Market Feed',callbacks)
+        for event in ('push','schedule'):
+            edition,send=select_policy('workflow_run','','close','true','',NOW,
+                workflow_name='Update JEI Market Feed',workflow_event=event,
+                workflow_conclusion='success',workflow_branch='main')
+            self.assertFalse(send, 'Feed updates are build-only, even when scheduled')
 
 class BriefDispatchPolicyTests(unittest.TestCase):
     def select(self,**overrides):
