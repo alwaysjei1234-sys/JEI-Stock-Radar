@@ -113,6 +113,8 @@ class BackgroundBodyServer(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0]
         if path == '/slow.json':
             body = b'{"market":{},"source":"slow-primary","padding":"1234567890"}'
+        elif path.endswith('/update.json'):
+            body = '{"versionCode":43,"url":"apk","text":"台股"}'.encode()
         elif path == '/large':
             body = b'x' * 200
         else:
@@ -142,6 +144,7 @@ class BackgroundHttpBodyBudgetTests(unittest.TestCase):
         if 'private String readBody(' in source:
             bodies += '\n' + method(source, 'readBody', 'String')
         bodies += '\n' + method(source, 'getStaticFeed', 'String')
+        bodies += '\n' + method(source, 'validUpdateManifest', 'boolean')
         if 'private boolean validSystemClock(' in source:
             bodies += '\n' + method(source, 'validSystemClock', 'boolean')
             from test_android_risk_gate import method as static_method
@@ -167,6 +170,10 @@ public class BackgroundBodyHarness {
     final String text;
     JSONObject(String text){this.text=text;}
     boolean has(String key){return text.contains("\\\""+key+"\\\"");}
+    Object opt(String key){
+      if(!has(key))return null;
+      return key.equals("versionCode")?Integer.valueOf(43):"https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk";
+    }
     JSONObject optJSONObject(String key){return has(key)?this:null;}
     String optString(String key,String fallback){
       return key.equals("updated_at")?"2026-11-10 10:00":key.equals("data_date")?"2026-11-10":fallback;

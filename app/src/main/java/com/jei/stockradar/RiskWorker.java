@@ -288,6 +288,15 @@ public class RiskWorker extends Worker {
         } catch (Exception invalidClock) { return false; }
     }
 
+    private boolean validUpdateManifest(JSONObject data) {
+        Object version = data.opt("versionCode");
+        Object url = data.opt("url");
+        return (version instanceof Integer || version instanceof Long)
+                && ((Number) version).longValue() > 0
+                && ((Number) version).longValue() <= Integer.MAX_VALUE
+                && "https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk".equals(url);
+    }
+
     // Only static public JEI files may use GitHub Raw as a read-only failover.
     private String getStaticFeed(String primaryUrl) throws Exception {
         if (!primaryUrl.equals(SYSTEM_JSON) && !primaryUrl.equals(UPDATE_JSON))
@@ -298,7 +307,7 @@ public class RiskWorker extends Worker {
             if (primaryUrl.equals(SYSTEM_JSON) && (data.optJSONObject("market") == null
                     || !validSystemClock(data, System.currentTimeMillis())))
                 throw new Exception("market feed unavailable");
-            if (primaryUrl.equals(UPDATE_JSON) && !data.has("versionCode"))
+            if (primaryUrl.equals(UPDATE_JSON) && !validUpdateManifest(data))
                 throw new Exception("update feed unavailable");
             return result;
         } catch (Exception primaryFailure) {
@@ -311,6 +320,8 @@ public class RiskWorker extends Worker {
                         || !validSystemClock(data, System.currentTimeMillis()))
                     throw new Exception("GitHub fallback market feed unavailable");
             }
+            if (primaryUrl.equals(UPDATE_JSON) && !validUpdateManifest(new JSONObject(result)))
+                throw new Exception("GitHub fallback update feed unavailable");
             return result;
         }
     }
