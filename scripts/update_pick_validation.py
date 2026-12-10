@@ -97,6 +97,9 @@ def freeze_picks(feed, prices, date, origin="scheduled_close"):
             if not re.fullmatch(r"\d{4}", code) or code in seen:
                 continue
             price = quote(prices, code)
+            # JSON booleans must not become 0/1 strategy scores or prices.
+            if any(isinstance(row.get(key), bool) for key in ("price", "score")):
+                continue
             try:
                 shown = float(row.get("price"))
                 score = float(row.get("score"))
