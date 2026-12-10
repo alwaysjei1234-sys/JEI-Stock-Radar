@@ -1,4 +1,5 @@
 """Regression tests for full-market official paper close exports."""
+import json
 import unittest
 
 from scripts.export_official_closes import export_archive
@@ -45,6 +46,31 @@ class ExportOfficialCloseTests(unittest.TestCase):
         for day in ["", "2026-10-23x", "2026/10/22"]:
             with self.subTest(day=day), self.assertRaises(ValueError):
                 export_archive(self.daily, day)
+
+
+class NormalizedCloseIdentityTests(unittest.TestCase):
+    def payload(self, conflicting):
+        prices = {str(1000 + i): 100 for i in range(550)}
+        prices[' 1000 '] = 99 if conflicting else 100.0
+        return {'schema': 1, 'kind': 'official_daily_close',
+                'days': {'2026-12-10': prices}}
+
+    def test_conflicting_normalized_codes_are_rejected_in_both_orders(self):
+        for reverse in (False, True):
+            source = self.payload(True)
+            if reverse:
+                source['days']['2026-12-10'] = dict(reversed(list(
+                    source['days']['2026-12-10'].items())))
+            with self.subTest(reverse=reverse), self.assertRaisesRegex(ValueError, 'conflict'):
+                export_archive(source, '2026-12-10')
+
+    def test_equal_normalized_prices_deduplicate_without_mutating_source(self):
+        source = self.payload(False)
+        before = json.dumps(source)
+        result = export_archive(source, '2026-12-10')
+        self.assertEqual(result['coverage_count'], 550)
+        self.assertEqual(result['days']['2026-12-10']['1000'], 100.0)
+        self.assertEqual(json.dumps(source), before)
 
 
 if __name__ == "__main__":
