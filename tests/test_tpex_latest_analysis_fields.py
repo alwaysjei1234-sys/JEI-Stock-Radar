@@ -56,3 +56,41 @@ class TpexLatestAnalysisFieldsTests(unittest.TestCase):
         source[-1]['Date'] = '1151209'
         with self.assertRaisesRegex(RuntimeError, 'date mismatch'):
             u.parse_tpex_latest_snapshot(source, self.day)
+
+    def test_conflicting_duplicate_observations_are_rejected_in_either_order(self):
+        for field, value in [('Close', '99'), ('Change', '1'),
+                             ('TradingShares', '2'), ('CompanyName', 'Other')]:
+            source = self.snapshot()
+            source.append(dict(source[0], **{field: value}))
+            for ordered in (source, source[::-1]):
+                with self.subTest(field=field, reversed=ordered is not source):
+                    with self.assertRaisesRegex(RuntimeError, 'conflicting duplicate'):
+                        u.parse_tpex_latest_snapshot(ordered, self.day)
+
+    def test_identical_normalized_duplicates_preserve_unique_coverage(self):
+        source = self.snapshot()
+        source.append(dict(source[0], Close='42.50', TradingShares='1,000,000'))
+        rows = u.parse_tpex_latest_snapshot(source, self.day)
+        self.assertEqual(len(rows), 550)
+        self.assertEqual(sum(bool(u.stock_only(r)) for r in rows), 550)
+        short = source[:499] + [source[0]] * 100
+        with self.assertRaisesRegex(RuntimeError, 'coverage'):
+            u.parse_tpex_latest_snapshot(short, self.day)
+
+    def test_conflicting_fallback_cannot_replace_prior_verified_analysis(self):
+        source = self.snapshot()
+        source.append(dict(source[0], Close='99'))
+        previous = [{'date': '2026-12-09', 'market': 'TPEX',
+                     'code': '3000', 'close': 40, 'pct': 0}]
+        twse = [{'date': '20261210', 'market': 'TWSE',
+                 'code': str(1000 + i), 'close': 100, 'pct': 0} for i in range(550)]
+        diagnostics = {}
+        with patch.object(u, 'fetch_twse_daily', return_value=twse), \
+             patch.object(u, 'fetch_json_fast', side_effect=[
+                 TimeoutError('dated source unavailable'), {'aaData': []}, source]):
+            rows, day = u.fetch_latest_offhours_close(
+                previous, datetime(2026, 12, 10, 23, tzinfo=u.TZ),
+                '2026-12-09', diagnostics)
+        self.assertIsNone(day)
+        self.assertEqual(rows, previous)
+        self.assertEqual(diagnostics['failures'][0]['market'], 'TPEX')

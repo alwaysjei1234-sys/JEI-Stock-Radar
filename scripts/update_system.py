@@ -301,6 +301,8 @@ def parse_tpex_latest_snapshot(payload, date_obj):
                                 for key in ("TradingShares","TransactionAmount"))):
                     full["date"]=expected
                     record=full
+            if code in unique and unique[code]!=record:
+                raise RuntimeError("TPEx latest OpenAPI conflicting duplicate code")
             unique[code]=record
     if observed!={expected}:
         raise RuntimeError(f"TPEx latest OpenAPI date mismatch: expected={expected}; observed={sorted(observed)[:4]}")
