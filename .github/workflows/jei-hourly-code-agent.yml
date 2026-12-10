@@ -131,6 +131,8 @@ jobs:
           fi
           git apply --check "$patch"
           git apply "$patch"
+          # Include newly created paths in every diff-based validation below.
+          git add -N -- scripts tests remote tools
           git diff --check
           test -n "$(git diff --name-only)"
           while IFS= read -r file; do
