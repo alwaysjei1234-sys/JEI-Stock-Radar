@@ -47,9 +47,13 @@ public class BackgroundShapeHarness {
     final String shape;
     JSONObject(String raw){shape=raw;}
     Object opt(String key){return null;}
-    boolean has(String key){return !shape.equals("missing");}
-    JSONObject optJSONObject(String key){return shape.equals("object")?this:null;}
+    boolean has(String key){
+      return key.equals("market_data_as_of")?shape.endsWith("source-day"):!shape.equals("missing");
+    }
+    JSONObject optJSONObject(String key){return shape.equals("object")||shape.endsWith("source-day")?this:null;}
     String optString(String key,String fallback){
+      if(key.equals("market_data_as_of"))
+        return shape.equals("matching-source-day")?"2026-12-10":shape.equals("null-source-day")?fallback:shape.equals("empty-source-day")?"":"2026-12-09";
       return key.equals("updated_at")?"2026-12-10 10:00":key.equals("data_date")?"2026-12-10":fallback;
     }
   }
@@ -58,7 +62,8 @@ public class BackgroundShapeHarness {
   METHODS
   public static void main(String[] args)throws Exception{
     BackgroundShapeHarness h=new BackgroundShapeHarness();
-    for(String bad:new String[]{"missing","null","array","text","number","boolean"}){
+    for(String bad:new String[]{"missing","null","array","text","number","boolean",
+        "wrong-source-day","null-source-day","empty-source-day"}){
       h.calls=0;
       if(args[0].equals("primary")){
         h.primary=bad;h.backup="object";
@@ -73,7 +78,10 @@ public class BackgroundShapeHarness {
     h.primary="object";h.backup="null";h.calls=0;
     if(!h.getStaticFeed(SYSTEM_JSON).equals("object")||h.calls!=1)
       throw new AssertionError("Valid primary unexpectedly used backup");
-    System.out.println("PASS background market object "+args[0]+" rejection and valid primary");
+    h.primary="matching-source-day";h.calls=0;
+    if(!h.getStaticFeed(SYSTEM_JSON).equals(h.primary)||h.calls!=1)
+      throw new AssertionError("Matching explicit source day rejected");
+    System.out.println("PASS background market object/source-day "+args[0]+" rejection and valid primary");
   }
 }'''.replace('METHODS', bodies)
         with tempfile.TemporaryDirectory() as tmp:
@@ -173,7 +181,7 @@ public class BackgroundClockHarness {
     final String clock;
     JSONObject(String raw){clock=raw;}
     Object opt(String key){return key.equals("versionCode")?Integer.valueOf(43):"https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk";}
-    boolean has(String key){return true;}
+    boolean has(String key){return !key.equals("market_data_as_of");}
     JSONObject optJSONObject(String key){return this;}
     String optString(String key,String fallback){
       if(key.equals("updated_at")) return clock;
