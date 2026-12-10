@@ -165,7 +165,7 @@ public class BridgeQueueHarness {
             self.skipTest('Java compiler runtime is required (provided by Android CI)')
         source = (JAVA_DIR / 'MainActivity.java').read_text()
         bodies = '\n'.join(method(source, name, kind) for name, kind in
-                           [('validStatic', 'boolean'), ('getRemoteStatic', 'String')])
+                           [('validStatic', 'boolean'), ('publicationMillis', 'long'), ('getRemoteStatic', 'String')])
         # Fix only the wall clock; execute the actual source validation/fallback.
         bodies = bodies.replace('System.currentTimeMillis()', 'FIXED_NOW')
         harness = """
@@ -180,6 +180,7 @@ public class NativeFeedFallbackHarness {
   static final String GOOD="valid market feed", MISSING="missing update timestamp",
       WRONG_MARKET="non-object market", WRONG_DATE="invalid date", WRONG_STAMP="non-string timestamp", EMPTY_MARKET="empty market object";
   String primary, backup;
+  boolean offline;
   int calls;
 
   // Adapter for exactly the JSON shapes under test. No network or WebView.
@@ -204,6 +205,11 @@ public class NativeFeedFallbackHarness {
       put("data_date", content.equals(WRONG_DATE) ? "20261111" : "2026-11-11");
       if (content.equals(WRONG_SOURCE_DAY)) optJSONObject("market").put("market_data_as_of", "2026-11-10");
       if (!content.equals(MISSING)) put("updated_at", content.equals(WRONG_STAMP) ? 1 : "2026-11-11 23:31");
+      if(content.startsWith("live:")) {
+        optJSONObject("market").put("mode", "盤中即時");
+        put("data_date", "2026-12-04");
+        put("updated_at", content.substring(5));
+      }
       if(content.startsWith("clock:")) {
         put("data_date", "2026-12-04");
         put("updated_at", content.substring(6));
@@ -219,6 +225,7 @@ public class NativeFeedFallbackHarness {
 
   String httpGet(String url) {
     calls++;
+    if(offline && url.startsWith("https://raw.githubusercontent.com/")) throw new IllegalStateException("synthetic offline");
     if(url.startsWith(UPDATE_JSON+"?ts=")) return primary;
     if(url.startsWith("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/update?ts=")) return backup;
     if(url.startsWith(SYSTEM_JSON+"?ts=")) return primary;
@@ -234,6 +241,34 @@ public class NativeFeedFallbackHarness {
       h.primary=invalid; h.backup=GOOD; h.calls=0;
       if (!GOOD.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
         throw new AssertionError("Incomplete primary must use the repository backup: "+invalid);
+    }
+    // Cold-start has no previously displayed feed clock. An HTTP200 old close
+    // must still discover a newer repository publication without private I/O.
+    h.primary="clock:2026-12-04 16:59"; h.backup="clock:2026-12-04 18:50"; h.calls=0;
+    if(!h.backup.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
+      throw new AssertionError("Cold start retained old primary instead of newer backup; calls="+h.calls);
+    h.backup="live:2026-12-04 18:50"; h.calls=0;
+    if(!h.backup.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
+      throw new AssertionError("Newer non-close source must still reach WebView freshness guards");
+    String oldClose=h.primary;
+    h.primary="live:2026-12-04 16:00"; h.calls=0;
+    if(!h.primary.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=1)
+      throw new AssertionError("Close discovery must not alter intraday source policy");
+    h.primary=oldClose;
+    for(String retained : new String[]{"clock:2026-12-04 16:30", h.primary, MISSING,
+        "clock:2026-12-04 19:03", "clock:2026-12-04 99:99"}) {
+      h.backup=retained; h.calls=0;
+      if(!h.primary.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
+        throw new AssertionError("Invalid/equal/older backup replaced validated close: "+retained);
+    }
+    h.offline=true; h.calls=0;
+    if(!h.primary.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
+      throw new AssertionError("Offline backup discarded a valid close or retried");
+    h.offline=false;
+    for(String recent : new String[]{"clock:2026-12-04 18:00", "clock:2026-12-04 18:01"}) {
+      h.primary=recent; h.backup="clock:2026-12-04 18:50"; h.calls=0;
+      if(!recent.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=1)
+        throw new AssertionError("Close at or below one hour must avoid redundant probe");
     }
     String validClose="clock:2026-12-04 18:10";
     for(String invalid : new String[]{"clock:2026-12-04 19:03", "clock:2026-12-04 99:99",
@@ -262,8 +297,8 @@ public class NativeFeedFallbackHarness {
     try { h.getRemoteStatic(UPDATE_JSON); throw new AssertionError("Both invalid manifests must fail"); }
     catch(Exception e) { if(h.calls!=2 || !e.getMessage().contains("GitHub fallback")) throw e; }
     h.primary=GOOD; h.backup=MISSING; h.calls=0;
-    if (!GOOD.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=1)
-      throw new AssertionError("Valid primary should skip the backup");
+    if (!GOOD.equals(h.getRemoteStatic(SYSTEM_JSON)) || h.calls!=2)
+      throw new AssertionError("Old valid primary must survive an invalid backup");
     h.primary=WRONG_MARKET; h.backup=MISSING; h.calls=0;
     try { h.getRemoteStatic(SYSTEM_JSON); throw new AssertionError("Both invalid feeds must fail"); }
     catch (Exception e) { if (h.calls!=2 || !e.getMessage().contains("GitHub fallback")) throw e; }

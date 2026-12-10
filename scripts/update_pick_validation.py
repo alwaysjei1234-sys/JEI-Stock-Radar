@@ -49,6 +49,12 @@ def close_verified(feed, archive, date):
     market = feed.get("market") or {}
     if not isinstance(market, dict) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(date)):
         return False
+    # Legacy snapshots may omit these fields, but explicit live/read-only or
+    # no-new-pick gates cannot authorize either picks or a sealed empty session.
+    # Require JSON false exactly: null, strings and numeric zero are not proof.
+    if any(key in market and market[key] is not False
+           for key in ("live_valid", "historical_readonly", "no_new_picks")):
+        return False
     # Explicit provenance must agree with the signal date. Older snapshots
     # without these optional fields remain subject to all existing checks.
     if ("source_data_date" in feed and feed["source_data_date"] != date
@@ -91,6 +97,9 @@ def freeze_picks(feed, prices, date, origin="scheduled_close"):
             if not re.fullmatch(r"\d{4}", code) or code in seen:
                 continue
             price = quote(prices, code)
+            # JSON booleans must not become 0/1 strategy scores or prices.
+            if any(isinstance(row.get(key), bool) for key in ("price", "score")):
+                continue
             try:
                 shown = float(row.get("price"))
                 score = float(row.get("score"))

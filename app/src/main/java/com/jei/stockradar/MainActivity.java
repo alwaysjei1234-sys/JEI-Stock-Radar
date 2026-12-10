@@ -372,6 +372,22 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    private long publicationMillis(String content, boolean closeOnly) {
+        try {
+            JSONObject feed = new JSONObject(content);
+            JSONObject market = feed.optJSONObject("market");
+            Object mode = market == null ? null : market.opt("mode");
+            if (closeOnly && !"今日收盤".equals(mode) && !"最近收盤".equals(mode)) return -1;
+            Object value = feed.opt("updated_at");
+            if (!(value instanceof String)) return -1;
+            SimpleDateFormat clock = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            clock.setTimeZone(TimeZone.getTimeZone("Asia/Taipei"));
+            clock.setLenient(false);
+            Date stamp = clock.parse((String)value);
+            return stamp != null && clock.format(stamp).equals(value) ? stamp.getTime() : -1;
+        } catch (Exception ignored) { return -1; }
+    }
+
     private String getRemoteStatic(String primaryUrl) throws Exception {
         if (!primaryUrl.equals(REMOTE_UI) && !primaryUrl.equals(SYSTEM_JSON)
                 && !primaryUrl.equals(UPDATE_JSON) && !primaryUrl.equals(DAILY_JSON)
@@ -381,6 +397,18 @@ public class MainActivity extends Activity {
         try {
             String result = httpGet(primaryUrl + query);
             if (!validStatic(primaryUrl, result)) throw new Exception("Vercel returned non-JEI content");
+            // A cold WebView has no displayed clock to expose a stale deployment.
+            // Probe old close publications, without expiring valid close prices.
+            if (SYSTEM_JSON.equals(primaryUrl)) {
+                long primaryClock = publicationMillis(result, true);
+                if (primaryClock >= 0 && System.currentTimeMillis() - primaryClock > 3600000L) {
+                    try {
+                        String backup = httpGet("https://raw.githubusercontent.com/alwaysjei1234-sys/JEI-Stock-Radar/main/remote/system.json" + query);
+                        if (validStatic(primaryUrl, backup) && publicationMillis(backup, false) > primaryClock)
+                            return backup;
+                    } catch (Exception unavailable) { /* Retain the validated primary close. */ }
+                }
+            }
             return result;
         } catch (Exception primaryFailure) {
             String fileName = primaryUrl.substring(primaryUrl.lastIndexOf('/') + 1);

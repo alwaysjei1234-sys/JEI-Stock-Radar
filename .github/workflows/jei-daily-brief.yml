@@ -22,6 +22,7 @@ on:
       - 'scripts/publish_line_status.py'
       - 'tests/test_line_status.py'
       - 'scripts/build_daily_brief.py'
+      - 'tests/test_market_status_rollover.py'
       - 'tests/test_delayed_close_recovery.py'
       - 'scripts/send_line_brief.py'
       - 'scripts/strategy_health.py'
@@ -50,6 +51,7 @@ on:
       - 'tests/test_brief_dispatch_policy.py'
       - 'tests/test_line_outbox.py'
       - 'scripts/publish_line_status.py'
+      - 'tests/test_market_status_rollover.py'
       - 'tests/test_daily_brief.py'
       - 'tests/test_strategy_brief_integration.py'
       - 'scripts/strategy_health.py'
@@ -80,6 +82,8 @@ jobs:
           python-version: '3.12'
       - name: Test cross-module strategy quality in LINE and brief without sending
         run: python -m unittest discover -s tests -p 'test_strategy_brief_integration.py' -v
+      - name: Test offline closure rollover without sending or fetching
+        run: python -m unittest discover -s tests -p 'test_market_status_rollover.py' -v
       - name: Test previous-session archive recovery against delayed scheduled jobs
         run: python -m unittest discover -s tests -p 'test_delayed_close_recovery.py' -v
       - name: Verify brief dispatch policy, expiry and LINE idempotence
@@ -111,6 +115,7 @@ jobs:
           python-version: '3.12'
       - name: Test briefing and LINE safety
         run: |
+          python -m unittest discover -s tests -p 'test_market_status_rollover.py' -v
           python -m unittest discover -s tests -p 'test_daily_brief.py' -v
           python -m unittest discover -s tests -p 'test_delayed_close_recovery.py' -v
           python -m unittest discover -s tests -p 'test_strategy_brief_integration.py' -v
@@ -150,7 +155,7 @@ jobs:
             if [ "${{ steps.edition.outputs.send }}" = 'true' ]; then
               python -m scripts.line_outbox --edition "${{ steps.edition.outputs.name }}"
             fi
-            git add remote/brief.json
+            git add remote/brief.json remote/system.json
             if [ -f remote/line_outbox.json ]; then git add remote/line_outbox.json; fi
             if git diff --cached --quiet; then
               echo 'Brief unchanged'

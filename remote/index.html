@@ -1475,6 +1475,9 @@ function systemFeedCheckTime(feed){
 function systemFeedNeedsProbe(feed){
  const stamp=systemFeedCheckTime(feed),displayed=systemFeedCheckTime(system),now=Date.now();
  if(Number.isFinite(stamp)&&Number.isFinite(displayed)&&displayed<=now+120000&&stamp<displayed)return true;
+ // A cold start has no newer displayed baseline. Check an old close publication
+ // against the repository too; this is source discovery, not quote expiry.
+ if(['今日收盤','最近收盤'].includes(feed.market.mode))return now-stamp>60*60000;
  if(!['盤中即時','資料過期'].includes(feed.market.mode))return false;
  const age=now-stamp;
  return !Number.isFinite(stamp)||age>10*60000||age< -120000;
@@ -1564,7 +1567,7 @@ async function refreshSystem(){
    }else throw new Error('主來源與備援讀取失敗：'+(e.errors||[e]).map(x=>x.message).join('；'))
   }
   finally{clearTimeout(hedgeTimer);primaryRequest.cancel?.();backupRequest.cancel?.()}
-  saveCloseSnapshot(j);system=j;system.holdings=JEI_PRIVATE_APP?(system.holdings||{}):{};seedMarketFromSystem();renderSystem();showFeedStatus();$('sysStatus').textContent=(retainedStale?'主來源行情過期，備援尚無較新資料；保留資料（時間：':'JEI 資料已取得（資料時間：')+system.updated_at+'；不代表即時行情）'
+  saveCloseSnapshot(j);system=j;system.holdings=JEI_PRIVATE_APP?(system.holdings||{}):{};seedMarketFromSystem();renderSystem();showFeedStatus();$('sysStatus').textContent=(retainedStale?'主來源待核對，備援尚無較新資料；保留資料（時間：':'JEI 資料已取得（資料時間：')+system.updated_at+'；不代表即時行情）'
  }catch(e){$('sysStatus').textContent=(system.market?.historical_readonly?'更新失敗，保留 '+system.data_date+' 收盤歷史參考｜':'JEI feed 更新失敗，畫面可能是舊資料｜')+e.message;$('netDot').classList.add('off');$('netText').textContent='資料更新失敗・請勿視為即時行情'}
  finally{systemFetchPending=false}
 }

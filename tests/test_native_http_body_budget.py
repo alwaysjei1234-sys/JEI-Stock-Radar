@@ -69,6 +69,7 @@ public class NativeHttpBodyHarness {
     UPDATE_JSON="update", DAILY_JSON="daily", PERFORMANCE_JSON="performance",
     CASH_UI="cash", PAPER_UI="paper";
   boolean validStatic(String url,String body){return body.contains("JEI_REMOTE_UI_V3");}
+  long publicationMillis(String body,boolean closeOnly){throw new AssertionError("UI must not inspect feed clocks");}
   METHODS
   public static void main(String[] args) throws Exception {
     NativeHttpBodyHarness h=new NativeHttpBodyHarness();
