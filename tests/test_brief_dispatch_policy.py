@@ -7,6 +7,69 @@ TZ=ZoneInfo('Asia/Taipei')
 NOW=datetime(2026,11,5,19,6,tzinfo=TZ)
 MESSAGE='verify(line): dispatch 2026-11-05 close with immutable outbox'
 
+class BriefBuildTriggerTests(unittest.TestCase):
+    def build_allowed(self, **overrides):
+        """Evaluate the actual job expression, with inert event values only."""
+        from pathlib import Path
+        workflow=Path('.github/workflows/jei-daily-brief.yml').read_text()
+        job=workflow.split('  generate:',1)[1]
+        expression=' '.join(job.split('    if: >-',1)[1].split('    runs-on:',1)[0].split())
+        context={
+            'github.event_name':'workflow_run',
+            'github.event.workflow_run.event':'push',
+            'github.event.workflow_run.head_branch':'main',
+            'github.event.workflow_run.head_repository.full_name':'trusted/repo',
+            'github.event.workflow_run.conclusion':'success',
+            'github.repository':'trusted/repo',
+        }
+        context.update(overrides)
+        for key in sorted(context,key=len,reverse=True):
+            expression=expression.replace(key,repr(context[key]))
+        expression=expression.replace('&&',' and ').replace('||',' or ')
+        return bool(eval(expression,{'__builtins__':{}},{}))
+
+    def test_verified_main_push_completion_rebuilds_without_line(self):
+        self.assertTrue(self.build_allowed(), 'Verified main recovery must refresh the public brief')
+        for source in ('JEI Research Engine Tests','JEI Stalled Market Feed Recovery',
+                       'JEI Compute Provenance Audit (GitHub Actions)','Update JEI Market Feed'):
+            with self.subTest(source=source):
+                for clock in (NOW.replace(hour=9), NOW.replace(hour=21)):
+                    edition,send=select_policy('workflow_run','','close','true','',clock,
+                        workflow_name=source,workflow_event='push',
+                        workflow_conclusion='success',workflow_branch='main')
+                    self.assertFalse(send, 'Public rebuild must not authorize a LINE push')
+
+    def test_build_rejects_pr_chains_failed_and_foreign_completions(self):
+        for overrides in (
+            {'github.event_name':'pull_request'},
+            {'github.event.workflow_run.event':'pull_request'},
+            {'github.event.workflow_run.event':'workflow_run'},
+            {'github.event.workflow_run.event':'workflow_dispatch'},
+            {'github.event.workflow_run.head_branch':'feature/unsafe'},
+            {'github.event.workflow_run.head_repository.full_name':'foreign/repo'},
+            {'github.event.workflow_run.conclusion':'failure'},
+            {'github.event.workflow_run.conclusion':'cancelled'},
+        ):
+            with self.subTest(overrides=overrides):
+                self.assertFalse(self.build_allowed(**overrides))
+
+    def test_existing_scheduled_and_explicit_build_entries_remain_available(self):
+        self.assertTrue(self.build_allowed(**{'github.event.workflow_run.event':'schedule'}))
+        for event in ('push','schedule','workflow_dispatch'):
+            with self.subTest(event=event):
+                self.assertTrue(self.build_allowed(**{'github.event_name':event}))
+
+    def test_feed_updater_completion_is_subscribed(self):
+        from pathlib import Path
+        workflow=Path('.github/workflows/jei-daily-brief.yml').read_text()
+        callbacks=workflow.split('  workflow_run:',1)[1].split('  pull_request:',1)[0]
+        self.assertIn('- Update JEI Market Feed',callbacks)
+        for event in ('push','schedule'):
+            edition,send=select_policy('workflow_run','','close','true','',NOW,
+                workflow_name='Update JEI Market Feed',workflow_event=event,
+                workflow_conclusion='success',workflow_branch='main')
+            self.assertFalse(send, 'Feed updates are build-only, even when scheduled')
+
 class BriefDispatchPolicyTests(unittest.TestCase):
     def select(self,**overrides):
         args=dict(event='push',schedule='',selected='',manual_send='false',head_message='',now=NOW)

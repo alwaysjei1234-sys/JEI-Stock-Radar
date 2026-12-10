@@ -16,6 +16,7 @@ on:
       - JEI Research Engine Tests
       - JEI Stalled Market Feed Recovery
       - JEI Compute Provenance Audit (GitHub Actions)
+      - Update JEI Market Feed
     types: [completed]
   pull_request:
     paths:
@@ -93,13 +94,14 @@ jobs:
           python -m unittest discover -s tests -p 'test_line_policy_receipt.py' -v
           python -m unittest discover -s tests -p 'test_line_outbox.py' -v
   generate:
-    # Reject PR/failed/chained callbacks; push builds stay non-sending by policy.
-    # Only same-repository scheduled main completions may dispatch LINE; neither untrusted code nor
-    # an unrelated workflow completion may initiate an actual LINE push.
+    # Trusted main push completions may rebuild public data after feed recovery.
+    # Python dispatch policy still permits automatic LINE only for the existing
+    # scheduled sources/windows. PR, failed, foreign and chained callbacks stay blocked.
     if: >-
       github.event_name != 'pull_request' &&
       (github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.event == 'schedule' &&
+      ((github.event.workflow_run.event == 'schedule' ||
+        github.event.workflow_run.event == 'push') &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.conclusion == 'success'))
