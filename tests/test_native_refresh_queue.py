@@ -31,7 +31,7 @@ class NativeRefreshQueueTests(unittest.TestCase):
             self.skipTest('Java runtime required; provided by Android CI')
         source = (JAVA_DIR / 'RiskWorker.java').read_text()
         from test_android_risk_gate import method as static_method
-        bodies = '\n'.join((method(source, 'getStaticFeed', 'String'),
+        bodies = '\n'.join((method(source, 'getStaticFeed', 'String'), method(source, 'validUpdateManifest', 'boolean'),
             method(source, 'validSystemClock', 'boolean'),
             static_method(source, 'private static SimpleDateFormat taipeiParser(')))
         bodies = bodies.replace('System.currentTimeMillis()', 'NOW')
@@ -46,6 +46,7 @@ public class BackgroundShapeHarness {
   static class JSONObject {
     final String shape;
     JSONObject(String raw){shape=raw;}
+    Object opt(String key){return null;}
     boolean has(String key){return !shape.equals("missing");}
     JSONObject optJSONObject(String key){return shape.equals("object")?this:null;}
     String optString(String key,String fallback){
@@ -83,6 +84,68 @@ public class BackgroundShapeHarness {
             self.assertEqual(result.returncode, 0, result.stderr)
             print(result.stdout.strip())
 
+    def test_background_update_manifest_validation_and_fallback(self):
+        java = shutil.which('java')
+        if not java:
+            self.skipTest('Java runtime required')
+        source = (JAVA_DIR / 'RiskWorker.java').read_text()
+        bodies = method(source, 'getStaticFeed', 'String')
+        if 'private boolean validUpdateManifest(' in source:
+            bodies += '\n' + method(source, 'validUpdateManifest', 'boolean')
+        harness = r'''import java.util.*;
+public class BackgroundUpdateHarness {
+  static final String SYSTEM_JSON="system", UPDATE_JSON="update";
+  static class JSONObject extends HashMap<String,Object> {
+    JSONObject(String raw){
+      put("versionCode",43);put("url","https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk");
+      switch(raw){
+        case "missing":remove("versionCode");break;
+        case "null":put("versionCode",null);break;
+        case "string":put("versionCode","43");break;
+        case "boolean":put("versionCode",true);break;
+        case "fraction":put("versionCode",43.5);break;
+        case "zero":put("versionCode",0);break;
+        case "negative":put("versionCode",-1);break;
+        case "overflow":put("versionCode",2147483648L);break;
+        case "url":put("url","https://example.com/other.apk");break;
+        case "null-url":put("url",null);break;
+        case "long":put("versionCode",43L);break;
+      }
+    }
+    boolean has(String k){return containsKey(k);}
+    Object opt(String k){return get(k);}
+    JSONObject optJSONObject(String k){return this;}
+  }
+  String primary,backup;int calls;
+  String get(String url){calls++;return url.startsWith("https://raw.")?backup:primary;}
+  boolean validSystemClock(JSONObject j,long now){return true;}
+  METHODS
+  public static void main(String[] args)throws Exception{
+    BackgroundUpdateHarness h=new BackgroundUpdateHarness();
+    for(String bad:new String[]{"missing","null","string","boolean","fraction","zero","negative","overflow","url","null-url"}){
+      h.primary=bad;h.backup="valid";h.calls=0;
+      if(!"valid".equals(h.getStaticFeed(UPDATE_JSON))||h.calls!=2)
+        throw new AssertionError("Invalid primary suppressed backup: "+bad);
+      h.primary="missing";h.backup=bad;h.calls=0;
+      try{h.getStaticFeed(UPDATE_JSON);throw new AssertionError("Invalid backup accepted: "+bad);}
+      catch(Exception expected){if(h.calls!=2)throw expected;}
+    }
+    for(String valid:new String[]{"valid","long"}){
+      h.primary=valid;h.backup="null";h.calls=0;
+      if(!valid.equals(h.getStaticFeed(UPDATE_JSON))||h.calls!=1)
+        throw new AssertionError("Valid primary not retained");
+    }
+    System.out.println("PASS background update: invalid primary fallback, invalid backup rejection, valid int/long retained");
+  }
+}'''.replace('METHODS', bodies)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'BackgroundUpdateHarness.java'
+            path.write_text(harness)
+            result = subprocess.run([java, str(path)], capture_output=True,
+                                    text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            print(result.stdout.strip())
+
     def test_background_invalid_primary_market_object_uses_backup(self):
         self._run_background_market_shape('primary')
 
@@ -94,7 +157,7 @@ public class BackgroundShapeHarness {
         if not java:
             self.skipTest('Java compiler runtime required; provided by Android CI')
         source = (JAVA_DIR / 'RiskWorker.java').read_text()
-        bodies = method(source, 'getStaticFeed', 'String')
+        bodies = method(source, 'getStaticFeed', 'String') + '\n' + method(source, 'validUpdateManifest', 'boolean')
         if 'private boolean validSystemClock(' in source:
             bodies += '\n' + method(source, 'validSystemClock', 'boolean')
             from test_android_risk_gate import method as static_method
@@ -109,6 +172,7 @@ public class BackgroundClockHarness {
   static class JSONObject {
     final String clock;
     JSONObject(String raw){clock=raw;}
+    Object opt(String key){return key.equals("versionCode")?Integer.valueOf(43):"https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk";}
     boolean has(String key){return true;}
     JSONObject optJSONObject(String key){return this;}
     String optString(String key,String fallback){
