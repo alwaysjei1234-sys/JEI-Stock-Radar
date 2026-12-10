@@ -1,6 +1,9 @@
 """Static safety checks for the opt-in hourly JEI code agent."""
 from pathlib import Path
 import unittest
+import os
+import subprocess
+import tempfile
 
 WORKFLOW = Path(".github/workflows/jei-hourly-code-agent.yml")
 PROMPT = Path(".github/jei/hourly-coding-task.md")
@@ -57,6 +60,49 @@ class HourlyCodeAgentWorkflowTests(unittest.TestCase):
                          "Never delete source files"):
             self.assertIn(fragment, self.prompt)
         self.assertNotIn("OPENAI_API_KEY", self.prompt)
+
+
+class GeneratedPatchValidationTests(unittest.TestCase):
+    def validate(self, new_path, modify_existing):
+        workflow = WORKFLOW.read_text()
+        section = workflow.split('      - name: Reject unsafe paths, binary patches, deletion and invalid diffs', 1)[1]
+        script = section.split('        run: |\n', 1)[1].split('      - uses:', 1)[0]
+        script = '\n'.join(line[10:] for line in script.splitlines())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.run(['git', *args], cwd=root, check=True,
+                                      capture_output=True, text=True).stdout
+            git('init', '-q')
+            for folder in ('scripts', 'tests', 'remote', 'tools'):
+                (root / folder).mkdir()
+                (root / folder / 'baseline.py').write_text('value = 1\n')
+            git('add', '.')
+            git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base')
+            if modify_existing:
+                (root / 'scripts/baseline.py').write_text('value = 2\n')
+            (root / new_path).write_text('value = 3\n')
+            git('add', '-N', '--', 'scripts', 'tests', 'remote', 'tools')
+            patch = git('diff', '--binary', 'HEAD', '--', 'scripts', 'tests', 'remote', 'tools')
+            git('reset', '--hard', 'HEAD')
+            git('clean', '-fd')
+            (root / 'jei-proposal.patch').write_text(patch)
+            return subprocess.run(['bash', '-c', script], cwd=root,
+                                  env={'PATH': os.environ['PATH'], 'RUNNER_TEMP': tmp},
+                                  capture_output=True, text=True)
+
+    def test_new_disallowed_file_with_existing_edit_is_rejected(self):
+        result = self.validate('tools/unreviewed.sh', True)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Unsafe generated file: tools/unreviewed.sh', result.stderr)
+
+    def test_new_allowed_source_only_patch_is_visible(self):
+        result = self.validate('tools/new_check.py', False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_new_allowed_source_with_existing_edit_is_visible(self):
+        result = self.validate('tools/new_check.py', True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
