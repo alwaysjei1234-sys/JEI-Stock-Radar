@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -15,6 +17,53 @@ def feed(day="2026-11-16", time="08:55"):
 
 
 class MarketFeedWatchdogTests(unittest.TestCase):
+    def callback_allowed(self, source='JEI Daily Brief and Optional LINE', **changes):
+        workflow=(Path(__file__).resolve().parents[1]/'.github/workflows/recover-stale-market-feed.yml').read_text()
+        callbacks=workflow.split('  workflow_run:',1)[1].split('  workflow_dispatch:',1)[0]
+        sources=json.loads(callbacks.split('    workflows:',1)[1].splitlines()[0].strip())
+        if source not in sources:return False
+        job=workflow.split('  recover:',1)[1]
+        expression=' '.join(job.split('    if: >-',1)[1].split('    # Only an eligible',1)[0].split())
+        context={'github.event_name':'workflow_run',
+                 'github.event.workflow_run.name':source,
+                 'github.event.workflow_run.conclusion':'success',
+                 'github.event.workflow_run.head_branch':'main',
+                 'github.event.workflow_run.head_repository.full_name':'trusted/repo',
+                 'github.event.workflow_run.event':'schedule',
+                 'github.repository':'trusted/repo'}
+        context.update(changes)
+        for key in sorted(context,key=len,reverse=True):expression=expression.replace(key,repr(context[key]))
+        return bool(eval(expression.replace('&&',' and ').replace('||',' or '),{'__builtins__':{}},{}))
+
+    def test_scheduled_brief_completion_can_wake_real_noon_stall(self):
+        # Replay the observed 12/11 12:18 scheduled brief + 09:03 feed.
+        stalled=feed('2026-12-11','09:03')
+        self.assertTrue(self.callback_allowed())
+        self.assertEqual(assess(stalled,datetime(2026,12,11,12,18,tzinfo=TZ)),
+                         (True,'feed_check_stalled_195m'))
+        self.assertFalse(assess(feed('2026-12-11','12:15'),
+                               datetime(2026,12,11,12,18,tzinfo=TZ))[0])
+
+    def test_brief_callback_cannot_loop_or_accept_untrusted_origin(self):
+        for change in ({'github.event.workflow_run.event':'workflow_run'},
+                       {'github.event.workflow_run.event':'push'},
+                       {'github.event.workflow_run.event':'workflow_dispatch'},
+                       {'github.event.workflow_run.event':'pull_request'},
+                       {'github.event.workflow_run.conclusion':'failure'},
+                       {'github.event.workflow_run.conclusion':'cancelled'},
+                       {'github.event.workflow_run.head_branch':'feature'},
+                       {'github.event.workflow_run.head_repository.full_name':'foreign/repo'},
+                       {'github.event_name':'pull_request'}):
+            with self.subTest(change=change):self.assertFalse(self.callback_allowed(**change))
+        self.assertFalse(self.callback_allowed('Unrelated workflow'))
+
+    def test_existing_research_push_and_audit_schedule_callbacks_remain(self):
+        self.assertTrue(self.callback_allowed('JEI Research Engine Tests',
+                        **{'github.event.workflow_run.event':'push'}))
+        self.assertTrue(self.callback_allowed('JEI Compute Provenance Audit (GitHub Actions)'))
+        self.assertFalse(self.callback_allowed('JEI Compute Provenance Audit (GitHub Actions)',
+                         **{'github.event.workflow_run.event':'push'}))
+
     def test_previous_day_monitor_triggers_without_claiming_live(self):
         expected, reason=assess(feed("2026-11-13","23:47"),NOW)
         self.assertTrue(expected)
