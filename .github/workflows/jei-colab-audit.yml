@@ -23,6 +23,7 @@ on:
       - 'tools/jei_audit_manifest.py'
       - 'tests/test_jei_audit_manifest.py'
       - 'tests/test_jei_actions_audit.py'
+      - 'tests/test_colab_audit_fallback.py'
       - 'tools/jei_performance_quality.py'
       - 'tests/test_jei_performance_quality.py'
       - 'tools/jei_compute_provenance.py'
@@ -48,6 +49,12 @@ on:
       - 'tools/jei_resumable_observed.py'
       - 'tests/test_jei_resumable_observed.py'
       - '.github/workflows/jei-colab-audit.yml'
+  # Reuse an independent existing clock if GitHub delays the audit cron.
+  # Only its original scheduled main run is trusted, never callback chains.
+  workflow_run:
+    workflows:
+      - JEI Daily Brief and Optional LINE
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '37 * * * *'
@@ -55,6 +62,14 @@ permissions:
   contents: read
 jobs:
   audit:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.ref == 'refs/heads/main' &&
+       github.event.workflow_run.name == 'JEI Daily Brief and Optional LINE' &&
+       github.event.workflow_run.event == 'schedule' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -65,6 +80,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Verify audit completion fallback guard
+        run: python -m unittest discover -s tests -p 'test_colab_audit_fallback.py' -v
       - name: Verify audit logic
         run: python -m unittest discover -s tests -p 'test_jei_actions_audit.py' -v
       - name: Verify pick quality classifications
@@ -214,7 +231,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_pick*.py' -v
 
   publish_coordination:
-    # Scheduled audits, main pushes and manual main dispatches publish queued Colab
+    # Scheduled audits, trusted completion fallbacks, main pushes and manual
+    # main dispatches publish queued Colab
     # tasks. Otherwise a new task lives only in an Actions artifact until
     # GitHub eventually schedules a run (which may be delayed/skipped).
     # Branch-scoped push guard and the paths-ignore rule above prevent
@@ -224,7 +242,13 @@ jobs:
       always() && !cancelled() && needs.audit.outputs.coordination_ready == 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'schedule' || github.event_name == 'push' ||
-       github.event_name == 'workflow_dispatch')
+       github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.name == 'JEI Daily Brief and Optional LINE' &&
+        github.event.workflow_run.event == 'schedule' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
