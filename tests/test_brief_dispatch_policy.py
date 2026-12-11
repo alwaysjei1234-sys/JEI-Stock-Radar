@@ -17,6 +17,7 @@ class BriefBuildTriggerTests(unittest.TestCase):
         context={
             'github.event_name':'workflow_run',
             'github.event.workflow_run.event':'push',
+            'github.event.workflow_run.name':'JEI Research Engine Tests',
             'github.event.workflow_run.head_branch':'main',
             'github.event.workflow_run.head_repository.full_name':'trusted/repo',
             'github.event.workflow_run.conclusion':'success',
@@ -27,6 +28,44 @@ class BriefBuildTriggerTests(unittest.TestCase):
             expression=expression.replace(key,repr(context[key]))
         expression=expression.replace('&&',' and ').replace('||',' or ')
         return bool(eval(expression,{'__builtins__':{}},{}))
+
+    def test_chained_recovery_refreshes_pending_close_without_authorizing_line(self):
+        # Actual 12/11 recovery 48760935223 was workflow_run, main, success.
+        origin={'github.event.workflow_run.event':'workflow_run',
+                'github.event.workflow_run.name':'JEI Stalled Market Feed Recovery'}
+        self.assertTrue(self.build_allowed(**origin),
+                        'Completed trusted recovery must rebuild the pending public brief')
+        from scripts import build_daily_brief as brief
+        clock=datetime(2026,12,11,19,3,tzinfo=TZ)
+        feed={'data_date':'2026-12-11','updated_at':'2026-12-11 18:09',
+              'risk':{'as_of':'2026-12-11'},
+              'market':{'mode':'盤中即時','stale':False,'close_count':1951,
+                        'market_data_as_of':'2026-12-11'}}
+        self.assertEqual(brief.generate('close',clock,feed,{})['status'],'pending')
+        feed['market']['mode']='今日收盤'
+        self.assertEqual(brief.generate('close',clock,feed,{})['status'],'ready')
+        for hour in (9,19):
+            self.assertFalse(select_policy('workflow_run','','close','true','',
+                clock.replace(hour=hour),workflow_name=origin['github.event.workflow_run.name'],
+                workflow_event='workflow_run',workflow_conclusion='success',
+                workflow_branch='main')[1], 'Build-only recovery must not send LINE')
+
+    def test_chained_recovery_requires_exact_source_and_trusted_provenance(self):
+        origin={'github.event.workflow_run.event':'workflow_run',
+                'github.event.workflow_run.name':'JEI Stalled Market Feed Recovery'}
+        for change in ({'github.event.workflow_run.name':name} for name in (
+                'JEI Research Engine Tests','JEI Compute Provenance Audit (GitHub Actions)',
+                'JEI Daily Brief and Optional LINE','Unrelated workflow')):
+            self.assertFalse(self.build_allowed(**{**origin,**change}))
+        for change in ({'github.event.workflow_run.conclusion':'failure'},
+                       {'github.event.workflow_run.conclusion':'cancelled'},
+                       {'github.event.workflow_run.head_branch':'feature'},
+                       {'github.event.workflow_run.head_repository.full_name':'foreign/repo'},
+                       {'github.event.workflow_run.event':'pull_request'},
+                       {'github.event.workflow_run.event':'workflow_dispatch'},
+                       {'github.event_name':'pull_request'}):
+            with self.subTest(change=change):
+                self.assertFalse(self.build_allowed(**{**origin,**change}))
 
     def test_verified_main_push_completion_rebuilds_without_line(self):
         self.assertTrue(self.build_allowed(), 'Verified main recovery must refresh the public brief')
