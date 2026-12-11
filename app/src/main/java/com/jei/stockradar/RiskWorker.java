@@ -281,6 +281,10 @@ public class RiskWorker extends Worker {
         if (!updated.matches("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")
                 || !updated.substring(0, 10).equals(data.optString("data_date", ""))) return false;
         JSONObject market = data.optJSONObject("market");
+        // Reject malformed session metadata before selecting this source,
+        // so it cannot hide a valid repository backup behind the alert gate.
+        Object mode = market == null ? null : market.opt("mode");
+        if (!(mode instanceof String) || ((String) mode).trim().isEmpty()) return false;
         if (market != null && market.has("market_data_as_of")
                 && !data.optString("data_date", "").equals(market.optString("market_data_as_of", "")))
             return false;

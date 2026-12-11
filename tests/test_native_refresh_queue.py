@@ -46,11 +46,21 @@ public class BackgroundShapeHarness {
   static class JSONObject {
     final String shape;
     JSONObject(String raw){shape=raw;}
-    Object opt(String key){return null;}
+    Object opt(String key){
+      if(!key.equals("mode"))return null;
+      switch(shape){
+        case "missing-mode":case "null-mode":return null;
+        case "empty-mode":return "";
+        case "blank-mode":return "   ";
+        case "number-mode":return 123;
+        case "boolean-mode":return true;
+        default:return "盤中即時";
+      }
+    }
     boolean has(String key){
       return key.equals("market_data_as_of")?shape.endsWith("source-day"):!shape.equals("missing");
     }
-    JSONObject optJSONObject(String key){return shape.equals("object")||shape.endsWith("source-day")?this:null;}
+    JSONObject optJSONObject(String key){return shape.equals("object")||shape.endsWith("source-day")||shape.endsWith("-mode")?this:null;}
     String optString(String key,String fallback){
       if(key.equals("market_data_as_of"))
         return shape.equals("matching-source-day")?"2026-12-10":shape.equals("null-source-day")?fallback:shape.equals("empty-source-day")?"":"2026-12-09";
@@ -63,7 +73,8 @@ public class BackgroundShapeHarness {
   public static void main(String[] args)throws Exception{
     BackgroundShapeHarness h=new BackgroundShapeHarness();
     for(String bad:new String[]{"missing","null","array","text","number","boolean",
-        "wrong-source-day","null-source-day","empty-source-day"}){
+        "wrong-source-day","null-source-day","empty-source-day",
+        "missing-mode","null-mode","empty-mode","blank-mode","number-mode","boolean-mode"}){
       h.calls=0;
       if(args[0].equals("primary")){
         h.primary=bad;h.backup="object";
@@ -180,7 +191,7 @@ public class BackgroundClockHarness {
   static class JSONObject {
     final String clock;
     JSONObject(String raw){clock=raw;}
-    Object opt(String key){return key.equals("versionCode")?Integer.valueOf(43):"https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk";}
+    Object opt(String key){return key.equals("mode")?"今日收盤":key.equals("versionCode")?Integer.valueOf(43):"https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk";}
     boolean has(String key){return !key.equals("market_data_as_of");}
     JSONObject optJSONObject(String key){return this;}
     String optString(String key,String fallback){
