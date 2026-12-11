@@ -12,6 +12,11 @@ on:
       - 'tests/fixtures/working_capital.json'
       - 'tests/fixtures/daily_news_watch.json'
       - 'remote/index.html'
+      - 'remote/research-cockpit.html'
+      - 'api/live-quote.js'
+      - 'api/market-pulse.js'
+      - 'api/official-close.js'
+      - 'tests/research_cockpit_browser.cjs'
       - 'remote/cash.html'
       - 'remote/paper.html'
       - 'remote/holding-health.html'
@@ -39,6 +44,11 @@ on:
       - 'tests/fixtures/working_capital.json'
       - 'tests/fixtures/daily_news_watch.json'
       - 'remote/index.html'
+      - 'remote/research-cockpit.html'
+      - 'api/live-quote.js'
+      - 'api/market-pulse.js'
+      - 'api/official-close.js'
+      - 'tests/research_cockpit_browser.cjs'
       - 'remote/cash.html'
       - 'remote/paper.html'
       - 'remote/holding-health.html'
@@ -80,3 +90,5 @@ jobs:
         run: node tests/corporate_action_browser.cjs
       - name: Verify private research calculations
         run: node tests/holding_research.test.cjs
+      - name: Verify research cockpit desktop/mobile and data freshness
+        run: node tests/research_cockpit_browser.cjs
