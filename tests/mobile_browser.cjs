@@ -89,9 +89,10 @@ async function verifyOfficialCloseRecovery(browser,base){
  try{
   const p=await context.newPage();
   const source=JSON.parse(await fs.readFile(path.join(ROOT,'remote/system.json'),'utf8'));
-  const stamp=new Date(source.updated_at.replace(' ','T')+':00+08:00');
+  // This fixture is a verified close, independent of the committed intraday snapshot clock.
+  const stamp=new Date(source.data_date+'T16:00:00+08:00');
   const at=minutes=>new Date(stamp.getTime()+(minutes+480)*60000).toISOString().slice(0,16).replace('T',' ');
-  const close={...source,market:{...source.market,mode:'今日收盤',stale:false}};
+  const close={...source,updated_at:at(0),market:{...source.market,mode:'今日收盤',stale:false}};
   let primary={...close,updated_at:at(-120)},backup=close,requests=0,failed=false;
   await p.clock.setFixedTime(new Date(stamp.getTime()+60*60000));
   await p.route('https://**',route=>route.abort());
@@ -103,6 +104,7 @@ async function verifyOfficialCloseRecovery(browser,base){
   await p.waitForFunction(()=>/已取得/.test(document.querySelector('#sysStatus').textContent));
   assert.equal(await p.evaluate(()=>system.updated_at),close.updated_at,'cold start must select newer backup over an hour-old official-close primary');
   assert.equal(requests,1,'cold-start close probe performs one repository read');
+  assert.equal(await p.evaluate(()=>isRecentCloseObservation()),true,'official-close fixture must satisfy actual post-close timestamp gate');
   const saved=await p.evaluate(()=>localStorage.getItem(CLOSE_CACHE_KEY)),before=requests;
   primary={...close,updated_at:at(-20)};backup={...close,updated_at:at(-1)};
   await p.evaluate(()=>refreshSystem());
