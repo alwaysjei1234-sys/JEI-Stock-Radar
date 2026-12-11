@@ -13,9 +13,10 @@ on:
     - cron: '4,19,34,49 1-11 * * 1-5'
   workflow_run:
     # Independent hourly audit also ran while the 5-min feed schedule stalled.
-    # This gives the existing stale-data watchdog a second upstream clock;
-    # non-scheduled and non-main completions remain filtered at job level.
-    workflows: ["JEI Research Engine Tests", "JEI Compute Provenance Audit (GitHub Actions)"]
+    # Scheduled briefs also continued while feed/audit schedules stalled.
+    # Only their schedule events qualify below; recovery->brief callbacks
+    # cannot create a feedback loop or change the existing dispatch policy.
+    workflows: ["JEI Research Engine Tests", "JEI Compute Provenance Audit (GitHub Actions)", "JEI Daily Brief and Optional LINE"]
     types: [completed]
   workflow_dispatch:
   pull_request:
