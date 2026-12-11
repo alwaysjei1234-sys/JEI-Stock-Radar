@@ -80,7 +80,7 @@ class BriefTests(unittest.TestCase):
             def __init__(self, error): self.error = error
             def __enter__(self): return self
             def __exit__(self, *args): self.closed = True
-            def read(self): raise self.error
+            def read(self, size=-1): raise self.error
 
         for error in (http.client.IncompleteRead(b"DO_NOT_PUBLISH_PARTIAL_BODY", 20),
                       http.client.BadStatusLine("DO_NOT_PUBLISH_PARTIAL_BODY"),
