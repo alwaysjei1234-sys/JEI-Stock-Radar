@@ -7,6 +7,7 @@ import http.client
 import json
 import math
 import re
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -14,6 +15,12 @@ from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+try:
+    from scripts.update_free_research import read_public_body
+except ModuleNotFoundError as exc:
+    if exc.name != "scripts":
+        raise
+    from update_free_research import read_public_body
 try:
     from scripts.market_sessions import closure_reason, next_expected_session
 except ModuleNotFoundError as exc:
@@ -41,11 +48,14 @@ GLOBAL_SYMBOLS=(
     ("CL=F","WTI 原油"),("DX-Y.NYB","美元指數"),("USDTWD=X","美元／新台幣"),
     ("^N225","日經 225"),("^KS11","韓國綜合"),
 )
+BRIEF_HTTP_SECONDS=12
+BRIEF_MAX_BYTES=16 * 1024 * 1024
 
 def get_url(url):
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 JEI-Stock-Radar/1.0"})
-    with urllib.request.urlopen(req,timeout=12) as res:
-        return res.read().decode("utf-8","replace")
+    deadline=time.monotonic()+BRIEF_HTTP_SECONDS
+    with urllib.request.urlopen(req,timeout=BRIEF_HTTP_SECONDS) as res:
+        return read_public_body(res,deadline,max_bytes=BRIEF_MAX_BYTES).decode("utf-8","replace")
 
 def clean(s,n=180):
     return re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]*>"," ",str(s or "")))).strip()[:n]
@@ -199,7 +209,7 @@ def fetch_news(now):
                 headlines.setdefault(title,{"title":title,"url":link,
                    "source":clean(source.text if source is not None else "Google News",50),
                    "published_at":ts.strftime("%Y-%m-%d %H:%M")})
-        except (OSError,http.client.HTTPException,ET.ParseError): continue
+        except (OSError,http.client.HTTPException,ET.ParseError,ValueError): continue
     return list(headlines.values())[:6]
 
 def market_blocks(feed):
