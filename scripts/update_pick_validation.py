@@ -277,6 +277,13 @@ def update(feed, archive, prior, now):
         raise ValueError("官方每日收盤封存不可用")
     local=now.astimezone(TZ)
     today=local.date().isoformat()
+    # A dated archive is not proof that a future session has already closed.
+    # Use a local view for this calculation; never rewrite source prices or
+    # let an as-of replay consume later outcomes (including today's pre-close).
+    closed_today=local.hour*60+local.minute>=810
+    days={day:prices for day,prices in days.items()
+          if isinstance(day,str) and (day<today or day==today and closed_today)}
+    archive={**archive,"days":days}
     asof=str(feed.get("data_date") or "")
     stored=list(prior["picks"])
     # Historical signals are append-only: reject corrupt or duplicated identities.
