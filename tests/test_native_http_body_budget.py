@@ -112,13 +112,13 @@ class BackgroundBodyServer(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split('?', 1)[0]
         if path == '/slow.json':
-            body = b'{"market":{},"source":"slow-primary","padding":"1234567890"}'
+            body = '{"market":{"mode":"盤中即時"},"source":"slow-primary","padding":"1234567890"}'.encode()
         elif path.endswith('/update.json'):
             body = '{"versionCode":43,"url":"apk","text":"台股"}'.encode()
         elif path == '/large':
             body = b'x' * 200
         else:
-            body = '{"market":{},"source":"backup","text":"台股"}'.encode()
+            body = '{"market":{"mode":"live"},"backup":"台股"}'.encode()
         self.send_response(503 if path == '/unavailable' else 200)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
@@ -172,6 +172,7 @@ public class BackgroundBodyHarness {
     boolean has(String key){return text.contains("\\\""+key+"\\\"");}
     Object opt(String key){
       if(!has(key))return null;
+      if(key.equals("mode"))return "live";
       return key.equals("versionCode")?Integer.valueOf(43):"https://github.com/alwaysjei1234-sys/JEI-Stock-Radar/releases/download/jei-latest/JEI_Stock_Radar_V3.apk";
     }
     JSONObject optJSONObject(String key){return has(key)?this:null;}
