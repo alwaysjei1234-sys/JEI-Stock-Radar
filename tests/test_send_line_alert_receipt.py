@@ -138,6 +138,30 @@ class IntradayReceiptTests(unittest.TestCase):
             doc=feed();doc[group][key]=False if key=='actionable' else True
             with self.subTest(key=key):self.assertIsNone(alert.build_alert(doc,NOW))
 
+    def test_malformed_explicit_safety_flags_never_authorize_dispatch(self):
+        for group, key in (('market', 'historical_readonly'),
+                           ('market', 'no_new_picks'),
+                           ('market', 'actionable'), ('risk', 'actionable')):
+            for value in (None, 0, 1, 'false', 'true', [], {}):
+                doc = feed()
+                doc[group][key] = value
+                original = copy.deepcopy(doc)
+                with self.subTest(group=group, key=key, value=value):
+                    receipt, calls, error = self.run_main(document=doc)
+                    self.assertEqual((receipt['status'], receipt.get('reason_code'), calls, error),
+                                     ('blocked', 'live_gate', 0, None))
+                    self.assertEqual(doc, original)
+
+    def test_explicit_boolean_permissions_keep_valid_dispatch(self):
+        doc = feed()
+        doc['market'].update(historical_readonly=False, no_new_picks=False, actionable=True)
+        doc['risk']['actionable'] = True
+        def push(*args, receipt, send_guard=None):
+            receipt.update(status='accepted', stage='push', http_status=200)
+            return 'accepted'
+        receipt, calls, error = self.run_main(document=doc, push=push)
+        self.assertEqual((receipt['status'], calls, error), ('accepted', 1, None))
+
     def test_nonfinite_momentum_values_cannot_be_notified(self):
         for key in ('score','change_pct','price'):
             for invalid in (float('inf'),float('nan')):

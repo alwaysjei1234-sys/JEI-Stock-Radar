@@ -48,7 +48,10 @@ def live_gate_reasons(feed, now):
         reasons.append("行情來源日期與今天不符")
     if m.get("mode") != "盤中即時":
         reasons.append(f"行情狀態為 {m.get('mode') or '缺漏'}，不是盤中即時")
-    if m.get("stale") is not False or m.get("historical_readonly") is True:
+    # Legacy snapshots may omit optional safety flags. When present, require
+    # exact JSON booleans; null, strings and numeric 0/1 cannot grant permission.
+    if (m.get("stale") is not False
+            or "historical_readonly" in m and m["historical_readonly"] is not False):
         reasons.append("市場資料標記為過期、唯讀或未驗證")
     if m.get("session_status") == "休市" or closure_reason(local.date()) is not None:
         reasons.append("交易所休市")
@@ -58,11 +61,12 @@ def live_gate_reasons(feed, now):
     if not isinstance(risk, dict):
         reasons.append("風控資料缺漏或格式錯誤")
     else:
-        if risk.get("actionable") is False:
+        if "actionable" in risk and risk["actionable"] is not True:
             reasons.append("行情風控明確暫停新判讀")
         if risk.get("as_of") != local.date().isoformat():
             reasons.append("風控資料日期缺漏或與今天不同")
-    if m.get("no_new_picks") is True or m.get("actionable") is False:
+    if ("no_new_picks" in m and m["no_new_picks"] is not False
+            or "actionable" in m and m["actionable"] is not True):
         reasons.append("市場明確暫停新判讀")
     count = m.get("live_count")
     total = m.get("close_count")
