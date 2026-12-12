@@ -214,6 +214,7 @@ def fetch_news(now):
 
 def market_blocks(feed):
     market,risk=feed.get("market") or {},feed.get("risk") or {}
+    historical = market.get("historical_readonly") is True
     sectors=[]
     for s in (feed.get("sectors") or [])[:4]:
         names="、".join(clean(x.get("name"),20) for x in (s.get("leaders") or [])[:2])
@@ -223,12 +224,12 @@ def market_blocks(feed):
         price=num(x.get("price"))
         picks.append(f"{clean(x.get('code'),8)} {clean(x.get('name'),22)}｜評分 {x.get('score','--')}｜收盤 {price if price else '--'}｜{percent(x.get('change_pct'))}")
     blocks=[
-       {"title":"大盤風控","items":[
+       {"title":"歷史收盤風控參考（非今日訊號）" if historical else "大盤風控","items":[
           f"基準日 {clean(feed.get('data_date'))}｜{clean(market.get('status'))}",
           f"市場風險 {risk.get('score','--')}/100｜{clean(risk.get('label'))}｜現金參考 {clean(risk.get('cash'))}",
           *[clean(x,160) for x in (risk.get("reasons") or [])[:3]]]},
        {"title":"族群輪動","items":sectors or ["沒有可用族群資料"]},
-       {"title":"主攻候選（非下單訊號）","items":picks or ["沒有通過資料檢查的候選"]},
+       {"title":"歷史主攻候選（非今日選股）" if historical else "主攻候選（非下單訊號）","items":picks or ["沒有通過資料檢查的候選"]},
     ]
     quality_block = published_quality_brief_block(feed)
     if quality_block is not None:
@@ -280,9 +281,6 @@ def generate(edition,now,feed,paper,us_fn=fetch_us,global_fn=fetch_global,news_f
         report["blocks"]=[{"title":"資料尚未就緒","items":[note,"不把舊價當今日行情；LINE 僅通知資料異常，不發布選股。"]}]
         return report
     report["blocks"]=market_blocks(feed)
-    if (feed.get("market") or {}).get("historical_readonly") is True:
-        report["blocks"][0]["title"]="歷史收盤風控參考（非今日訊號）"
-        report["blocks"][2]["title"]="歷史主攻候選（非今日選股）"
     if edition=="morning":
         report["us_market"]=us_fn(now)
         us_entries=[market_quote_line(x,"美東") for x in report["us_market"]]
