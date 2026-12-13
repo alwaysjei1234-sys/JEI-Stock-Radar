@@ -19,6 +19,12 @@ def check(feed):
     if not isinstance(partial, dict):
         partial = {}
     issues = []
+    # Safety permissions are JSON booleans, never truthy strings or 0/1.
+    # Legacy documents may omit them, but explicit malformed metadata must
+    # degrade the audit even when its coverage numbers look healthy.
+    for flag in ("live_valid", "stale", "historical_readonly", "no_new_picks"):
+        if flag in market and not isinstance(market[flag], bool):
+            issues.append("invalid diagnostic flag: " + flag)
     def metric(values, key, default, *, whole=False, positive=False, maximum=None):
         raw = values.get(key)
         if raw is None:
