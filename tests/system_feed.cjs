@@ -55,6 +55,44 @@ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
  }
  console.log('PASS malformed risk reasons cannot replace browser/Android data or close cache');
 })().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{
+ for(const source of [html,offline])for(const priority of ["invalid non-array",{length:1},[null],[true],[[]]]){
+  const loader=source.slice(source.indexOf('let systemFetchPending=false;'),source.indexOf('function checkUpdate(){'));
+  const render=source.slice(source.indexOf('function renderSystem(){'),source.indexOf('\nfunction freshPartialQuotes('));
+  const nodes={},cached=[],requests=[];
+  const good={...fixture,risk:{label:'usable risk',reasons:['valid reason']},priority:[{title:'usable priority',note:'research only',action:'watch'}],holdings:{}};
+  const bad={...good,risk:{...good.risk,label:'broken candidate'},priority};
+  const sandbox={AbortController,Date:FixtureDate,Promise,cached,JEI_PRIVATE_APP:false,nativeOk:()=>false,
+   $:id=>nodes[id]??={textContent:'',className:'',classList:{add(){}}},
+   escapeMarketText:x=>String(x??''),riskEmoji:()=>'',isTrustedFeed:()=>true,isRecentCloseObservation:()=>false,
+   seedMarketFromSystem(){},showFeedStatus(){},setTimeout,clearTimeout,
+   fetch:async url=>{requests.push(url);return {ok:true,json:async()=>structuredClone(url.startsWith('/')?bad:good)}}};
+  for(const name of render.matchAll(/\b((?:render|update)\w+)\(/g))if(name[1]!=='renderSystem')sandbox[name[1]]=()=>{};
+  const priorityRenderer=source.slice(source.indexOf('function renderPriority(){'),source.indexOf('function clamp(',source.indexOf('function renderPriority(){')));
+  vm.createContext(sandbox);
+  vm.runInContext('let system={};'+loader+'\n'+render+'\n'+priorityRenderer+';saveCloseSnapshot=f=>cached.push(f.risk.label);globalThis.test={refresh:refreshSystem,current:()=>system,pending:()=>systemFetchPending};',sandbox);
+  await sandbox.test.refresh();
+  assert.equal(requests.length,2,'nested render failure must select the valid backup');
+  assert.equal(sandbox.test.current().risk.label,'usable risk');
+  assert.deepEqual(cached,['usable risk'],'broken candidate must never be persisted');
+  assert.match(nodes.riskTitle.textContent,/usable risk/);
+  assert.equal(sandbox.test.pending(),false);
+  const retained=sandbox.test.current();
+  sandbox.fetch=async()=>({ok:true,json:async()=>structuredClone(bad)});
+  await sandbox.test.refresh();
+  assert.equal(sandbox.test.current(),retained,'two malformed sources must preserve displayed data');
+  assert.deepEqual(cached,['usable risk'],'two malformed sources must preserve persisted data');
+  assert.equal(sandbox.test.pending(),false);
+  for(const priority of [undefined,null,[],[{title:'legacy valid',note:'research',action:'watch'}]]){
+   const valid={...good,priority};
+   sandbox.fetch=async()=>({ok:true,json:async()=>structuredClone(valid)});
+   await sandbox.test.refresh();
+   assert.equal(sandbox.test.current().risk.label,'usable risk');
+   assert.match(nodes.sysStatus.textContent,/已取得/,'legacy missing/null and valid arrays remain compatible');
+  }
+ }
+ console.log('PASS malformed priority cannot replace browser/Android data or close cache');
+})().catch(e=>{console.error(e);process.exitCode=1});
 // The Android bridge bypasses refreshSystem's browser request selection.
 // Replay its actual callback against already displayed data, for both assets.
 for(const source of [html,offline]){
@@ -73,7 +111,8 @@ for(const source of [html,offline]){
  for(const incoming of [{...close,updated_at:'2026-12-04 16:08'},
    {...close,data_date:'2026-12-03',updated_at:'2026-12-03 23:55'},
    {...close,updated_at:'2026-12-04 18:05'},{...close,updated_at:'2026-12-04 99:99'},
-   {...close,updated_at:'2026-12-04 17:59',risk:{reasons:'invalid non-array'}}]){
+   {...close,updated_at:'2026-12-04 17:59',risk:{reasons:'invalid non-array'}},
+   ...['invalid non-array',{length:1},[null],[true],[[]]].map(priority=>({...close,updated_at:'2026-12-04 17:59',priority}))]){
   sandbox.window.JEI_NATIVE.onSystemData(JSON.stringify(incoming));
   assert.equal(sandbox.nativeTest.current(),before,'native callback must preserve newer displayed data and reject invalid/future clocks');
  }
