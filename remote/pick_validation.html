@@ -128,7 +128,13 @@ async function refresh(){
    return value;
   })()]);
   if(generation!==refreshGeneration)return;
-  report=data;render();
+  const previousReport=report;
+  try{report=data;render()}
+  catch(error){
+   report=previousReport;
+   if(report)render();
+   throw error;
+  }
  }catch(e){
   if(generation!==refreshGeneration)return;
   const previous=report?'保留上次報告（更新 '+(report.updated_at||'時間未提供')+'）；本次更新失敗：':'尚未取得合格的選股驗證報告：';
