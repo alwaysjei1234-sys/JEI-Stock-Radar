@@ -96,6 +96,27 @@ class FeedAuditTests(unittest.TestCase):
                 feed=self.healthy();feed['market'][flag]=True
                 self.assertIn('live_valid conflicts with '+flag,check(feed))
 
+    def test_malformed_safety_flags_never_produce_a_clean_audit(self):
+        for flag in ('live_valid', 'stale', 'historical_readonly', 'no_new_picks'):
+            for value in (None, 'false', 'true', 0, 1, [], {}):
+                with self.subTest(flag=flag, value=value):
+                    feed=self.healthy();feed['market'][flag]=value
+                    before=copy.deepcopy(feed)
+                    self.assertIn('invalid diagnostic flag: '+flag,check(feed))
+                    self.assertEqual(feed,before)
+
+    def test_optional_boolean_flags_preserve_valid_and_legacy_snapshots(self):
+        for live in (False, True):
+            for value in (None, False, True):
+                with self.subTest(live=live, value=value):
+                    feed=self.healthy();feed['market']['live_valid']=live
+                    if value is not None:
+                        feed['market'].update(stale=value,historical_readonly=value,no_new_picks=value)
+                    expected=(['live_valid conflicts with '+flag for flag in
+                              ('stale','historical_readonly','no_new_picks')]
+                              if live and value is True else [])
+                    self.assertEqual(check(feed),expected)
+
     def test_live_universe_and_coverage_must_agree(self):
         for total,issue in ((2000,'inconsistent live coverage with close_count'),
                             (500,'live count exceeds close_count'),
