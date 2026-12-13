@@ -258,15 +258,17 @@ function renderPartialQuotes(now=new Date()){
  $('partialQuotes').textContent=rows.slice(0,12).map(q=>`${q.code} ${q.name}｜${q.price.toLocaleString('zh-TW',{maximumFractionDigits:4})}｜成交 ${q.quote_time}`).join('\n');
 }
 function isTrustedFeed(feed=system,now=new Date()){
- const market=feed?.market||{};
- if(market.stale!==false||market.historical_readonly===true||market.session_status==='休市'
-    ||market.no_new_picks===true||market.actionable===false||feed?.risk?.actionable===false)return false;
+ const market=feed?.market||{},risk=feed?.risk;
+ if(!risk||typeof risk!=='object'||Array.isArray(risk))return false;
+ // Optional permissions require exact JSON booleans when explicitly present.
+ if(market.stale!==false||('historical_readonly' in market&&market.historical_readonly!==false)||market.session_status==='休市'
+    ||('no_new_picks' in market&&market.no_new_picks!==false)
+    ||('actionable' in market&&market.actionable!==true)||('actionable' in risk&&risk.actionable!==true))return false;
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
  const dateParts=Object.fromEntries(parts.map(part=>[part.type,part.value]));
  const day=`${dateParts.year}-${dateParts.month}-${dateParts.day}`;
  // Current quotes cannot promote yesterday's or undated risk conclusions.
- const risk=feed?.risk;
- if(!risk||typeof risk!=='object'||Array.isArray(risk)||risk.as_of!==day)return false;
+ if(risk.as_of!==day)return false;
  const minutes=Number(dateParts.hour)*60+Number(dateParts.minute);
  // A recent check must itself be a canonical clock for this source day.
  const updated=feed?.updated_at;
