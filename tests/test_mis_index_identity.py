@@ -1,5 +1,8 @@
 """A fresh stock quote must never masquerade as the TAIEX market index."""
 import unittest
+import json
+import urllib.error
+import http.client
 from datetime import datetime
 from unittest.mock import patch
 from scripts import update_system as u
@@ -17,6 +20,62 @@ class MisIndexIdentityTests(unittest.TestCase):
             return response if channels == ['tse_t00.tw'] else []
         with patch.object(u, 'fetch_mis_channels', side_effect=fetch):
             return u.enrich_live([], self.now)
+
+    def retry_exercise(self, outcomes):
+        pending=iter(outcomes)
+        calls=[]
+        def fetch(channels):
+            if channels != ['tse_t00.tw']:return []
+            calls.append(channels)
+            item=next(pending)
+            if isinstance(item,Exception):raise item
+            return item
+        with patch.object(u,'fetch_mis_channels',side_effect=fetch),patch.object(u.time,'sleep') as pause:
+            result=u.enrich_live([],self.now)
+        return result,len(calls),pause.call_count
+
+    def test_transient_index_transport_failure_gets_one_bounded_retry(self):
+        for error in (json.JSONDecodeError('Expecting value','\n'*21,21),
+                      TimeoutError('temporary'),http.client.IncompleteRead(b'{}',4),
+                      urllib.error.HTTPError('https://mis.twse.com.tw',503,'unavailable',{},None)):
+            with self.subTest(error=type(error).__name__):
+                result,calls,pauses=self.retry_exercise([error,[self.quote()]])
+                self.assertAlmostEqual(result[2],1.0)
+                self.assertEqual((calls,pauses),(2,1))
+                self.assertEqual(result[4]['index_request_attempts'],2)
+                self.assertEqual(result[4]['index_quote_status'],'verified')
+                self.assertEqual((result[1],result[3]),(0,[]))
+
+    def test_persistent_parse_failure_stops_after_second_request(self):
+        error=json.JSONDecodeError('Expecting value','bad',0)
+        result,calls,pauses=self.retry_exercise([error,error])
+        self.assertIsNone(result[2])
+        self.assertEqual((calls,pauses),(2,1))
+        self.assertEqual(result[4]['index_quote_status'],'request_failed')
+        self.assertEqual(len(result[3]),1)
+
+    def test_explicit_denial_and_rate_limit_are_never_retried(self):
+        for code in (401,403,404,429):
+            with self.subTest(code=code):
+                error=urllib.error.HTTPError('https://mis.twse.com.tw',code,'denied',{},None)
+                result,calls,pauses=self.retry_exercise([error,[self.quote()]])
+                self.assertIsNone(result[2])
+                self.assertEqual((calls,pauses),(1,0))
+
+    def test_valid_transport_with_untrusted_quote_does_not_retry_to_find_a_better_value(self):
+        for quote in (self.quote(c='2330'),self.quote(d='20261104'),self.quote(z='-')):
+            with self.subTest(quote=quote):
+                result,calls,pauses=self.retry_exercise([[quote],[self.quote()]])
+                self.assertIsNone(result[2])
+                self.assertEqual((calls,pauses),(1,0))
+
+    def test_retry_keeps_historical_clock_and_rejects_old_index(self):
+        error=json.JSONDecodeError('Expecting value','bad',0)
+        for quote in (self.quote(t='09:49:59'),self.quote(t='10:01:01')):
+            result,calls,_=self.retry_exercise([error,[quote]])
+            self.assertIsNone(result[2])
+            self.assertEqual(calls,2)
+            self.assertEqual(result[4]['index_quote_status'],'stale_or_invalid_time')
 
     def test_wrong_symbol_market_channel_and_missing_identity_never_set_index(self):
         for change in ({'c': '2330'}, {'ex': 'otc'}, {'ch': '2330.tw'},

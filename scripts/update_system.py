@@ -951,14 +951,26 @@ def enrich_live(rows, asof=None, priority_codes=()):
     stats["retry_recovered"]=len(recovered)
     stats["priority_retry_recovered"]=len(recovered&priority_retries)
     taiex=None
-    try:
-        idx=fetch_mis_channels(["tse_t00.tw"])
-        index_asof=asof if fixed_asof else datetime.now(TZ)
-        stats["index_checked_at"]=index_asof.isoformat()
-        taiex,stats["index_quote_status"]=mis_index_change(idx,index_asof)
-    except Exception as e:
-        stats["index_quote_status"]="request_failed"
-        errors.append("TAIEX:"+str(e))
+    # The stock probe does not protect this later, separate single-index request.
+    # Retry one transient transport/parse failure, never an untrusted quote or
+    # explicit denial/rate limit. The response must still pass every index gate.
+    for attempt in range(1,3):
+        stats["index_request_attempts"]=attempt
+        try:
+            idx=fetch_mis_channels(["tse_t00.tw"])
+            index_asof=asof if fixed_asof else datetime.now(TZ)
+            stats["index_checked_at"]=index_asof.isoformat()
+            taiex,stats["index_quote_status"]=mis_index_change(idx,index_asof)
+        except Exception as e:
+            retryable=isinstance(e,(OSError,http.client.HTTPException,ValueError))
+            if isinstance(e,urllib.error.HTTPError):
+                retryable=e.code==408 or 500<=e.code<600
+            if attempt==1 and retryable:
+                time.sleep(.3)
+                continue
+            stats["index_quote_status"]="request_failed"
+            errors.append("TAIEX:"+str(e))
+        break
     return rows,got,taiex,errors,stats
 
 def num(v):
