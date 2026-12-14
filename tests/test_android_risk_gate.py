@@ -73,6 +73,26 @@ public class NativeRiskGateHarness {
   public static void main(String[] args)throws Exception{
     long now=taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 10:05").getTime();
     JSONObject valid=feed();check(trustedLiveFeed(valid,now),"valid feed rejected");
+    // Explicit safety flags must be JSON booleans, as in the LINE gate.
+    // Missing legacy fields remain optional; malformed fields cannot grant permission.
+    for(String field:new String[]{"historical_readonly","no_new_picks","actionable","risk.actionable"}) {
+      boolean enabling=field.equals("actionable") || field.equals("risk.actionable");
+      for(Object flag:new Object[]{null,"true","false",0,1,"",new JSONObject()}) {
+        JSONObject malformed=feed();
+        JSONObject target=malformed.optJSONObject(field.equals("risk.actionable")?"risk":"market");
+        target.set(field.equals("risk.actionable")?"actionable":field,flag);
+        check(!trustedLiveFeed(malformed,now),"malformed safety flag admitted: "+field+"="+flag);
+      }
+      JSONObject allowed=feed();
+      JSONObject target=allowed.optJSONObject(field.equals("risk.actionable")?"risk":"market");
+      String key=field.equals("risk.actionable")?"actionable":field;
+      target.set(key,enabling);
+      check(trustedLiveFeed(allowed,now),"valid safety flag rejected: "+field);
+      target.set(key,!enabling);
+      check(!trustedLiveFeed(allowed,now),"explicit suspension ignored: "+field);
+      target.remove(key);
+      check(trustedLiveFeed(allowed,now),"missing legacy safety flag rejected: "+field);
+    }
     JSONObject conflicting=feed();conflicting.optJSONObject("market").set("market_data_as_of","2026-11-09");
     check(!trustedLiveFeed(conflicting,now),"contradictory quote source date still alerts");
     for(Object sourceDate:new Object[]{"",null,20261110,true,"2026-11-10T10:00:00+08:00"}) {
