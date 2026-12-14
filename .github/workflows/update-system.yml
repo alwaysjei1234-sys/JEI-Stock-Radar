@@ -144,8 +144,13 @@ jobs:
         continue-on-error: true
         run: python scripts/collect_news_rss.py
       - name: Publish JEI market files
+        id: publication
+        shell: bash
         run: |
+          set -euo pipefail
           python -m scripts.update_pick_validation --report-only
+          python -m scripts.validate_market_session remote/system.json
+          python -m scripts.market_feed_watchdog --input remote/system.json --expect-fresh
           if git diff --quiet -- remote/system.json remote/history.json remote/daily_prices.json remote/news_intelligence.json remote/pick_validation.json; then
             echo "No feed change"
             exit 0
@@ -154,29 +159,37 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add remote/system.json remote/history.json remote/daily_prices.json remote/news_intelligence.json remote/pick_validation.json
           git commit -m "Auto-update JEI market feed"
-          for i in 1 2 3 4; do
-            if git push; then exit 0; fi
-            if [ "$i" = 4 ]; then break; fi
-            echo "Push raced with another main update; rebuilding feed on latest main (attempt $i)"
-            # Rebasing generated JSON causes unresolvable content conflicts.
-            # Rebuild from the latest main instead; never force-push or discard
-            # another writer's market status, holdings or research updates.
-            git fetch origin main
-            git reset --hard origin/main
-            python scripts/update_system.py
-            python -m scripts.validate_market_session remote/system.json
-            python scripts/collect_news_rss.py || echo "RSS refresh unavailable during retry"
-            python -m scripts.update_pick_validation --report-only
-            if git diff --quiet -- remote/system.json remote/history.json remote/daily_prices.json remote/news_intelligence.json remote/pick_validation.json; then
-              echo "Latest main already contains the refreshed feed"
-              exit 0
+          for attempt in 1 2 3 4; do
+            if [ "$attempt" -gt 1 ]; then
+              git fetch origin main
+              # Keep the verified candidate across unrelated report commits.
+              # Actual data/code conflicts require review, never force-push.
+              if ! git -c rebase.autoStash=false rebase origin/main; then
+                git rebase --abort
+                echo 'Candidate conflicts with current main; publication stopped'
+                exit 1
+              fi
+              python -m scripts.validate_market_session remote/system.json
+              python -m scripts.market_feed_watchdog --input remote/system.json --expect-fresh
             fi
-            git add remote/system.json remote/history.json remote/daily_prices.json remote/news_intelligence.json remote/pick_validation.json
-            git commit -m "Auto-update JEI market feed after push race"
-            sleep 3
+            if git push origin HEAD:main; then exit 0; fi
+            echo 'Publication rejected; revalidate candidate on latest main without refetching APIs'
           done
-          echo "Feed publish failed after rebuilding on latest main"
+          echo 'Feed publish failed; candidate preserved for review'
           exit 1
+      - name: Preserve unpublished primary market candidate
+        if: failure() && steps.publication.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jei-unpublished-primary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            remote/system.json
+            remote/history.json
+            remote/daily_prices.json
+            remote/news_intelligence.json
+            remote/pick_validation.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Dispatch verified high-risk LINE alert after every successful feed publish
         # A push-triggered update is just as dangerous as a scheduled update;
         # previous schedule-only gating silently skipped verified red risk alerts.
