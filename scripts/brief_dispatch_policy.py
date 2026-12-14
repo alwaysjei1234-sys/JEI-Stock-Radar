@@ -45,6 +45,19 @@ def select_policy(event,schedule,selected,manual_send,head_message,now,
             return 'close',trade_day and minute>=CLOSE[schedule]
         return 'close',False
     if event=='workflow_run':
+        # Build-only callbacks must refresh the morning edition in its window,
+        # even though their provenance never authorizes an automatic LINE push.
+        minute=local.hour*60+local.minute
+        build_only=(workflow_name in FALLBACK_WORKFLOWS | {'Update JEI Market Feed'}
+                    and workflow_event=='push'
+                    or workflow_name=='JEI Stalled Market Feed Recovery'
+                    and workflow_event=='workflow_run'
+                    or workflow_name=='Update JEI Market Feed'
+                    and workflow_event=='schedule')
+        if (build_only and workflow_conclusion=='success' and workflow_branch=='main'
+                and closure_reason(local.date()) is None
+                and 8*60+55<=minute<13*60+30):
+            return 'morning',False
         # GitHub only calls this path on completion of independent workflows.
         # Check the provenance again in Python, not just in the workflow YAML.
         if (workflow_name not in FALLBACK_WORKFLOWS or workflow_event!='schedule'
