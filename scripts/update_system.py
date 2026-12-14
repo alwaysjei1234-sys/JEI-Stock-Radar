@@ -515,16 +515,17 @@ def institutional_market_complete(rows, errors, expected_date):
                     for v in rows.values()))
 
 
-def same_day_institutional_report_available(now):
-    """A current-day TWSE T86 / TPEx three-institution close report cannot
-    exist before the market close. Never delay today's MIS refresh by
-    retrying both unpublished dated endpoints during live trading.
-    """
+def same_day_close_report_available(now):
+    """Today's official closing reports cannot exist before market close."""
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("timezone-aware Taipei clock required")
     local=now.astimezone(TZ)
     return (local.weekday()<5 and closure_reason(local.date()) is None
             and local.hour*60+local.minute>=810)
+
+
+def same_day_institutional_report_available(now):
+    return same_day_close_report_available(now)
 
 
 def fetch_institutional(expected_date=None):
@@ -1577,7 +1578,10 @@ def main():
     today_roc=f"{now.year-1911:03d}{now.month:02d}{now.day:02d}"
     source_dates={re.sub(r"[^0-9]","",str(x.get("date",""))) for x in rows if x.get("date")}
     twse_source_dates={re.sub(r"[^0-9]","",str(x.get("date",""))) for x in rows if x.get("market")=="TWSE" and x.get("date")}
-    if now.weekday()<5 and today_roc not in twse_source_dates and today_ymd not in twse_source_dates:
+    # Prior-session closes are expected before 13:30, not a stale-source fault.
+    # Do not retry unpublished daily endpoints ahead of the live MIS scan.
+    close_report_due=same_day_close_report_available(now)
+    if close_report_due and today_roc not in twse_source_dates and today_ymd not in twse_source_dates:
         try:
             fresh_twse=fetch_twse_daily(today_ymd)
             if fresh_twse:
@@ -1588,7 +1592,7 @@ def main():
     # TPEx OpenAPI can be CDN-cached on cloud runners. If its date lags today,
     # force a cache-busted refetch before treating the whole feed as stale.
     tpex_source_dates={re.sub(r"[^0-9]","",str(x.get("date",""))) for x in rows if x.get("market")=="TPEX" and x.get("date")}
-    if now.weekday()<5 and today_roc not in tpex_source_dates and today_ymd not in tpex_source_dates:
+    if close_report_due and today_roc not in tpex_source_dates and today_ymd not in tpex_source_dates:
         try:
             sep="&" if "?" in TPEX_STOCK else "?"
             fresh_tpex_raw=fetch_json(TPEX_STOCK+sep+"_="+str(int(time.time())))
@@ -1658,8 +1662,9 @@ def main():
         errors.append("法人籌碼:官方資料暫無有效逐檔資料，已停用法人判讀")
 
     taiex_pct=None;taiex_source=None
-    # Prefer the same-day official MI_INDEX summary when the daily OpenAPI index feed lags.
-    if now.weekday()<5:
+    # Recheck the completed scan clock: a scan may cross market close.
+    # Before release use only the separately verified MIS index, never yesterday's close.
+    if same_day_close_report_available(now):
         try:
             ij=fetch_json(TWSE_DAILY+"?"+urllib.parse.urlencode({"date":today_ymd,"type":"ALL","response":"json"}))
             taiex_pct=twse_daily_index_pct(ij,today_ymd)
