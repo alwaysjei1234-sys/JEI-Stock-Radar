@@ -341,6 +341,9 @@ public class RiskWorker extends Worker {
     }
 
     private void checkRisk(JSONObject root, SharedPreferences prefs, String day, long now) throws Exception {
+        // A disabled notification is not an observed alert. Preserve the last
+        // usable baseline so unchanged risk can retry after permission returns.
+        if (!canPostNotifications()) return;
         JSONObject risk = root.optJSONObject("risk");
         if (risk == null) return;
         String level = risk.optString("level", "green");
@@ -351,7 +354,7 @@ public class RiskWorker extends Worker {
         int oldSeverity = severity(prefs.getString("bg_risk_level", "green"));
         boolean firstCriticalToday = severity >= 3 && !day.equals(prefs.getString("bg_risk_day", ""));
         boolean worsened = severity > oldSeverity || score >= oldScore + 10 || firstCriticalToday;
-        if (canPostNotifications() && (severity >= 2 || score >= 55) && worsened) {
+        if ((severity >= 2 || score >= 55) && worsened) {
             JSONArray reasons = risk.optJSONArray("reasons");
             String body = "今日有效盤中資料｜市場風險 " + score + "/100";
             if (reasons != null && reasons.length() > 0) {
