@@ -8,6 +8,63 @@ NOW=datetime(2026,11,5,19,6,tzinfo=TZ)
 MESSAGE='verify(line): dispatch 2026-11-05 close with immutable outbox'
 
 class BriefBuildTriggerTests(unittest.TestCase):
+    def test_morning_build_only_callbacks_refresh_morning_without_line(self):
+        # 12/14 09:06 recovery rebuilt close/pending and left the 12/12
+        # morning report untouched. Rebuilding an edition never grants send.
+        clock=datetime(2026,12,14,9,6,tzinfo=TZ)
+        origins=[(name,'push') for name in (
+            'JEI Research Engine Tests','JEI Stalled Market Feed Recovery',
+            'JEI Compute Provenance Audit (GitHub Actions)','Update JEI Market Feed')]
+        origins += [('JEI Stalled Market Feed Recovery','workflow_run'),
+                    ('Update JEI Market Feed','schedule')]
+        for name,event in origins:
+            with self.subTest(name=name,event=event):
+                self.assertEqual(select_policy('workflow_run','','','true','',clock,
+                    workflow_name=name,workflow_event=event,
+                    workflow_conclusion='success',workflow_branch='main'),
+                    ('morning',False))
+
+    def test_build_only_edition_respects_window_and_trusted_origin(self):
+        origin=dict(workflow_name='JEI Stalled Market Feed Recovery',
+                    workflow_event='workflow_run',workflow_conclusion='success',
+                    workflow_branch='main')
+        for hour,minute,edition in ((8,54,'close'),(8,55,'morning'),
+                                    (13,29,'morning'),(13,30,'close'),(19,0,'close')):
+            clock=datetime(2026,12,14,hour,minute,tzinfo=TZ)
+            with self.subTest(clock=clock):
+                self.assertEqual(select_policy('workflow_run','','','true','',clock,
+                                              **origin),(edition,False))
+        clock=datetime(2026,12,14,9,6,tzinfo=TZ)
+        for changes in ({'workflow_name':'Unrelated workflow'},
+                        {'workflow_event':'pull_request'},
+                        {'workflow_event':'workflow_dispatch'},
+                        {'workflow_branch':'feature'},
+                        {'workflow_conclusion':'failure'}):
+            with self.subTest(changes=changes):
+                self.assertEqual(select_policy('workflow_run','','','true','',clock,
+                    **{**origin,**changes}),('close',False))
+        self.assertEqual(select_policy('workflow_run','','','true','',
+            datetime(2026,12,13,9,6,tzinfo=TZ),**origin),('close',False))
+
+    def test_recovery_policy_builds_today_morning_from_previous_close_archive(self):
+        from scripts.build_daily_brief import generate
+        clock=datetime(2026,12,14,9,6,tzinfo=TZ)
+        edition,send=select_policy('workflow_run','','','true','',clock,
+            workflow_name='JEI Stalled Market Feed Recovery',workflow_event='workflow_run',
+            workflow_conclusion='success',workflow_branch='main')
+        archive={'schema':1,'kind':'official_daily_close','days':{
+            '2026-12-11':{str(1000+i):float(10+i) for i in range(500)}}}
+        feed={'data_date':'2026-12-14','market':{'mode':'盤中即時'},
+              'risk':{'label':'DO_NOT_REUSE_INTRADAY_RISK'},
+              'attack':[{'name':'DO_NOT_REUSE_INTRADAY_PICK'}]}
+        report=generate(edition,clock,feed,{},archive=archive,
+                        us_fn=lambda _:[],global_fn=lambda _:[],news_fn=lambda _:[])
+        self.assertEqual((report['edition'],report['status'],report['date']),
+                         ('morning','ready','2026-12-14'))
+        self.assertEqual(report['source_date'],'2026-12-11')
+        self.assertNotIn('DO_NOT_REUSE',str(report))
+        self.assertFalse(send)
+
     def build_allowed(self, **overrides):
         """Evaluate the actual job expression, with inert event values only."""
         from pathlib import Path
@@ -213,7 +270,6 @@ class BriefDispatchPolicyTests(unittest.TestCase):
                      workflow_branch='main',now=NOW.replace(hour=9,minute=30))
         for override in (
             {'workflow_name':'JEI Smoke Tests'},
-            {'workflow_event':'push'},
             {'workflow_event':'pull_request'},
             {'workflow_event':'workflow_run'},
             {'workflow_conclusion':'failure'},
@@ -223,6 +279,9 @@ class BriefDispatchPolicyTests(unittest.TestCase):
         ):
             with self.subTest(override=override):
                 self.assertEqual(self.select(**(allowed|override)),('close',False))
+        # A trusted main push may rebuild morning, but still cannot send LINE.
+        self.assertEqual(self.select(**(allowed|{'workflow_event':'push'})),
+                         ('morning',False))
 
     def test_fallback_rejects_closed_days_and_overnight_late_completions(self):
         source=dict(event='workflow_run',workflow_name='JEI Research Engine Tests',
