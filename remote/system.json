@@ -1,31 +1,31 @@
 {
   "selection_policy": "jei-user-radar-gates-v1",
   "schema": 4,
-  "updated_at": "2026-12-14 09:06",
+  "updated_at": "2026-12-14 10:07",
   "data_date": "2026-12-14",
   "source_data_date": "TWSE:2026-12-11 / TPEx:2026-12-11",
   "summary": "JEI 多因子決策：大盤風險 → 族群強弱 → 個股動能/流動性 → 市場風險與動態風控；避免只看單日漲幅。",
   "risk": {
-    "level": "green",
-    "label": "正常",
-    "score": 16,
+    "level": "yellow",
+    "label": "震盪警戒",
+    "score": 56,
     "actionable": true,
     "as_of": "2026-12-14",
-    "cash": "20%–30%",
+    "cash": "30%–50%",
     "reasons": [
       "⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "已驗證盤中樣本 1087/1952；廣度、族群與候選只使用此樣本",
-      "加權指數 +2.12%",
-      "上漲 796 / 下跌 169（廣度 82.5%）",
-      "市場中位數 +1.12%",
-      "跌逾3% 18｜跌逾5% 5｜跌停附近 0",
-      "最強族群 封測 87分",
+      "已驗證盤中樣本 785/1951；廣度、族群與候選只使用此樣本",
+      "加權指數 +0.74%",
+      "上漲 277 / 下跌 453（廣度 37.9%）",
+      "市場中位數 -0.46%",
+      "跌逾3% 77｜跌逾5% 31｜跌停附近 3",
+      "最強族群 IC設計 60分",
       "部分資料源降級：TWSE當日補資料:MI_INDEX response status/date is not verified for 2026-12-14；TWSE當日指數:MI_INDEX response status/date is not verified for 2026-12-14"
     ],
-    "breadth": 82.5,
-    "median_pct": 1.12,
-    "down5": 5,
-    "limit_down": 0,
+    "breadth": 37.9,
+    "median_pct": -0.46,
+    "down5": 31,
+    "limit_down": 3,
     "divergence": false,
     "institutional_sell_ratio": null,
     "institutional_net_lots": null,
@@ -35,19 +35,19 @@
     "strategy_quality_alert": true
   },
   "market": {
-    "status": "偏多",
+    "status": "偏空",
     "mode": "盤中即時",
-    "last_checked_at": "2026-12-14 09:06",
+    "last_checked_at": "2026-12-14 10:07",
     "index": {
-      "change_pct": 2.121018438713785,
+      "change_pct": 0.7412318932895462,
       "data_date": "2026-12-14",
       "source": "TWSE MIS validated quote",
       "date_verified": true,
-      "checked_at": "2026-12-14 09:06"
+      "checked_at": "2026-12-14 10:07"
     },
-    "live_count": 1089,
-    "close_count": 1952,
-    "live_coverage_pct": 55.8,
+    "live_count": 790,
+    "close_count": 1951,
+    "live_coverage_pct": 40.5,
     "live_valid": true,
     "stale": false,
     "historical_readonly": false,
@@ -56,17 +56,17 @@
       "attempted": true,
       "market_open": true,
       "quote_refresh_window": true,
-      "updater_time_taipei": "2026-12-14 09:06",
-      "valid_trades": 1089,
+      "updater_time_taipei": "2026-12-14 10:07",
+      "valid_trades": 790,
       "mis_stats": {
         "requested_channels": 1960,
         "returned_messages": 1960,
         "matched_codes": 1960,
         "rejected_date": 0,
-        "rejected_time": 130,
+        "rejected_time": 1096,
         "duplicate_messages": 0,
-        "rejected_price": 741,
-        "missing_last_trade": 741,
+        "rejected_price": 74,
+        "missing_last_trade": 74,
         "missing_previous_close": 0,
         "index_quote_status": "verified",
         "rejected_identity": 0,
@@ -76,16 +76,16 @@
         "unavailable_http_status": null,
         "outage_reason": null,
         "skipped_channels": 0,
-        "incomplete_with_volume": 104,
-        "retry_requested": 100,
-        "retry_recovered": 4,
+        "incomplete_with_volume": 8,
+        "retry_requested": 8,
+        "retry_recovered": 5,
         "omitted_symbols": 0,
         "priority_retry_requested": 0,
         "priority_retry_recovered": 0,
-        "quotes_checked_at": "2026-12-14T09:06:00.194058+08:00",
+        "quotes_checked_at": "2026-12-14T10:07:29.620356+08:00",
         "conflicting_symbols": 0,
         "rejected_conflict_messages": 0,
-        "index_checked_at": "2026-12-14T09:06:00.996833+08:00"
+        "index_checked_at": "2026-12-14T10:07:30.295527+08:00"
       },
       "required_trades": 500,
       "required_coverage_pct": 35,
@@ -94,10 +94,10 @@
     },
     "analysis_scope": {
       "mode": "verified_live_sample",
-      "count": 1087,
-      "universe_count": 1952
+      "count": 785,
+      "universe_count": 1951
     },
-    "brief": "已驗證盤中樣本 1087/1952｜盤中即時多因子市場｜加權 +2.12%｜廣度 82.5%｜中位數 +1.12%｜跌逾5% 5｜行情時間以最近檢查時間為準",
+    "brief": "已驗證盤中樣本 785/1951｜盤中即時多因子市場｜加權 +0.74%｜廣度 37.9%｜中位數 -0.46%｜跌逾5% 31｜行情時間以最近檢查時間為準",
     "market_data_as_of": "2026-12-14",
     "session_status": "已驗證",
     "no_new_picks": false,
@@ -106,288 +106,283 @@
   },
   "sectors": [
     {
-      "name": "封測",
-      "score": 87,
-      "avg_pct": 4.2,
-      "median_pct": 4.09,
-      "breadth": 100.0,
-      "members": 4,
-      "value_billion": 9.4,
-      "leaders": [
-        {
-          "code": "8150",
-          "name": "南茂",
-          "pct": 5.85
-        },
-        {
-          "code": "3711",
-          "name": "日月光投控",
-          "pct": 4.49
-        },
-        {
-          "code": "6239",
-          "name": "力成",
-          "pct": 3.69
-        }
-      ]
-    },
-    {
-      "name": "矽晶圓/材料",
-      "score": 82,
-      "avg_pct": 3.19,
-      "median_pct": 3.55,
-      "breadth": 100.0,
-      "members": 5,
-      "value_billion": 4.9,
-      "leaders": [
-        {
-          "code": "6488",
-          "name": "環球晶",
-          "pct": 4.16
-        },
-        {
-          "code": "5483",
-          "name": "中美晶",
-          "pct": 3.65
-        },
-        {
-          "code": "6182",
-          "name": "合晶",
-          "pct": 3.55
-        }
-      ]
-    },
-    {
-      "name": "被動元件",
-      "score": 82,
-      "avg_pct": 3.17,
-      "median_pct": 2.8,
-      "breadth": 100.0,
-      "members": 7,
-      "value_billion": 4.1,
-      "leaders": [
-        {
-          "code": "6127",
-          "name": "九豪",
-          "pct": 4.8
-        },
-        {
-          "code": "6173",
-          "name": "信昌電",
-          "pct": 3.82
-        },
-        {
-          "code": "2478",
-          "name": "大毅",
-          "pct": 3.17
-        }
-      ]
-    },
-    {
       "name": "IC設計",
-      "score": 77,
-      "avg_pct": 2.4,
-      "median_pct": 2.65,
-      "breadth": 100.0,
-      "members": 6,
-      "value_billion": 41.0,
+      "score": 60,
+      "avg_pct": 0.99,
+      "median_pct": 0.43,
+      "breadth": 60.0,
+      "members": 5,
+      "value_billion": 294.8,
       "leaders": [
         {
           "code": "3661",
           "name": "世芯-KY",
-          "pct": 3.59
-        },
-        {
-          "code": "4919",
-          "name": "新唐",
-          "pct": 3.19
+          "pct": 5.18
         },
         {
           "code": "6643",
           "name": "M31",
-          "pct": 2.73
-        }
-      ]
-    },
-    {
-      "name": "AI伺服器/散熱",
-      "score": 76,
-      "avg_pct": 2.18,
-      "median_pct": 1.79,
-      "breadth": 100.0,
-      "members": 7,
-      "value_billion": 21.4,
-      "leaders": [
-        {
-          "code": "3653",
-          "name": "健策",
-          "pct": 4.34
-        },
-        {
-          "code": "2345",
-          "name": "智邦",
           "pct": 3.58
         },
         {
-          "code": "3231",
-          "name": "緯創",
-          "pct": 2.35
+          "code": "2454",
+          "name": "聯發科",
+          "pct": 0.43
         }
       ]
     },
     {
-      "name": "功率半導體",
-      "score": 73,
-      "avg_pct": 2.31,
-      "median_pct": 2.82,
-      "breadth": 85.7,
-      "members": 7,
-      "value_billion": 3.4,
+      "name": "封測",
+      "score": 60,
+      "avg_pct": 0.76,
+      "median_pct": 0.23,
+      "breadth": 75.0,
+      "members": 4,
+      "value_billion": 54.0,
       "leaders": [
         {
-          "code": "3317",
-          "name": "尼克森",
-          "pct": 4.67
+          "code": "3711",
+          "name": "日月光投控",
+          "pct": 2.86
         },
         {
-          "code": "5425",
-          "name": "台半",
-          "pct": 3.7
+          "code": "2449",
+          "name": "京元電子",
+          "pct": 0.31
         },
         {
-          "code": "3707",
-          "name": "漢磊",
-          "pct": 2.96
-        }
-      ]
-    },
-    {
-      "name": "記憶體/儲存",
-      "score": 70,
-      "avg_pct": 1.54,
-      "median_pct": 0.97,
-      "breadth": 100.0,
-      "members": 5,
-      "value_billion": 14.9,
-      "leaders": [
-        {
-          "code": "2344",
-          "name": "華邦電",
-          "pct": 2.97
-        },
-        {
-          "code": "8271",
-          "name": "宇瞻",
-          "pct": 2.17
-        },
-        {
-          "code": "8299",
-          "name": "群聯",
-          "pct": 0.97
+          "code": "8150",
+          "name": "南茂",
+          "pct": 0.16
         }
       ]
     },
     {
       "name": "航運",
-      "score": 69,
-      "avg_pct": 1.39,
-      "median_pct": 1.45,
-      "breadth": 100.0,
+      "score": 54,
+      "avg_pct": -0.09,
+      "median_pct": 0.2,
+      "breadth": 66.7,
       "members": 3,
-      "value_billion": 2.3,
+      "value_billion": 15.0,
       "leaders": [
-        {
-          "code": "2615",
-          "name": "萬海",
-          "pct": 2.33
-        },
         {
           "code": "2609",
           "name": "陽明",
-          "pct": 1.45
+          "pct": 0.72
+        },
+        {
+          "code": "2615",
+          "name": "萬海",
+          "pct": 0.2
         },
         {
           "code": "2603",
           "name": "長榮",
-          "pct": 0.4
+          "pct": -1.19
         }
       ]
     },
     {
-      "name": "半導體設備/測試",
-      "score": 58,
-      "avg_pct": 0.41,
-      "median_pct": 0.38,
-      "breadth": 62.5,
-      "members": 8,
-      "value_billion": 7.1,
+      "name": "AI伺服器/散熱",
+      "score": 49,
+      "avg_pct": 0.65,
+      "median_pct": -0.16,
+      "breadth": 25.0,
+      "members": 4,
+      "value_billion": 64.2,
       "leaders": [
         {
-          "code": "5443",
-          "name": "均豪",
-          "pct": 3.66
+          "code": "2345",
+          "name": "智邦",
+          "pct": 3.91
         },
         {
-          "code": "6187",
-          "name": "萬潤",
-          "pct": 3.53
+          "code": "3324",
+          "name": "雙鴻",
+          "pct": -0.12
         },
         {
-          "code": "3583",
-          "name": "辛耘",
-          "pct": 2.24
+          "code": "2382",
+          "name": "廣達",
+          "pct": -0.19
+        }
+      ]
+    },
+    {
+      "name": "功率半導體",
+      "score": 39,
+      "avg_pct": -0.68,
+      "median_pct": -0.8,
+      "breadth": 16.7,
+      "members": 6,
+      "value_billion": 116.0,
+      "leaders": [
+        {
+          "code": "3105",
+          "name": "穩懋",
+          "pct": 1.77
+        },
+        {
+          "code": "3707",
+          "name": "漢磊",
+          "pct": -0.46
+        },
+        {
+          "code": "5425",
+          "name": "台半",
+          "pct": -0.64
         }
       ]
     },
     {
       "name": "PCB/載板",
-      "score": 56,
-      "avg_pct": 0.33,
-      "median_pct": 1.11,
-      "breadth": 66.7,
+      "score": 32,
+      "avg_pct": -2.84,
+      "median_pct": -4.16,
+      "breadth": 33.3,
       "members": 9,
-      "value_billion": 57.3,
+      "value_billion": 364.3,
       "leaders": [
         {
-          "code": "1815",
-          "name": "富喬",
-          "pct": 2.4
-        },
-        {
-          "code": "3189",
-          "name": "景碩",
-          "pct": 1.99
+          "code": "2383",
+          "name": "台光電",
+          "pct": 1.67
         },
         {
           "code": "3037",
           "name": "欣興",
-          "pct": 1.82
+          "pct": 0.99
+        },
+        {
+          "code": "3189",
+          "name": "景碩",
+          "pct": 0.47
+        }
+      ]
+    },
+    {
+      "name": "被動元件",
+      "score": 32,
+      "avg_pct": -1.11,
+      "median_pct": -1.17,
+      "breadth": 0.0,
+      "members": 5,
+      "value_billion": 55.9,
+      "leaders": [
+        {
+          "code": "2327",
+          "name": "國巨*",
+          "pct": -0.76
+        },
+        {
+          "code": "3090",
+          "name": "日電貿",
+          "pct": -0.91
+        },
+        {
+          "code": "2492",
+          "name": "華新科",
+          "pct": -1.17
+        }
+      ]
+    },
+    {
+      "name": "矽晶圓/材料",
+      "score": 30,
+      "avg_pct": -1.67,
+      "median_pct": -1.52,
+      "breadth": 0.0,
+      "members": 5,
+      "value_billion": 22.1,
+      "leaders": [
+        {
+          "code": "5483",
+          "name": "中美晶",
+          "pct": -0.73
+        },
+        {
+          "code": "6488",
+          "name": "環球晶",
+          "pct": -1.29
+        },
+        {
+          "code": "6182",
+          "name": "合晶",
+          "pct": -1.52
+        }
+      ]
+    },
+    {
+      "name": "半導體設備/測試",
+      "score": 28,
+      "avg_pct": -1.91,
+      "median_pct": -1.91,
+      "breadth": 0.0,
+      "members": 2,
+      "value_billion": 9.2,
+      "leaders": [
+        {
+          "code": "6187",
+          "name": "萬潤",
+          "pct": -0.42
+        },
+        {
+          "code": "3289",
+          "name": "宜特",
+          "pct": -3.4
+        }
+      ]
+    },
+    {
+      "name": "記憶體/儲存",
+      "score": 26,
+      "avg_pct": -2.44,
+      "median_pct": -2.6,
+      "breadth": 0.0,
+      "members": 6,
+      "value_billion": 113.9,
+      "leaders": [
+        {
+          "code": "8271",
+          "name": "宇瞻",
+          "pct": -1.45
+        },
+        {
+          "code": "2344",
+          "name": "華邦電",
+          "pct": -2.08
+        },
+        {
+          "code": "8299",
+          "name": "群聯",
+          "pct": -2.6
         }
       ]
     },
     {
       "name": "光通訊/CPO",
-      "score": 50,
-      "avg_pct": -0.07,
-      "median_pct": -0.42,
-      "breadth": 44.4,
-      "members": 9,
-      "value_billion": 12.7,
+      "score": 14,
+      "avg_pct": -4.74,
+      "median_pct": -4.01,
+      "breadth": 0.0,
+      "members": 7,
+      "value_billion": 70.5,
       "leaders": [
         {
-          "code": "4908",
-          "name": "前鼎",
-          "pct": 4.25
+          "code": "6442",
+          "name": "光聖",
+          "pct": -2.67
         },
         {
           "code": "4977",
           "name": "眾達-KY",
-          "pct": 2.92
+          "pct": -2.92
         },
         {
-          "code": "3450",
-          "name": "聯鈞",
-          "pct": 1.15
+          "code": "3234",
+          "name": "光環",
+          "pct": -2.95
         }
       ]
     }
@@ -9166,11 +9161,6 @@
       "market": "TPEX"
     },
     {
-      "code": "6725",
-      "name": "矽科宏晟",
-      "market": "TPEX"
-    },
-    {
       "code": "6727",
       "name": "亞泰金屬",
       "market": "TPEX"
@@ -10382,12 +10372,12 @@
     },
     {
       "title": "市場風控",
-      "note": "已驗證盤中樣本 1087/1952；廣度、族群與候選只使用此樣本｜加權指數 +2.12%｜上漲 796 / 下跌 169（廣度 82.5%）｜市場中位數 +1.12%",
-      "action": "正常"
+      "note": "已驗證盤中樣本 785/1951；廣度、族群與候選只使用此樣本｜加權指數 +0.74%｜上漲 277 / 下跌 453（廣度 37.9%）｜市場中位數 -0.46%",
+      "action": "震盪警戒"
     },
     {
-      "title": "族群主線：封測",
-      "note": "熱度 87｜平均 +4.20%｜上漲比 100.0%",
+      "title": "族群主線：IC設計",
+      "note": "熱度 60｜平均 +0.99%｜上漲比 60.0%",
       "action": "主線"
     }
   ],
@@ -10395,20 +10385,20 @@
   "next": [],
   "monster": [
     {
-      "code": "3653",
-      "name": "健策",
+      "code": "6416",
+      "name": "瑞祺電通",
       "score": 92,
-      "reason": "異常資金提前卡位｜AI伺服器/散熱熱度 76｜今日 +4.34%｜5日 -3.4%｜成交值 5.6億｜收盤位置 100%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +103.9%／MoM +12.9%；季報 2026-Q3 公告 2026-12-12 EPS 45.03、毛利率 47.0%、負債率 21.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 4925.0,
-      "change_pct": 4.34,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.92%｜5日 -0.7%｜成交值 4.2億｜收盤位置 100%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +61.8%／MoM -11.5%；季報 2026-Q3 公告 2026-12-12 EPS 5.40、毛利率 24.7%、負債率 49.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 133.0,
+      "change_pct": 9.92,
       "market": "TWSE",
-      "sector": "AI伺服器/散熱",
-      "sector_score": 76,
-      "entry_low": 4885.6,
-      "entry_high": 4925.0,
-      "defense": 4752.62,
-      "target1": 5157.71,
-      "target2": 5332.24,
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 130.62,
+      "entry_high": 133.0,
+      "defense": 122.38,
+      "target1": 147.34,
+      "target2": 158.1,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10427,26 +10417,64 @@
           "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
           "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +103.9%／MoM +12.9%；季報 2026-Q3 公告 2026-12-12 EPS 45.03、毛利率 47.0%、負債率 21.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +61.8%／MoM -11.5%；季報 2026-Q3 公告 2026-12-12 EPS 5.40、毛利率 24.7%、負債率 49.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "3285",
-      "name": "微端",
-      "score": 87,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.92%｜5日 +22.4%｜成交值 1.0億｜收盤位置 100%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +333.1%／MoM +30.1%；季報 2026-Q3 公告 2026-12-11 EPS 1.51、毛利率 26.0%、負債率 55.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 72.0,
-      "change_pct": 9.92,
+      "code": "2395",
+      "name": "研華",
+      "score": 92,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +8.63%｜5日 +14.4%｜成交值 19.4億｜收盤位置 91%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +97.5%／MoM +3.2%；季報 2026-Q3 公告 2026-12-12 EPS 16.21、毛利率 37.6%、負債率 36.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 705.0,
+      "change_pct": 8.63,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 689.6,
+      "entry_high": 705.0,
+      "defense": 645.08,
+      "target1": 785.9,
+      "target2": 846.57,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +97.5%／MoM +3.2%；季報 2026-Q3 公告 2026-12-12 EPS 16.21、毛利率 37.6%、負債率 36.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "3147",
+      "name": "大綜",
+      "score": 90,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.19%｜5日 +1.6%｜成交值 3.0億｜收盤位置 100%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +287.9%／MoM +16.4%；季報 2026-Q3 公告 2026-12-11 EPS 17.35、毛利率 12.7%、負債率 79.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 309.0,
+      "change_pct": 9.19,
       "market": "TPEX",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 71.3,
-      "entry_high": 72.0,
-      "defense": 68.88,
-      "target1": 76.22,
-      "target2": 79.38,
+      "entry_low": 304.66,
+      "entry_high": 309.0,
+      "defense": 289.62,
+      "target1": 335.16,
+      "target2": 354.77,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10465,26 +10493,26 @@
           "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
           "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +333.1%／MoM +30.1%；季報 2026-Q3 公告 2026-12-11 EPS 1.51、毛利率 26.0%、負債率 55.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +287.9%／MoM +16.4%；季報 2026-Q3 公告 2026-12-11 EPS 17.35、毛利率 12.7%、負債率 79.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "8150",
-      "name": "南茂",
-      "score": 87,
-      "reason": "強勢加速｜封測熱度 87｜今日 +5.85%｜5日 -11.0%｜成交值 0.8億｜收盤位置 73%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +28.6%／MoM -3.5%；季報 2026-Q3 公告 2026-12-12 EPS 3.89、毛利率 18.1%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 66.9,
-      "change_pct": 5.85,
+      "code": "5203",
+      "name": "訊連",
+      "score": 89,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.97%｜5日 +4.8%｜成交值 0.6億｜收盤位置 100%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY -17.5%／MoM -0.7%；季報 2026-Q3 公告 2026-12-12 EPS 1.94、毛利率 85.4%、負債率 23.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 62.9,
+      "change_pct": 9.97,
       "market": "TWSE",
-      "sector": "封測",
-      "sector_score": 87,
-      "entry_low": 66.36,
-      "entry_high": 66.9,
-      "defense": 64.56,
-      "target1": 70.06,
-      "target2": 72.43,
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 61.47,
+      "entry_high": 62.9,
+      "defense": 57.55,
+      "target1": 70.12,
+      "target2": 75.53,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10503,7 +10531,7 @@
           "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
           "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +28.6%／MoM -3.5%；季報 2026-Q3 公告 2026-12-12 EPS 3.89、毛利率 18.1%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY -17.5%／MoM -0.7%；季報 2026-Q3 公告 2026-12-12 EPS 1.94、毛利率 85.4%、負債率 23.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -10511,18 +10539,18 @@
     {
       "code": "6221",
       "name": "晉泰",
-      "score": 85,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.89%｜5日 +15.3%｜成交值 0.6億｜收盤位置 100%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +182.7%／MoM +70.5%；季報 2026-Q3 公告 2026-12-11 EPS 1.65、毛利率 23.4%、負債率 56.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "score": 87,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.89%｜5日 +15.3%｜成交值 3.8億｜收盤位置 100%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +182.7%／MoM +70.5%；季報 2026-Q3 公告 2026-12-11 EPS 1.65、毛利率 23.4%、負債率 56.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
       "price": 45.55,
       "change_pct": 9.89,
       "market": "TPEX",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 45.19,
+      "entry_low": 44.89,
       "entry_high": 45.55,
-      "defense": 43.96,
-      "target1": 47.7,
-      "target2": 49.32,
+      "defense": 42.61,
+      "target1": 49.52,
+      "target2": 52.49,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10547,20 +10575,20 @@
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "6752",
-      "name": "叡揚",
-      "score": 84,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +10.00%｜5日 +23.4%｜成交值 0.9億｜收盤位置 100%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY -2.0%／MoM +8.2%；季報 2026-Q3 公告 2026-12-11 EPS 4.86、毛利率 48.2%、負債率 47.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 126.5,
-      "change_pct": 10.0,
+      "code": "7767",
+      "name": "仁大資訊",
+      "score": 87,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +8.75%｜5日 -0.3%｜成交值 3.1億｜收盤位置 95%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +145.6%／MoM +134.6%；季報 2026-Q3 公告 2026-12-11 EPS 3.33、毛利率 12.0%、負債率 71.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 74.6,
+      "change_pct": 8.75,
       "market": "TPEX",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 125.38,
-      "entry_high": 126.5,
-      "defense": 121.5,
-      "target1": 133.25,
-      "target2": 138.31,
+      "entry_low": 72.51,
+      "entry_high": 74.6,
+      "defense": 68.26,
+      "target1": 83.16,
+      "target2": 89.58,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10579,26 +10607,26 @@
           "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
           "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY -2.0%／MoM +8.2%；季報 2026-Q3 公告 2026-12-11 EPS 4.86、毛利率 48.2%、負債率 47.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +145.6%／MoM +134.6%；季報 2026-Q3 公告 2026-12-11 EPS 3.33、毛利率 12.0%、負債率 71.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "6263",
-      "name": "普萊德",
-      "score": 78,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +6.54%｜5日 +11.0%｜成交值 0.3億｜收盤位置 100%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +28.8%／MoM -1.6%；季報 2026-Q3 公告 2026-12-11 EPS 6.90、毛利率 48.2%、負債率 22.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 171.0,
-      "change_pct": 6.54,
+      "code": "3564",
+      "name": "其陽",
+      "score": 86,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.98%｜5日 +38.9%｜成交值 4.4億｜收盤位置 100%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +24.5%／MoM -6.4%；季報 2026-Q3 公告 2026-12-11 EPS 0.54、毛利率 26.9%、負債率 61.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 66.1,
+      "change_pct": 9.98,
       "market": "TPEX",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 169.32,
-      "entry_high": 171.0,
-      "defense": 163.5,
-      "target1": 181.12,
-      "target2": 188.72,
+      "entry_low": 64.81,
+      "entry_high": 66.1,
+      "defense": 60.48,
+      "target1": 73.68,
+      "target2": 79.37,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10617,45 +10645,7 @@
           "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
           "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +28.8%／MoM -1.6%；季報 2026-Q3 公告 2026-12-11 EPS 6.90、毛利率 48.2%、負債率 22.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "6538",
-      "name": "倉和",
-      "score": 78,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +5.62%｜5日 -6.5%｜成交值 1.1億｜收盤位置 100%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +0.5%／MoM -38.7%；季報 2026-Q3 公告 2026-12-11 EPS 4.56、毛利率 43.9%、負債率 26.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 216.0,
-      "change_pct": 5.62,
-      "market": "TPEX",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 212.78,
-      "entry_high": 216.0,
-      "defense": 201.62,
-      "target1": 235.41,
-      "target2": 249.96,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +0.5%／MoM -38.7%；季報 2026-Q3 公告 2026-12-11 EPS 4.56、毛利率 43.9%、負債率 26.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +24.5%／MoM -6.4%；季報 2026-Q3 公告 2026-12-11 EPS 0.54、毛利率 26.9%、負債率 61.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -10663,18 +10653,18 @@
     {
       "code": "6183",
       "name": "關貿",
-      "score": 76,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +6.82%｜5日 +15.8%｜成交值 0.6億｜收盤位置 78%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +36.1%／MoM +34.7%；季報 2026-Q3 公告 2026-12-12 EPS 3.97、毛利率 45.8%、負債率 31.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 106.5,
-      "change_pct": 6.82,
+      "score": 86,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.33%｜5日 +18.5%｜成交值 1.7億｜收盤位置 92%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +36.1%／MoM +34.7%；季報 2026-Q3 公告 2026-12-12 EPS 3.97、毛利率 45.8%、負債率 31.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 109.0,
+      "change_pct": 9.33,
       "market": "TWSE",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 105.24,
-      "entry_high": 106.5,
+      "entry_low": 107.18,
+      "entry_high": 109.0,
       "defense": 100.88,
-      "target1": 114.09,
-      "target2": 119.79,
+      "target1": 119.97,
+      "target2": 128.2,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10699,20 +10689,20 @@
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "6150",
-      "name": "撼訊",
-      "score": 75,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +5.57%｜5日 +7.9%｜成交值 1.5億｜收盤位置 98%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +84.9%／MoM +47.1%；季報 2026-Q3 公告 2026-12-11 EPS 4.02、毛利率 14.2%、負債率 62.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 92.9,
-      "change_pct": 5.57,
+      "code": "7717",
+      "name": "萊德光電-KY",
+      "score": 86,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +8.50%｜5日 +11.3%｜成交值 20.4億｜收盤位置 76%｜過熱警戒｜月營收 2026-11 公告 2026-12-11 YoY +104.4%／MoM -9.1%；季報 2026-Q3 公告 2026-12-11 EPS 6.68、毛利率 63.9%、負債率 35.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 740.0,
+      "change_pct": 8.5,
       "market": "TPEX",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 91.33,
-      "entry_high": 92.9,
-      "defense": 85.9,
-      "target1": 102.35,
-      "target2": 109.44,
+      "entry_low": 728.24,
+      "entry_high": 740.0,
+      "defense": 687.5,
+      "target1": 810.88,
+      "target2": 864.03,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -10731,7 +10721,45 @@
           "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
           "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +84.9%／MoM +47.1%；季報 2026-Q3 公告 2026-12-11 EPS 4.02、毛利率 14.2%、負債率 62.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +104.4%／MoM -9.1%；季報 2026-Q3 公告 2026-12-11 EPS 6.68、毛利率 63.9%、負債率 35.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "7750",
+      "name": "新代",
+      "score": 86,
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +7.63%｜5日 +1.9%｜成交值 8.7億｜收盤位置 81%｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +146.2%／MoM +14.2%；季報 2026-Q3 公告 2026-12-12 EPS 66.59、毛利率 45.3%、負債率 45.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 1340.0,
+      "change_pct": 7.63,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 1303.6,
+      "entry_high": 1340.0,
+      "defense": 1226.1,
+      "target1": 1493.76,
+      "target2": 1609.09,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +146.2%／MoM +14.2%；季報 2026-Q3 公告 2026-12-12 EPS 66.59、毛利率 45.3%、負債率 45.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -10739,286 +10767,58 @@
   ],
   "tomorrow_monster": [
     {
-      "code": "3661",
-      "name": "世芯-KY",
-      "score": 99,
-      "reason": "隔日爆發候選｜IC設計熱度 77｜今日 +3.59%｜5日 -7.6%｜10日 +8.5%｜收盤位置 71%｜成交值 8.8億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +520.9%／MoM +2.8%；季報 2026-Q3 公告 2026-12-12 EPS 75.94、毛利率 25.0%、負債率 32.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 3900.0,
-      "change_pct": 3.59,
-      "market": "TWSE",
-      "sector": "IC設計",
-      "sector_score": 77,
-      "entry_low": 3868.8,
-      "entry_high": 3900.0,
-      "defense": 3763.5,
-      "target1": 4084.28,
-      "target2": 4222.48,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +520.9%／MoM +2.8%；季報 2026-Q3 公告 2026-12-12 EPS 75.94、毛利率 25.0%、負債率 32.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "3653",
-      "name": "健策",
-      "score": 99,
-      "reason": "隔日爆發候選｜AI伺服器/散熱熱度 76｜今日 +4.34%｜5日 -3.4%｜10日 +0.8%｜收盤位置 100%｜成交值 5.6億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +103.9%／MoM +12.9%；季報 2026-Q3 公告 2026-12-12 EPS 45.03、毛利率 47.0%、負債率 21.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 4925.0,
-      "change_pct": 4.34,
-      "market": "TWSE",
-      "sector": "AI伺服器/散熱",
-      "sector_score": 76,
-      "entry_low": 4885.6,
-      "entry_high": 4925.0,
-      "defense": 4752.62,
-      "target1": 5157.71,
-      "target2": 5332.24,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +103.9%／MoM +12.9%；季報 2026-Q3 公告 2026-12-12 EPS 45.03、毛利率 47.0%、負債率 21.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "3017",
-      "name": "奇鋐",
-      "score": 94,
-      "reason": "隔日爆發候選｜AI伺服器/散熱熱度 76｜今日 +1.53%｜5日 -18.7%｜10日 -17.3%｜收盤位置 82%｜成交值 6.6億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +38.8%／MoM +9.2%；季報 2026-Q3 公告 2026-12-12 EPS 73.86、毛利率 32.2%、負債率 67.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 2320.0,
-      "change_pct": 1.53,
-      "market": "TWSE",
-      "sector": "AI伺服器/散熱",
-      "sector_score": 76,
-      "entry_low": 2301.44,
-      "entry_high": 2320.0,
-      "defense": 2238.8,
-      "target1": 2429.62,
-      "target2": 2511.84,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +38.8%／MoM +9.2%；季報 2026-Q3 公告 2026-12-12 EPS 73.86、毛利率 32.2%、負債率 67.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "1802",
-      "name": "台玻",
-      "score": 91,
-      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +3.34%｜5日 -6.5%｜10日 +9.8%｜收盤位置 100%｜成交值 1.6億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +57.6%／MoM +2.1%；季報 2026-Q3 公告 2026-12-12 EPS 1.57、毛利率 25.4%、負債率 41.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 61.9,
-      "change_pct": 3.34,
-      "market": "TWSE",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 61.4,
-      "entry_high": 61.9,
-      "defense": 59.73,
-      "target1": 64.82,
-      "target2": 67.02,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +57.6%／MoM +2.1%；季報 2026-Q3 公告 2026-12-12 EPS 1.57、毛利率 25.4%、負債率 41.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "3189",
-      "name": "景碩",
-      "score": 89,
-      "reason": "隔日爆發候選｜PCB/載板熱度 56｜今日 +1.99%｜5日 -24.4%｜10日 -17.4%｜收盤位置 92%｜成交值 7.0億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +55.4%／MoM +1.9%；季報 2026-Q3 公告 2026-12-12 EPS 8.38、毛利率 27.6%、負債率 39.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 436.0,
-      "change_pct": 1.99,
-      "market": "TWSE",
-      "sector": "PCB/載板",
-      "sector_score": 56,
-      "entry_low": 432.51,
-      "entry_high": 436.0,
-      "defense": 420.74,
-      "target1": 456.6,
-      "target2": 472.05,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +55.4%／MoM +1.9%；季報 2026-Q3 公告 2026-12-12 EPS 8.38、毛利率 27.6%、負債率 39.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "6187",
-      "name": "萬潤",
-      "score": 89,
-      "reason": "隔日爆發候選｜半導體設備/測試熱度 58｜今日 +3.53%｜5日 -9.4%｜10日 +5.9%｜收盤位置 79%｜成交值 1.6億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +234.7%／MoM +4.2%；季報 2026-Q3 公告 2026-12-11 EPS 20.38、毛利率 51.2%、負債率 36.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 734.0,
-      "change_pct": 3.53,
-      "market": "TPEX",
-      "sector": "半導體設備/測試",
-      "sector_score": 58,
-      "entry_low": 727.28,
-      "entry_high": 734.0,
-      "defense": 704.0,
-      "target1": 774.5,
-      "target2": 804.87,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +234.7%／MoM +4.2%；季報 2026-Q3 公告 2026-12-11 EPS 20.38、毛利率 51.2%、負債率 36.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "8069",
-      "name": "元太",
-      "score": 87,
-      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +2.61%｜5日 +8.3%｜10日 +10.4%｜收盤位置 100%｜成交值 1.2億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +61.8%／MoM -1.0%；季報 2026-Q3 公告 2026-12-11 EPS 7.94、毛利率 56.8%、負債率 34.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 137.5,
-      "change_pct": 2.61,
-      "market": "TPEX",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 136.4,
-      "entry_high": 137.5,
-      "defense": 132.69,
-      "target1": 144.0,
-      "target2": 148.87,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +61.8%／MoM -1.0%；季報 2026-Q3 公告 2026-12-11 EPS 7.94、毛利率 56.8%、負債率 34.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "4958",
-      "name": "臻鼎-KY",
+      "code": "6811",
+      "name": "宏碁資訊",
       "score": 84,
-      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +1.29%｜5日 -22.8%｜10日 -9.4%｜收盤位置 100%｜成交值 3.7億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +42.1%／MoM -5.3%；季報 2026-Q3 公告 2026-12-12 EPS 7.66、毛利率 24.7%、負債率 43.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 314.0,
-      "change_pct": 1.29,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +3.29%｜5日 -11.4%｜10日 +16.4%｜收盤位置 88%｜成交值 1.9億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +62.3%／MoM -27.4%；季報 2026-Q3 公告 2026-12-11 EPS 14.17、毛利率 11.4%、負債率 69.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 251.5,
+      "change_pct": 3.29,
+      "market": "TPEX",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 249.12,
+      "entry_high": 251.5,
+      "defense": 240.88,
+      "target1": 265.84,
+      "target2": 276.6,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-11"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +62.3%／MoM -27.4%；季報 2026-Q3 公告 2026-12-11 EPS 14.17、毛利率 11.4%、負債率 69.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "3045",
+      "name": "台灣大",
+      "score": 81,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +2.34%｜5日 +7.4%｜10日 +6.1%｜收盤位置 86%｜成交值 3.5億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +19.7%／MoM +62.2%；季報 2026-Q3 公告 2026-12-12 EPS 4.26、毛利率 21.8%、負債率 59.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 131.0,
+      "change_pct": 2.34,
       "market": "TWSE",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 311.49,
-      "entry_high": 314.0,
-      "defense": 303.01,
-      "target1": 328.84,
-      "target2": 339.96,
+      "entry_low": 129.95,
+      "entry_high": 131.0,
+      "defense": 126.41,
+      "target1": 137.19,
+      "target2": 141.83,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -11037,26 +10837,140 @@
           "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
           "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +42.1%／MoM -5.3%；季報 2026-Q3 公告 2026-12-12 EPS 7.66、毛利率 24.7%、負債率 43.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +19.7%／MoM +62.2%；季報 2026-Q3 公告 2026-12-12 EPS 4.26、毛利率 21.8%、負債率 59.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "2881",
-      "name": "富邦金",
-      "score": 83,
-      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +1.69%｜5日 -7.7%｜10日 -13.9%｜收盤位置 100%｜成交值 1.4億｜低過熱｜財務資料未驗證，不影響現行技術排名｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 120.5,
-      "change_pct": 1.69,
+      "code": "3685",
+      "name": "元創精密",
+      "score": 77,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +4.55%｜5日 +15.7%｜10日 +25.6%｜收盤位置 92%｜成交值 1.4億｜控追價｜月營收 2026-11 公告 2026-12-11 YoY +21.2%／MoM +63.6%；季報 2026-Q3 公告 2026-12-11 EPS 0.21、毛利率 24.2%、負債率 43.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 36.8,
+      "change_pct": 4.55,
+      "market": "TPEX",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 36.25,
+      "entry_high": 36.8,
+      "defense": 34.36,
+      "target1": 40.09,
+      "target2": 42.56,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-11"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +21.2%／MoM +63.6%；季報 2026-Q3 公告 2026-12-11 EPS 0.21、毛利率 24.2%、負債率 43.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "6533",
+      "name": "晶心科",
+      "score": 76,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +1.94%｜5日 -15.3%｜10日 +4.7%｜收盤位置 84%｜成交值 1.7億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +60.5%／MoM -11.3%；季報 2026-Q3 公告 2026-12-12 EPS -5.20、毛利率 99.9%、負債率 28.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 210.5,
+      "change_pct": 1.94,
       "market": "TWSE",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 119.54,
-      "entry_high": 120.5,
-      "defense": 116.28,
-      "target1": 126.19,
-      "target2": 130.46,
+      "entry_low": 207.84,
+      "entry_high": 210.5,
+      "defense": 198.62,
+      "target1": 226.53,
+      "target2": 238.55,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +60.5%／MoM -11.3%；季報 2026-Q3 公告 2026-12-12 EPS -5.20、毛利率 99.9%、負債率 28.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "2890",
+      "name": "永豐金",
+      "score": 75,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +2.63%｜5日 -7.3%｜10日 +5.8%｜收盤位置 76%｜成交值 1.8億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY -7.0%／MoM -21.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 37.1,
+      "change_pct": 2.63,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 36.69,
+      "entry_high": 37.1,
+      "defense": 35.29,
+      "target1": 39.55,
+      "target2": 41.38,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": null
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": null
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": null,
+          "balance": null
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY -7.0%／MoM -21.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "2891",
+      "name": "中信金",
+      "score": 74,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +0.70%｜5日 -9.7%｜10日 -16.7%｜收盤位置 82%｜成交值 10.1億｜低過熱｜財務資料未驗證，不影響現行技術排名｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 57.4,
+      "change_pct": 0.7,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 56.92,
+      "entry_high": 57.4,
+      "defense": 55.27,
+      "target1": 60.27,
+      "target2": 62.42,
       "financial_context": {
         "status": "unverified",
         "as_of": "2026-12-14",
@@ -11066,68 +10980,20 @@
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "8358",
-      "name": "金居",
-      "score": 82,
-      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +1.73%｜5日 -17.2%｜10日 +1.5%｜收盤位置 91%｜成交值 3.4億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +54.9%／MoM +0.1%；季報 2026-Q3 公告 2026-12-11 EPS 6.62、毛利率 27.5%、負債率 19.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 265.0,
-      "change_pct": 1.73,
-      "market": "TPEX",
+      "code": "3029",
+      "name": "零壹",
+      "score": 74,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +2.76%｜5日 -1.7%｜10日 +33.0%｜收盤位置 92%｜成交值 4.1億｜控追價｜月營收 2026-11 公告 2026-12-11 YoY +120.0%／MoM +1.6%；季報 2026-Q3 公告 2026-12-12 EPS 5.83、毛利率 11.6%、負債率 64.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 149.0,
+      "change_pct": 2.76,
+      "market": "TWSE",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 262.88,
-      "entry_high": 265.0,
-      "defense": 255.72,
-      "target1": 277.52,
-      "target2": 286.91,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +54.9%／MoM +0.1%；季報 2026-Q3 公告 2026-12-11 EPS 6.62、毛利率 27.5%、負債率 19.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    }
-  ],
-  "future_monster": [
-    {
-      "code": "3653",
-      "name": "健策",
-      "score": 73,
-      "reason": "1–4週價量潛力觀察｜AI伺服器/散熱熱度 76｜今日 +4.34%｜5日 -3.4%｜10日 +0.8%｜20日 -7.9%｜成交值 5.6億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +103.9%／MoM +12.9%；季報 2026-Q3 公告 2026-12-12 EPS 45.03、毛利率 47.0%、負債率 21.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 4925.0,
-      "change_pct": 4.34,
-      "market": "TWSE",
-      "sector": "AI伺服器/散熱",
-      "sector_score": 76,
-      "entry_low": 4885.6,
-      "entry_high": 4925.0,
-      "defense": 4752.62,
-      "target1": 5157.71,
-      "target2": 5332.24,
-      "research_status": "產業研究雙機構以上佐證；個股營收/估值未驗證",
-      "research_independent_sources": 3,
-      "research_institutions": [
-        "IEA",
-        "SEMI",
-        "UBS"
-      ],
-      "research_only": true,
+      "entry_low": 147.32,
+      "entry_high": 149.0,
+      "defense": 141.5,
+      "target1": 159.12,
+      "target2": 166.72,
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-14",
@@ -11146,7 +11012,165 @@
           "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
           "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +103.9%／MoM +12.9%；季報 2026-Q3 公告 2026-12-12 EPS 45.03、毛利率 47.0%、負債率 21.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +120.0%／MoM +1.6%；季報 2026-Q3 公告 2026-12-12 EPS 5.83、毛利率 11.6%、負債率 64.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "5871",
+      "name": "中租-KY",
+      "score": 70,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +1.84%｜5日 -2.4%｜10日 -5.5%｜收盤位置 71%｜成交值 1.8億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +8.4%／MoM +1.0%；季報 2026-Q3 公告 2026-12-12 EPS 8.73、毛利率 65.9%、負債率 79.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 94.2,
+      "change_pct": 1.84,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 93.45,
+      "entry_high": 94.2,
+      "defense": 90.9,
+      "target1": 98.65,
+      "target2": 101.99,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +8.4%／MoM +1.0%；季報 2026-Q3 公告 2026-12-12 EPS 8.73、毛利率 65.9%、負債率 79.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "1476",
+      "name": "儒鴻",
+      "score": 63,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +0.38%｜5日 +5.3%｜10日 +7.2%｜收盤位置 75%｜成交值 1.5億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +20.7%／MoM +2.6%；季報 2026-Q3 公告 2026-12-12 EPS 18.70、毛利率 31.1%、負債率 16.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 395.5,
+      "change_pct": 0.38,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 392.34,
+      "entry_high": 395.5,
+      "defense": 381.66,
+      "target1": 414.19,
+      "target2": 428.2,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +20.7%／MoM +2.6%；季報 2026-Q3 公告 2026-12-12 EPS 18.70、毛利率 31.1%、負債率 16.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "1216",
+      "name": "統一",
+      "score": 63,
+      "reason": "隔日爆發候選｜族群資料未涵蓋（中性計分）｜今日 +1.02%｜5日 +4.6%｜10日 +1.7%｜收盤位置 69%｜成交值 1.3億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +6.4%／MoM -4.6%；季報 2026-Q3 公告 2026-12-12 EPS 3.70、毛利率 33.4%、負債率 71.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 79.2,
+      "change_pct": 1.02,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 78.57,
+      "entry_high": 79.2,
+      "defense": 76.43,
+      "target1": 82.94,
+      "target2": 85.75,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +6.4%／MoM -4.6%；季報 2026-Q3 公告 2026-12-12 EPS 3.70、毛利率 33.4%、負債率 71.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    }
+  ],
+  "future_monster": [
+    {
+      "code": "3685",
+      "name": "元創精密",
+      "score": 72,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +4.55%｜5日 +15.7%｜10日 +25.6%｜20日 +36.0%｜成交值 1.4億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY +21.2%／MoM +63.6%；季報 2026-Q3 公告 2026-12-11 EPS 0.21、毛利率 24.2%、負債率 43.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 36.8,
+      "change_pct": 4.55,
+      "market": "TPEX",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 36.25,
+      "entry_high": 36.8,
+      "defense": 34.36,
+      "target1": 40.09,
+      "target2": 42.56,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-11"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +21.2%／MoM +63.6%；季報 2026-Q3 公告 2026-12-11 EPS 0.21、毛利率 24.2%、負債率 43.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -11154,18 +11178,18 @@
     {
       "code": "3661",
       "name": "世芯-KY",
-      "score": 72,
-      "reason": "1–4週價量潛力觀察｜IC設計熱度 77｜今日 +3.59%｜5日 -7.6%｜10日 +8.5%｜20日 -3.0%｜成交值 8.8億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +520.9%／MoM +2.8%；季報 2026-Q3 公告 2026-12-12 EPS 75.94、毛利率 25.0%、負債率 32.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 3900.0,
-      "change_pct": 3.59,
+      "score": 67,
+      "reason": "1–4週價量潛力觀察｜IC設計熱度 60｜今日 +5.18%｜5日 -6.2%｜10日 +10.2%｜20日 -1.5%｜成交值 69.7億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +520.9%／MoM +2.8%；季報 2026-Q3 公告 2026-12-12 EPS 75.94、毛利率 25.0%、負債率 32.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 3960.0,
+      "change_pct": 5.18,
       "market": "TWSE",
       "sector": "IC設計",
-      "sector_score": 77,
-      "entry_low": 3868.8,
-      "entry_high": 3900.0,
-      "defense": 3763.5,
-      "target1": 4084.28,
-      "target2": 4222.48,
+      "sector_score": 60,
+      "entry_low": 3908.2,
+      "entry_high": 3960.0,
+      "defense": 3728.75,
+      "target1": 4272.19,
+      "target2": 4506.33,
       "research_status": "尚無足夠產業研報佐證",
       "research_independent_sources": 0,
       "research_institutions": [],
@@ -11194,402 +11218,20 @@
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
     },
     {
-      "code": "3105",
-      "name": "穩懋",
-      "score": 71,
-      "reason": "1–4週價量潛力觀察｜功率半導體熱度 73｜今日 -1.77%｜5日 -14.4%｜10日 +12.5%｜20日 -12.0%｜成交值 3.0億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +29.8%／MoM +2.3%；季報 2026-Q3 公告 2026-12-11 EPS 8.12、毛利率 31.1%、負債率 30.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 500.0,
-      "change_pct": -1.77,
-      "market": "TPEX",
-      "sector": "功率半導體",
-      "sector_score": 73,
-      "entry_low": 496.0,
-      "entry_high": 500.0,
-      "defense": 482.5,
-      "target1": 523.62,
-      "target2": 541.34,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +29.8%／MoM +2.3%；季報 2026-Q3 公告 2026-12-11 EPS 8.12、毛利率 31.1%、負債率 30.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "7799",
-      "name": "禾榮科",
-      "score": 71,
-      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +0.00%｜5日 +14.9%｜10日 +23.1%｜20日 +7.1%｜成交值 0.4億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY -33.6%／MoM -52.3%；季報 2026-Q3 公告 2026-12-12 EPS -1.78、毛利率 -404.4%、負債率 10.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 512.0,
-      "change_pct": 0.0,
-      "market": "TWSE",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 507.9,
-      "entry_high": 512.0,
-      "defense": 494.08,
-      "target1": 536.19,
-      "target2": 554.34,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY -33.6%／MoM -52.3%；季報 2026-Q3 公告 2026-12-12 EPS -1.78、毛利率 -404.4%、負債率 10.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "2374",
-      "name": "佳能",
-      "score": 70,
-      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +4.08%｜5日 +13.9%｜10日 +22.8%｜20日 +2.9%｜成交值 0.5億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +27.0%／MoM +30.8%；季報 2026-Q3 公告 2026-12-12 EPS 2.55、毛利率 23.6%、負債率 34.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 53.6,
-      "change_pct": 4.08,
-      "market": "TWSE",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 53.17,
-      "entry_high": 53.6,
-      "defense": 51.72,
-      "target1": 56.13,
-      "target2": 58.03,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +27.0%／MoM +30.8%；季報 2026-Q3 公告 2026-12-12 EPS 2.55、毛利率 23.6%、負債率 34.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "2345",
-      "name": "智邦",
-      "score": 69,
-      "reason": "1–4週價量潛力觀察｜AI伺服器/散熱熱度 76｜今日 +3.58%｜5日 +1.6%｜10日 +2.3%｜20日 +4.6%｜成交值 2.9億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +106.6%／MoM +4.3%；季報 2026-Q3 公告 2026-12-12 EPS 58.09、毛利率 18.8%、負債率 64.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 1590.0,
-      "change_pct": 3.58,
-      "market": "TWSE",
-      "sector": "AI伺服器/散熱",
-      "sector_score": 76,
-      "entry_low": 1577.28,
-      "entry_high": 1590.0,
-      "defense": 1534.35,
-      "target1": 1665.13,
-      "target2": 1721.47,
-      "research_status": "產業研究雙機構以上佐證；個股營收/估值未驗證",
-      "research_independent_sources": 3,
-      "research_institutions": [
-        "IEA",
-        "SEMI",
-        "UBS"
-      ],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +106.6%／MoM +4.3%；季報 2026-Q3 公告 2026-12-12 EPS 58.09、毛利率 18.8%、負債率 64.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "6150",
-      "name": "撼訊",
-      "score": 69,
-      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +5.57%｜5日 +7.9%｜10日 +33.1%｜20日 +13.8%｜成交值 1.5億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY +84.9%／MoM +47.1%；季報 2026-Q3 公告 2026-12-11 EPS 4.02、毛利率 14.2%、負債率 62.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 92.9,
-      "change_pct": 5.57,
-      "market": "TPEX",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 91.33,
-      "entry_high": 92.9,
-      "defense": 85.9,
-      "target1": 102.35,
-      "target2": 109.44,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +84.9%／MoM +47.1%；季報 2026-Q3 公告 2026-12-11 EPS 4.02、毛利率 14.2%、負債率 62.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "6488",
-      "name": "環球晶",
-      "score": 68,
-      "reason": "1–4週價量潛力觀察｜矽晶圓/材料熱度 82｜今日 +4.16%｜5日 -9.0%｜10日 +2.9%｜20日 -16.5%｜成交值 3.2億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +6.9%／MoM +5.7%；季報 2026-Q3 公告 2026-12-11 EPS 15.00、毛利率 20.5%、負債率 51.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 526.0,
-      "change_pct": 4.16,
-      "market": "TPEX",
-      "sector": "矽晶圓/材料",
-      "sector_score": 82,
-      "entry_low": 521.79,
-      "entry_high": 526.0,
-      "defense": 507.59,
-      "target1": 550.85,
-      "target2": 569.49,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +6.9%／MoM +5.7%；季報 2026-Q3 公告 2026-12-11 EPS 15.00、毛利率 20.5%、負債率 51.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "5483",
-      "name": "中美晶",
-      "score": 68,
-      "reason": "1–4週價量潛力觀察｜矽晶圓/材料熱度 82｜今日 +3.65%｜5日 -4.4%｜10日 +0.4%｜20日 -12.6%｜成交值 0.3億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +13.1%／MoM +4.2%；季報 2026-Q3 公告 2026-12-11 EPS 6.60、毛利率 22.6%、負債率 51.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 142.0,
-      "change_pct": 3.65,
-      "market": "TPEX",
-      "sector": "矽晶圓/材料",
-      "sector_score": 82,
-      "entry_low": 140.86,
-      "entry_high": 142.0,
-      "defense": 137.03,
-      "target1": 148.71,
-      "target2": 153.74,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-11"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +13.1%／MoM +4.2%；季報 2026-Q3 公告 2026-12-11 EPS 6.60、毛利率 22.6%、負債率 51.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "3711",
-      "name": "日月光投控",
+      "code": "6199",
+      "name": "天品",
       "score": 67,
-      "reason": "1–4週價量潛力觀察｜封測熱度 87｜今日 +4.49%｜5日 -11.6%｜10日 -0.4%｜20日 -14.4%｜成交值 5.7億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +61.6%／MoM +7.2%；季報 2026-Q3 公告 2026-12-12 EPS 14.17、毛利率 21.2%、負債率 63.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 512.0,
-      "change_pct": 4.49,
-      "market": "TWSE",
-      "sector": "封測",
-      "sector_score": 87,
-      "entry_low": 507.9,
-      "entry_high": 512.0,
-      "defense": 494.08,
-      "target1": 536.19,
-      "target2": 554.34,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +61.6%／MoM +7.2%；季報 2026-Q3 公告 2026-12-12 EPS 14.17、毛利率 21.2%、負債率 63.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "2359",
-      "name": "所羅門",
-      "score": 67,
-      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +3.43%｜5日 +12.7%｜10日 +40.5%｜20日 +7.4%｜成交值 2.1億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY +44.1%／MoM +39.6%；季報 2026-Q3 公告 2026-12-12 EPS 4.90、毛利率 20.4%、負債率 37.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 105.5,
-      "change_pct": 3.43,
-      "market": "TWSE",
-      "sector": "族群未分類",
-      "sector_score": 50,
-      "entry_low": 104.52,
-      "entry_high": 105.5,
-      "defense": 101.12,
-      "target1": 111.41,
-      "target2": 115.84,
-      "research_status": "尚無足夠產業研報佐證",
-      "research_independent_sources": 0,
-      "research_institutions": [],
-      "research_only": true,
-      "financial_context": {
-        "status": "verified",
-        "as_of": "2026-12-14",
-        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
-        "publication_dates": {
-          "revenue": "2026-12-11",
-          "financials": "2026-12-12"
-        },
-        "periods": {
-          "revenue": "2026-11",
-          "financials": "2026-Q3"
-        },
-        "availability": null,
-        "sources": {
-          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
-          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
-          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
-        },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +44.1%／MoM +39.6%；季報 2026-Q3 公告 2026-12-12 EPS 4.90、毛利率 20.4%、負債率 37.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
-      },
-      "trade_readiness": "research_only",
-      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
-    },
-    {
-      "code": "8069",
-      "name": "元太",
-      "score": 67,
-      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +2.61%｜5日 +8.3%｜10日 +10.4%｜20日 -5.8%｜成交值 1.2億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +61.8%／MoM -1.0%；季報 2026-Q3 公告 2026-12-11 EPS 7.94、毛利率 56.8%、負債率 34.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
-      "price": 137.5,
-      "change_pct": 2.61,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +0.27%｜5日 +4.6%｜10日 +6.1%｜20日 +8.6%｜成交值 5.1億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +117.2%／MoM +2.0%；季報 2026-Q3 公告 2026-12-11 EPS 11.60、毛利率 37.3%、負債率 34.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 183.5,
+      "change_pct": 0.27,
       "market": "TPEX",
       "sector": "族群未分類",
       "sector_score": 50,
-      "entry_low": 136.4,
-      "entry_high": 137.5,
-      "defense": 132.69,
-      "target1": 144.0,
-      "target2": 148.87,
+      "entry_low": 182.03,
+      "entry_high": 183.5,
+      "defense": 177.08,
+      "target1": 192.17,
+      "target2": 198.67,
       "research_status": "尚無足夠產業研報佐證",
       "research_independent_sources": 0,
       "research_institutions": [],
@@ -11612,7 +11254,385 @@
           "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
           "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
         },
-        "text": "月營收 2026-11 公告 2026-12-11 YoY +61.8%／MoM -1.0%；季報 2026-Q3 公告 2026-12-11 EPS 7.94、毛利率 56.8%、負債率 34.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +117.2%／MoM +2.0%；季報 2026-Q3 公告 2026-12-11 EPS 11.60、毛利率 37.3%、負債率 34.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "3704",
+      "name": "合勤控",
+      "score": 67,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +4.48%｜5日 +7.7%｜10日 +27.3%｜20日 +16.0%｜成交值 4.2億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +78.5%／MoM +35.0%；季報 2026-Q3 公告 2026-12-12 EPS 2.71、毛利率 24.4%、負債率 60.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 42.0,
+      "change_pct": 4.48,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 41.31,
+      "entry_high": 42.0,
+      "defense": 38.94,
+      "target1": 46.13,
+      "target2": 49.24,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +78.5%／MoM +35.0%；季報 2026-Q3 公告 2026-12-12 EPS 2.71、毛利率 24.4%、負債率 60.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "2471",
+      "name": "資通",
+      "score": 65,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +6.05%｜5日 -7.9%｜10日 +25.9%｜20日 +13.4%｜成交值 9.7億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +1.8%／MoM +1.1%；季報 2026-Q3 公告 2026-12-12 EPS 3.08、毛利率 44.3%、負債率 39.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 80.6,
+      "change_pct": 6.05,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 78.67,
+      "entry_high": 80.6,
+      "defense": 73.75,
+      "target1": 89.85,
+      "target2": 96.79,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +1.8%／MoM +1.1%；季報 2026-Q3 公告 2026-12-12 EPS 3.08、毛利率 44.3%、負債率 39.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "3045",
+      "name": "台灣大",
+      "score": 65,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +2.34%｜5日 +7.4%｜10日 +6.1%｜20日 +0.0%｜成交值 3.5億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +19.7%／MoM +62.2%；季報 2026-Q3 公告 2026-12-12 EPS 4.26、毛利率 21.8%、負債率 59.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 131.0,
+      "change_pct": 2.34,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 129.95,
+      "entry_high": 131.0,
+      "defense": 126.41,
+      "target1": 137.19,
+      "target2": 141.83,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +19.7%／MoM +62.2%；季報 2026-Q3 公告 2026-12-12 EPS 4.26、毛利率 21.8%、負債率 59.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "3029",
+      "name": "零壹",
+      "score": 64,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +2.76%｜5日 -1.7%｜10日 +33.0%｜20日 +8.0%｜成交值 4.1億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY +120.0%／MoM +1.6%；季報 2026-Q3 公告 2026-12-12 EPS 5.83、毛利率 11.6%、負債率 64.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 149.0,
+      "change_pct": 2.76,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 147.32,
+      "entry_high": 149.0,
+      "defense": 141.5,
+      "target1": 159.12,
+      "target2": 166.72,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +120.0%／MoM +1.6%；季報 2026-Q3 公告 2026-12-12 EPS 5.83、毛利率 11.6%、負債率 64.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "6140",
+      "name": "訊達",
+      "score": 64,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +0.91%｜5日 +5.7%｜10日 +28.4%｜20日 +22.1%｜成交值 2.3億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY +181.8%／MoM -15.1%；季報 2026-Q3 公告 2026-12-11 EPS 1.03、毛利率 8.7%、負債率 74.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 38.7,
+      "change_pct": 0.91,
+      "market": "TPEX",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 37.94,
+      "entry_high": 38.7,
+      "defense": 35.41,
+      "target1": 43.14,
+      "target2": 46.47,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-11"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +181.8%／MoM -15.1%；季報 2026-Q3 公告 2026-12-11 EPS 1.03、毛利率 8.7%、負債率 74.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "1477",
+      "name": "聚陽",
+      "score": 64,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +0.56%｜5日 +5.5%｜10日 +14.5%｜20日 +19.3%｜成交值 1.3億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +15.8%／MoM +22.6%；季報 2026-Q3 公告 2026-12-12 EPS 11.62、毛利率 25.1%、負債率 42.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 269.0,
+      "change_pct": 0.56,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 266.85,
+      "entry_high": 269.0,
+      "defense": 259.58,
+      "target1": 281.71,
+      "target2": 291.24,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +15.8%／MoM +22.6%；季報 2026-Q3 公告 2026-12-12 EPS 11.62、毛利率 25.1%、負債率 42.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "3594",
+      "name": "磐儀",
+      "score": 64,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +5.73%｜5日 +9.9%｜10日 +19.7%｜20日 +6.6%｜成交值 0.8億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +60.8%／MoM +24.5%；季報 2026-Q3 公告 2026-12-11 EPS 0.82、毛利率 33.9%、負債率 56.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 44.3,
+      "change_pct": 5.73,
+      "market": "TPEX",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 43.4,
+      "entry_high": 44.3,
+      "defense": 40.53,
+      "target1": 49.38,
+      "target2": 53.2,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-11"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +60.8%／MoM +24.5%；季報 2026-Q3 公告 2026-12-11 EPS 0.82、毛利率 33.9%、負債率 56.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "1795",
+      "name": "美時",
+      "score": 63,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +2.32%｜5日 +24.4%｜10日 +28.6%｜20日 -6.4%｜成交值 4.1億｜控制追價｜月營收 2026-11 公告 2026-12-11 YoY +184.9%／MoM +41.3%；季報 2026-Q3 公告 2026-12-12 EPS 4.18、毛利率 50.8%、負債率 77.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 132.5,
+      "change_pct": 2.32,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 130.68,
+      "entry_high": 132.5,
+      "defense": 124.38,
+      "target1": 143.47,
+      "target2": 151.7,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +184.9%／MoM +41.3%；季報 2026-Q3 公告 2026-12-12 EPS 4.18、毛利率 50.8%、負債率 77.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+      },
+      "trade_readiness": "research_only",
+      "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
+    },
+    {
+      "code": "8478",
+      "name": "東哥遊艇",
+      "score": 63,
+      "reason": "1–4週價量潛力觀察｜族群資料未涵蓋（中性計分）｜今日 +4.02%｜5日 +15.3%｜10日 +17.7%｜20日 -2.9%｜成交值 0.7億｜低過熱｜月營收 2026-11 公告 2026-12-11 YoY +84.6%／MoM +137.1%；季報 2026-Q3 公告 2026-12-12 EPS 7.11、毛利率 38.2%、負債率 41.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
+      "price": 116.5,
+      "change_pct": 4.02,
+      "market": "TWSE",
+      "sector": "族群未分類",
+      "sector_score": 50,
+      "entry_low": 113.98,
+      "entry_high": 116.5,
+      "defense": 106.6,
+      "target1": 129.87,
+      "target2": 139.89,
+      "research_status": "尚無足夠產業研報佐證",
+      "research_independent_sources": 0,
+      "research_institutions": [],
+      "research_only": true,
+      "financial_context": {
+        "status": "verified",
+        "as_of": "2026-12-14",
+        "snapshot_generated_at": "2026-12-12T05:18:08+00:00",
+        "publication_dates": {
+          "revenue": "2026-12-11",
+          "financials": "2026-12-12"
+        },
+        "periods": {
+          "revenue": "2026-11",
+          "financials": "2026-Q3"
+        },
+        "availability": null,
+        "sources": {
+          "revenue": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "income": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+          "balance": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci"
+        },
+        "text": "月營收 2026-11 公告 2026-12-11 YoY +84.6%／MoM +137.1%；季報 2026-Q3 公告 2026-12-12 EPS 7.11、毛利率 38.2%、負債率 41.0%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -11623,26 +11643,26 @@
     {
       "icon": "↗",
       "name": "市場廣度",
-      "note": "上漲 796 / 下跌 169｜廣度 82.5%",
-      "score": 82
+      "note": "上漲 277 / 下跌 453｜廣度 37.9%",
+      "score": 38
     },
     {
       "icon": "⚠",
       "name": "尾端賣壓",
-      "note": "跌逾3% 18｜跌逾5% 5｜跌停附近 0",
-      "score": 5
+      "note": "跌逾3% 77｜跌逾5% 31｜跌停附近 3",
+      "score": 31
     },
     {
       "icon": "🔥",
       "name": "強勢動能",
-      "note": "漲逾5% 32｜漲逾8% 11",
-      "score": 32
+      "note": "漲逾5% 44｜漲逾8% 20",
+      "score": 44
     },
     {
       "icon": "◎",
       "name": "市場中位數",
       "note": "排除權值股後觀察整體溫度",
-      "score": 1.12
+      "score": -0.46
     },
     {
       "icon": "🏦",
@@ -11653,10 +11673,16 @@
   ],
   "avoid_chase": [
     {
-      "code": "3285",
-      "name": "微端",
+      "code": "6416",
+      "name": "瑞祺電通",
       "as_of": "2026-12-14",
       "reason": "2026-12-14收盤漲幅 9.92%｜短線追高風險，等新交易日確認"
+    },
+    {
+      "code": "5203",
+      "name": "訊連",
+      "as_of": "2026-12-14",
+      "reason": "2026-12-14收盤漲幅 9.97%｜短線追高風險，等新交易日確認"
     },
     {
       "code": "6221",
@@ -11665,16 +11691,28 @@
       "reason": "2026-12-14收盤漲幅 9.89%｜短線追高風險，等新交易日確認"
     },
     {
-      "code": "6752",
-      "name": "叡揚",
+      "code": "7767",
+      "name": "仁大資訊",
       "as_of": "2026-12-14",
-      "reason": "2026-12-14收盤漲幅 10.0%｜短線追高風險，等新交易日確認"
+      "reason": "2026-12-14收盤漲幅 8.75%｜短線追高風險，等新交易日確認"
     },
     {
-      "code": "6150",
-      "name": "撼訊",
+      "code": "3564",
+      "name": "其陽",
       "as_of": "2026-12-14",
-      "reason": "2026-12-14收盤漲幅 5.57%｜短線追高風險，等新交易日確認"
+      "reason": "2026-12-14收盤漲幅 9.98%｜短線追高風險，等新交易日確認"
+    },
+    {
+      "code": "6183",
+      "name": "關貿",
+      "as_of": "2026-12-14",
+      "reason": "2026-12-14收盤漲幅 9.33%｜短線追高風險，等新交易日確認"
+    },
+    {
+      "code": "7717",
+      "name": "萊德光電-KY",
+      "as_of": "2026-12-14",
+      "reason": "2026-12-14收盤漲幅 8.5%｜短線追高風險，等新交易日確認"
     }
   ],
   "backtest": {
