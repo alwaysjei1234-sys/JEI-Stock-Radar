@@ -66,13 +66,24 @@ public class NativeRiskGateHarness {
   METHODS
   static JSONObject feed(){return new JSONObject().set("data_date","2026-11-10")
     .set("updated_at","2026-11-10 10:00")
-    .set("risk",new JSONObject().set("actionable",true).set("as_of","2026-11-10"))
+    .set("risk",new JSONObject().set("actionable",true).set("as_of","2026-11-10").set("score",68))
     .set("market",new JSONObject().set("mode","盤中即時").set("stale",false)
       .set("live_valid",true).set("live_count",700).set("close_count",2000));}
   static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
   public static void main(String[] args)throws Exception{
     long now=taipeiParser("yyyy-MM-dd HH:mm").parse("2026-11-10 10:05").getTime();
     JSONObject valid=feed();check(trustedLiveFeed(valid,now),"valid feed rejected");
+    for(Object score:new Object[]{null,true,false,"68","",new JSONObject(),-1,101,
+        Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY,4294967364L}) {
+      JSONObject malformed=feed();malformed.optJSONObject("risk").set("score",score);
+      check(!trustedLiveFeed(malformed,now),"invalid risk score admitted: "+score);
+    }
+    JSONObject missingScore=feed();missingScore.optJSONObject("risk").remove("score");
+    check(!trustedLiveFeed(missingScore,now),"missing risk score admitted");
+    for(Number score:new Number[]{0,55,68,100,68.0,68.5}) {
+      JSONObject allowed=feed();allowed.optJSONObject("risk").set("score",score);
+      check(trustedLiveFeed(allowed,now),"valid numeric risk score rejected: "+score);
+    }
     // Explicit safety flags must be JSON booleans, as in the LINE gate.
     // Missing legacy fields remain optional; malformed fields cannot grant permission.
     for(String field:new String[]{"historical_readonly","no_new_picks","actionable","risk.actionable"}) {
