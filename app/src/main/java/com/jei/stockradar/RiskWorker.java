@@ -96,6 +96,12 @@ public class RiskWorker extends Worker {
         if (risk == null || risk.has("actionable") && !Boolean.TRUE.equals(risk.opt("actionable"))
                 || market.has("no_new_picks") && !Boolean.FALSE.equals(market.opt("no_new_picks"))
                 || market.has("actionable") && !Boolean.TRUE.equals(market.opt("actionable"))) return false;
+        // Validate before optInt can coerce strings, default missing values to
+        // zero, or wrap an out-of-range long into a plausible alert baseline.
+        Object rawScore = risk.opt("score");
+        if (!(rawScore instanceof Number)) return false;
+        double score = ((Number) rawScore).doubleValue();
+        if (!Double.isFinite(score) || score < 0 || score > 100) return false;
         // Match the web and LINE coverage gate; sparse snapshots must not trigger background alerts.
         Object liveCount = market.opt("live_count");
         Object closeCount = market.opt("close_count");
