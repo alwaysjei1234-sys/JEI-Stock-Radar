@@ -4,6 +4,50 @@ const vm=require('node:vm');
 const html=fs.readFileSync('remote/index.html','utf8');
 const code=html.slice(html.indexOf('let systemFetchPending=false;'),html.indexOf('function checkUpdate(){'));
 const offline=fs.readFileSync('app/src/main/assets/index.html','utf8');
+// Run the shipped minute timer and renderer while every network poll stalls.
+// The trust predicate alone is insufficient if the already-painted UI survives
+// the ten-minute boundary or midnight without another successful response.
+for(const source of [html,offline])for(const close of [false,true]){
+ let clock=Date.parse(close?'2026-12-14T23:59:00+08:00':'2026-12-14T10:00:00+08:00');
+ class ClockDate extends Date {constructor(...args){super(...(args.length?args:[clock]))}static now(){return clock}}
+ const nodes={},intervals=new Map();
+ const render=source.slice(source.indexOf('function renderSystem(){'),source.indexOf('\nfunction freshPartialQuotes('));
+ const trust=source.slice(source.indexOf('function isTrustedFeed('),source.indexOf('function syncScreenSectors('));
+ const gate=source.slice(source.indexOf('function updateFeedGate(){'),source.indexOf('function renderUpdateStamp(){'));
+ const priority=source.slice(source.indexOf('function renderPriority(){'),source.indexOf('function clamp(',source.indexOf('function renderPriority(){')));
+ const init=source.slice(source.indexOf('function init(){'),source.indexOf("document.addEventListener('visibilitychange'"));
+ const sandbox={Date:ClockDate,Intl,document:{visibilityState:'visible'},UI_VERSION:'fixture',
+  $:id=>nodes[id]??={textContent:'',innerHTML:'',className:'',style:{},classList:{toggle(){}}},
+  riskEmoji:()=>'',escapeMarketText:x=>String(x??''),nativeOk:()=>false,
+  setInterval(fn,ms){intervals.set(ms,fn);return ms},clearInterval(){},
+  tradingWindow:()=>!close,refreshSystem(){},refreshMarket(){},refreshAll(){},checkUpdate(){},restoreCloseSnapshot(){}};
+ for(const name of ['loadScreenPrefs','importAiSetupFromHash','loadHoldAlertSettings','loadHoldings','initChat','loadAiCloud'])sandbox[name]=()=>{};
+ for(const match of render.matchAll(/\b((?:render|update)\w+)\(/g)){
+  if(!['renderSystem','updateFeedFreshness','updateFeedGate','renderPriority'].includes(match[1]))sandbox[match[1]]=()=>{};
+ }
+ vm.createContext(sandbox);
+ const feed={updated_at:close?'2026-12-14 16:07':'2026-12-14 10:00',data_date:'2026-12-14',
+  risk:{as_of:'2026-12-14',score:68,label:'fixture risk',cash:'50%',reasons:[]},
+  market:{mode:close?'今日收盤':'盤中即時',stale:false,live_valid:!close,close_count:1954,live_count:1000},
+  priority:[{title:'CURRENT SIGNAL',note:'fixture',action:'research'}]};
+ vm.runInContext('let system='+JSON.stringify(feed)+';let refreshTimer,systemTimer;'+trust+render+gate+priority+init+
+  ';globalThis.clockTest={paint:renderSystem,trusted:()=>isTrustedFeed(),current:()=>JSON.stringify(system)};init();',sandbox);
+ sandbox.clockTest.paint();
+ assert.equal(sandbox.clockTest.trusted(),true);
+ assert.equal(nodes.riskScore.textContent,'68/100');
+ assert.match(nodes.priorityList.innerHTML,/CURRENT SIGNAL/);
+ const before=sandbox.clockTest.current();
+ clock=Date.parse(close?'2026-12-15T00:01:00+08:00':'2026-12-14T10:11:00+08:00');
+ assert.equal(sandbox.clockTest.trusted(),false,'the underlying clock guard already rejects the old snapshot');
+ intervals.get(60000)();
+ assert.doesNotMatch(nodes.priorityList.innerHTML,/CURRENT SIGNAL/,'minute timer must remove expired current signals even when fetching never completes');
+ assert.match(nodes.feedGate.textContent,close?/前次官方收盤/:/買賣分級暫停/);
+ assert.match(nodes.feedFreshness.textContent,close?/非今日資料/:/暫停選股/);
+ if(close){assert.match(nodes.riskTitle.textContent,/前次收盤/);assert.match(nodes.cashLevel.textContent,/前次收盤/)}
+ else {assert.equal(nodes.riskScore.textContent,'--');assert.equal(nodes.cashLevel.textContent,'--')}
+ assert.equal(sandbox.clockTest.current(),before,'clock expiry must not rewrite original source timestamps or data');
+}
+console.log('PASS minute clock expiry and midnight rollover repaint browser and packaged UI without a successful poll');
 assert.equal(offline.slice(offline.indexOf('let systemFetchPending=false;'),offline.indexOf('function checkUpdate(){')),code,'packaged Android fallback must use the same recovery logic');
 const fixture={updated_at:'2026-11-03 16:31',data_date:'2026-11-03',market:{mode:'最近收盤',actionable:false},holdings:{private:'must be stripped'}};
 const elements={};let calls=[],timers=new Map(),timerId=0,renderCount=0;
