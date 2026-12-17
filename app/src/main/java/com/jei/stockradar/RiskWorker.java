@@ -504,9 +504,9 @@ public class RiskWorker extends Worker {
         int notified = p.getInt("bg_update_notified", 0);
         if (remote == notified) return;
 
-        notify("jei_system", 7302, "JEI 選股雷達有新版",
+        if (!notify("jei_system", 7302, "JEI 選股雷達有新版",
                 "版本 " + j.optString("versionName", "") + " 已可下載更新",
-                Notification.PRIORITY_DEFAULT);
+                Notification.PRIORITY_DEFAULT)) return;
         p.edit().putInt("bg_update_notified", remote).apply();
     }
 
@@ -529,11 +529,11 @@ public class RiskWorker extends Worker {
         nm.createNotificationChannel(sys);
     }
 
-    private void notify(String channel, int id, String title, String body, int priority) {
+    private boolean notify(String channel, int id, String title, String body, int priority) {
         Context c = getApplicationContext();
         if (Build.VERSION.SDK_INT >= 33
                 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            return;
+            return false;
         }
         Intent i = new Intent(c, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -551,5 +551,7 @@ public class RiskWorker extends Worker {
 
         NotificationManager nm = (NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
         nm.notify(id, b.build());
+        // Submission to Android is not evidence of display or device delivery.
+        return true;
     }
 }

@@ -64,14 +64,19 @@ public class UpdateReminderHarness {
     }
     final FakeContext ctx = new FakeContext();
     boolean canNotify;
+    boolean declineNextPost;
     int remoteVersion = 43;
     int displayed = 0;
     FakeContext getApplicationContext() { return ctx; }
     boolean canPostNotifications() { return canNotify; }
     String getStaticFeed(String url) { return Integer.toString(remoteVersion); }
-    void notify(String channel, int id, String title, String body, int priority) {
+    boolean notify(String channel, int id, String title, String body, int priority) {
         if (!canNotify) throw new AssertionError("Attempted reminder without permission");
+        // Permission may disappear after the caller's initial check. The native
+        // posting helper reports that it did not submit a notification.
+        if (declineNextPost) { declineNextPost = false; return false; }
         displayed++;
+        return true;
     }
     METHOD
     static void check(boolean condition, String message) {
@@ -99,6 +104,16 @@ public class UpdateReminderHarness {
         app.checkAppUpdate();
         check(app.displayed == 2, "newer version not retried after enablement");
         check(app.ctx.preferences.lastNotified == 44, "newer successful reminder not recorded");
+        app.remoteVersion = 45;
+        app.declineNextPost = true;
+        app.checkAppUpdate();
+        check(app.displayed == 2, "declined notification counted as posted");
+        check(app.ctx.preferences.lastNotified == 44, "declined post consumed version reminder");
+        app.checkAppUpdate();
+        check(app.displayed == 3 && app.ctx.preferences.lastNotified == 45,
+              "declined version reminder did not retry");
+        app.checkAppUpdate();
+        check(app.displayed == 3, "successful retry lost version dedup");
         System.out.println("PASS Android update notification replay; no device invoked");
     }
 }
