@@ -4,14 +4,14 @@
   "updated_at": "2026-12-17 12:19",
   "data_date": "2026-12-17",
   "source_data_date": "TWSE:2026-12-16 / TPEx:2026-12-16",
-  "summary": "JEI 多因子決策：大盤風險 → 族群強弱 → 個股動能/流動性 → 市場風險與動態風控；避免只看單日漲幅。",
+  "summary": "2026-12-17 14:23 雙市場收盤資料未齊；保留 2026-12-17 12:19 已驗證快照，不重算風險或新選股。",
   "risk": {
     "level": "green",
-    "label": "正常",
+    "label": "保留已驗證風險（快照過期）",
     "score": 11,
-    "actionable": true,
+    "actionable": false,
     "as_of": "2026-12-17",
-    "cash": "20%–30%",
+    "cash": "暫停判讀",
     "reasons": [
       "⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。",
       "已驗證盤中樣本 823/1963；廣度、族群與候選只使用此樣本",
@@ -35,8 +35,8 @@
   },
   "market": {
     "status": "偏多",
-    "mode": "盤中即時",
-    "last_checked_at": "2026-12-17 12:19",
+    "mode": "資料過期",
+    "last_checked_at": "2026-12-17 14:23",
     "index": {
       "change_pct": 3.8287313258750872,
       "data_date": "2026-12-17",
@@ -44,67 +44,57 @@
       "date_verified": true,
       "checked_at": "2026-12-17 12:19"
     },
-    "live_count": 827,
+    "live_count": 0,
     "close_count": 1963,
-    "live_coverage_pct": 42.1,
-    "live_valid": true,
-    "stale": false,
-    "historical_readonly": false,
+    "live_coverage_pct": 0.0,
+    "live_valid": false,
+    "stale": true,
+    "historical_readonly": true,
     "post_close_refresh": false,
     "live_diagnostics": {
-      "attempted": true,
-      "market_open": true,
-      "quote_refresh_window": true,
-      "updater_time_taipei": "2026-12-17 12:19",
-      "valid_trades": 827,
-      "mis_stats": {
-        "requested_channels": 1971,
-        "returned_messages": 1945,
-        "matched_codes": 1969,
-        "rejected_date": 0,
-        "rejected_time": 1132,
-        "duplicate_messages": 0,
-        "rejected_price": 10,
-        "missing_last_trade": 10,
-        "missing_previous_close": 0,
-        "index_quote_status": "verified",
-        "rejected_identity": 0,
-        "malformed_messages": 0,
-        "service_probe_attempts": 1,
-        "bulk_scan_skipped": false,
-        "unavailable_http_status": null,
-        "outage_reason": null,
-        "skipped_channels": 0,
-        "incomplete_with_volume": 0,
-        "retry_requested": 27,
-        "retry_recovered": 9,
-        "omitted_symbols": 27,
-        "priority_retry_requested": 0,
-        "priority_retry_recovered": 0,
-        "quotes_checked_at": "2026-12-17T12:19:20.000178+08:00",
-        "conflicting_symbols": 0,
-        "rejected_conflict_messages": 0,
-        "index_request_attempts": 1,
-        "index_checked_at": "2026-12-17T12:19:20.477923+08:00"
-      },
+      "attempted": false,
+      "market_open": false,
+      "quote_refresh_window": false,
+      "valid_trades": 0,
+      "coverage_pct": 0.0,
+      "mis_stats": {},
       "required_trades": 500,
       "required_coverage_pct": 35,
-      "errors": [
-        "The read operation timed out"
-      ],
-      "reason": "盤中有效成交價與覆蓋率已達標"
+      "source_data_date": "TWSE:2026-12-17 / TPEx:2026-12-16",
+      "errors": [],
+      "reason": "雙市場同日官方收盤未通過驗證，暫停新判讀",
+      "official_close_refresh": {
+        "failures": [
+          {
+            "market": "TPEX",
+            "day": "2026-12-17",
+            "code": "request_timeout"
+          }
+        ]
+      }
     },
     "analysis_scope": {
-      "mode": "verified_live_sample",
-      "count": 823,
-      "universe_count": 1963
+      "mode": "retained_intraday_sample",
+      "count": 827,
+      "universe_count": 1963,
+      "as_of": "2026-12-17 12:19"
     },
-    "brief": "已驗證盤中樣本 823/1963｜盤中即時多因子市場｜加權 +3.83%｜廣度 87.2%｜中位數 +2.83%｜跌逾5% 6｜行情時間以最近檢查時間為準",
+    "brief": "盤後資料待齊｜保留 2026-12-17 12:19 已驗證快照；非目前行情，暫停新判讀",
     "market_data_as_of": "2026-12-17",
-    "session_status": "已驗證",
-    "no_new_picks": false,
+    "session_status": "盤後資料待齊",
+    "no_new_picks": true,
     "partial_live": null,
-    "candidate_readiness": "research_only"
+    "candidate_readiness": "research_only",
+    "status_updated_at": "2026-12-17 14:23",
+    "session_reason": "雙市場同日官方收盤未通過驗證；保留原盤中快照，暫停新判讀",
+    "retained_intraday_snapshot": {
+      "kind": "intraday",
+      "data_date": "2026-12-17",
+      "updated_at": "2026-12-17 12:19",
+      "live_count": 827,
+      "close_count": 1963,
+      "live_coverage_pct": 42.1
+    }
   },
   "sectors": [
     {
