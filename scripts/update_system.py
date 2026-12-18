@@ -1991,7 +1991,7 @@ def main():
     missing_live_markets=sorted({"TWSE","TPEX"}-{x.get("market") for x in stocks})
     if quote_refresh_window and missing_live_markets:
         live_errors.append("missing_official_market:"+",".join(missing_live_markets))
-    live_valid=market_open and not missing_live_markets and live_count>=500 and live_coverage>=.35
+    live_valid=market_open and live_count>=500 and live_coverage>=.35 and not missing_live_markets
     stale_source=not source_is_today and recovered_close is None
     if stale_source and not live_valid:
         diagnostic={"attempted":quote_refresh_window,"market_open":market_open,
