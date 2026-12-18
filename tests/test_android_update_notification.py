@@ -36,10 +36,20 @@ public class UpdateReminderHarness {
     static class BuildConfig { static final int VERSION_CODE = 42; }
     static class Notification { static final int PRIORITY_DEFAULT = 0; }
     static class JSONObject {
-        private final int version;
-        JSONObject(String raw) { version = Integer.parseInt(raw); }
+        private final Object version;
+        JSONObject(String raw) {
+            if (raw.startsWith("\"")) version = raw.substring(1, raw.length()-1);
+            else if ("null".equals(raw)) version = null;
+            else if ("true".equals(raw)) version = Boolean.TRUE;
+            else if (raw.matches("[0-9]+")) version = Long.valueOf(raw);
+            else version = Double.valueOf(raw);
+        }
+        Object opt(String key) { return version; }
         int optInt(String key, int defaultValue) {
-            return "versionCode".equals(key) ? version : defaultValue;
+            if (!"versionCode".equals(key)) return defaultValue;
+            if (version instanceof Number) return ((Number)version).intValue();
+            try { return (int)Double.parseDouble((String)version); }
+            catch (Exception bad) { return defaultValue; }
         }
         String optString(String key, String defaultValue) {
             return "versionName".equals(key) ? "3.9.20" : defaultValue;
@@ -65,11 +75,11 @@ public class UpdateReminderHarness {
     final FakeContext ctx = new FakeContext();
     boolean canNotify;
     boolean declineNextPost;
-    int remoteVersion = 43;
+    Object remoteVersion = 43;
     int displayed = 0;
     FakeContext getApplicationContext() { return ctx; }
     boolean canPostNotifications() { return canNotify; }
-    String getStaticFeed(String url) { return Integer.toString(remoteVersion); }
+    String getStaticFeed(String url) { return String.valueOf(remoteVersion); }
     boolean notify(String channel, int id, String title, String body, int priority) {
         if (!canNotify) throw new AssertionError("Attempted reminder without permission");
         // Permission may disappear after the caller's initial check. The native
@@ -84,6 +94,15 @@ public class UpdateReminderHarness {
     }
     public static void main(String[] args) throws Exception {
         UpdateReminderHarness app = new UpdateReminderHarness();
+        app.canNotify = true;
+        for (Object invalid : new Object[] { "\"43\"", 43.5, 4294967339L,
+                Double.NaN, Double.POSITIVE_INFINITY, null, true, -1, 0, 42 }) {
+            app.remoteVersion = invalid;
+            app.checkAppUpdate();
+            check(app.displayed == 0 && app.ctx.preferences.lastNotified == 0,
+                  "invalid manifest consumed update reminder: " + invalid);
+        }
+        app.remoteVersion = 43;
         app.canNotify = false;
         app.checkAppUpdate();
         check(app.displayed == 0, "permission denied still notified");
@@ -134,3 +153,4 @@ public class UpdateReminderHarness {
 
 if __name__ == "__main__":
     unittest.main()
+
