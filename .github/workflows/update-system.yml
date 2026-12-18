@@ -60,6 +60,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # A queued schedule may predate a completed recovery publication.
+          ref: main
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
