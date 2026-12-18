@@ -4,7 +4,7 @@
   "updated_at": "2026-12-18 12:11",
   "data_date": "2026-12-18",
   "source_data_date": "TWSE:2026-12-17 / TPEx:未知",
-  "summary": "2026-12-18 13:46 雙市場收盤資料未齊；保留 2026-12-18 12:11 已驗證快照，不重算風險或新選股。",
+  "summary": "2026-12-18 14:09 雙市場收盤資料未齊；保留 2026-12-18 12:11 已驗證快照，不重算風險或新選股。",
   "risk": {
     "level": "green",
     "label": "保留已驗證風險（快照過期）",
@@ -37,7 +37,7 @@
   "market": {
     "status": "震盪",
     "mode": "資料過期",
-    "last_checked_at": "2026-12-18 13:46",
+    "last_checked_at": "2026-12-18 14:09",
     "index": {
       "change_pct": -0.03156747953798,
       "data_date": "2026-12-18",
@@ -61,15 +61,15 @@
       "mis_stats": {},
       "required_trades": 500,
       "required_coverage_pct": 35,
-      "source_data_date": "TWSE:2026-12-17 / TPEx:2026-12-17",
+      "source_data_date": "TWSE:2026-12-18 / TPEx:2026-12-17",
       "errors": [],
       "reason": "雙市場同日官方收盤未通過驗證，暫停新判讀",
       "official_close_refresh": {
         "failures": [
           {
-            "market": "TWSE",
+            "market": "TPEX",
             "day": "2026-12-18",
-            "code": "source_unavailable_or_unverified"
+            "code": "request_timeout"
           }
         ]
       }
@@ -86,7 +86,7 @@
     "no_new_picks": true,
     "partial_live": null,
     "candidate_readiness": "research_only",
-    "status_updated_at": "2026-12-18 13:46",
+    "status_updated_at": "2026-12-18 14:09",
     "session_reason": "雙市場同日官方收盤未通過驗證；保留原盤中快照，暫停新判讀",
     "retained_intraday_snapshot": {
       "kind": "intraday",
