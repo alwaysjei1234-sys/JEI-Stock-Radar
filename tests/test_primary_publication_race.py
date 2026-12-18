@@ -1,5 +1,6 @@
 """Execute the real workflow shell against local Git remotes; never market APIs."""
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,7 +13,7 @@ WORKFLOW = Path('.github/workflows/update-system.yml')
 
 
 class PrimaryPublicationRaceTests(unittest.TestCase):
-    def run_case(self, conflict=False, reject_validation=False, reject_freshness=False):
+    def run_case(self, conflict=False, reject_validation=False, reject_freshness=False, queued=False):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             remote, worker, other = (root / n for n in ('remote.git', 'worker', 'other'))
@@ -29,15 +30,27 @@ class PrimaryPublicationRaceTests(unittest.TestCase):
                 (worker / 'remote' / name).write_text('baseline\n')
             git('add', '.', cwd=worker)
             git('commit', '-m', 'baseline', cwd=worker)
+            event_sha = git('rev-parse', 'HEAD', cwd=worker).strip()
             git('remote', 'add', 'origin', str(remote), cwd=worker)
             git('push', '--set-upstream', 'origin', 'HEAD:main', cwd=worker)
             git('clone', '-b', 'main', str(remote), str(other))
             git('config', 'user.name', 'Other writer', cwd=other)
             git('config', 'user.email', 'other@example.invalid', cwd=other)
-            target = other / ('remote/system.json' if conflict else 'unrelated.txt')
+            target = other / ('remote/system.json' if conflict or queued else 'unrelated.txt')
             target.write_text('concurrent main change\n')
             git('add', '.', cwd=other)
             git('commit', '-m', 'concurrent main change', cwd=other)
+            if queued:
+                # The scheduled event predates a completed recovery. Checkout
+                # happens only after the pending writer acquires its lock.
+                git('push', 'origin', 'HEAD:main', cwd=other)
+                (root / 'race').touch()
+                source = WORKFLOW.read_text()
+                checkout = source.split('      - name: Checkout\n', 1)[1].split('      - name:', 1)[0]
+                ref = re.search(r'(?m)^          ref: (.+)$', checkout)
+                self.assertIn(ref.group(1) if ref else None, (None, 'main'))
+                git('fetch', 'origin', 'main', cwd=worker)
+                git('checkout', '-B', 'main', 'origin/main' if ref else event_sha, cwd=worker)
             binary = root / 'bin'
             binary.mkdir()
             git_wrapper = binary / 'git'
@@ -89,9 +102,13 @@ fi
             else:
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(published, 'verified-close-candidate\n')
-                self.assertEqual(git('--git-dir', str(remote), 'show', 'main:unrelated.txt'), 'concurrent main change\n')
+                if not queued:
+                    self.assertEqual(git('--git-dir', str(remote), 'show', 'main:unrelated.txt'), 'concurrent main change\n')
             self.assertEqual((root / 'builds').read_text().splitlines(), ['build'],
                              'A main publication race must not discard the candidate and refetch official APIs')
+
+    def test_queued_schedule_checks_out_completed_recovery_before_building(self):
+        self.run_case(queued=True)
 
     def test_rebased_candidate_must_still_be_fresh(self):
         self.run_case(reject_freshness=True)
