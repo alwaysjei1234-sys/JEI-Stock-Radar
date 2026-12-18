@@ -10,7 +10,7 @@ from unittest.mock import patch
 from scripts import update_system as u
 
 class IntradayAnalysisScopeTests(unittest.TestCase):
-    def build_snapshot(self, start, completed, live_count=600, verify_close_calls=False):
+    def build_snapshot(self, start, completed, live_count=600, verify_close_calls=False, only_market=None):
         class Clock(datetime):
             current = start
             @classmethod
@@ -18,7 +18,7 @@ class IntradayAnalysisScopeTests(unittest.TestCase):
         rows=[]
         for i in range(1000):
             pct=1 if i<300 else -1 if i<600 else 9
-            rows.append({'code':str(1000+i),'name':'fixture','market':'TWSE','date':'1151104',
+            rows.append({'code':str(1000+i),'name':'fixture','market':only_market or ('TWSE' if i<500 else 'TPEX'),'date':'1151104',
                          'close':100+pct,'change':pct,'pct':pct,'open':100,'high':100+pct if pct>0 else 100,
                          'low':99,'value':100000000,'volume':1000000})
         def live(actual,**kwargs):
@@ -45,6 +45,18 @@ class IntradayAnalysisScopeTests(unittest.TestCase):
                     self.assertEqual(len(index_retry), int(completed.hour*60+completed.minute >= 810))
                 snap=json.loads(out.read_text())
             return snap, len(sectors.call_args.args[0])
+
+    def test_missing_exchange_cannot_pass_with_a_shrunken_denominator(self):
+        clock=datetime(2026,11,5,10,0,tzinfo=u.TZ)
+        for market, missing in (('TWSE','TPEX'),('TPEX','TWSE')):
+            with self.subTest(market=market):
+                snap,_=self.build_snapshot(clock,clock,only_market=market)
+                self.assertFalse(snap['market']['live_valid'])
+                self.assertTrue(snap['market']['no_new_picks'])
+                self.assertFalse(snap['risk']['actionable'])
+                self.assertEqual(snap['market']['live_count'],600)
+                self.assertIn('missing_official_market:'+missing,
+                              snap['market']['live_diagnostics']['errors'])
 
     def test_daily_close_retries_wait_until_release_without_delaying_live_scan(self):
         # Replay the 12/14 morning recovery's unavailable MI_INDEX close calls.
