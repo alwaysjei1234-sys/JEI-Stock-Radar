@@ -363,7 +363,9 @@ public class RiskWorker extends Worker {
             }
             String title = severity >= 3 ? "🔴 JEI 市場風險紅燈"
                     : severity == 2 ? "🟠 JEI 市場風險升高" : "🟡 JEI 市場轉弱";
-            notify("jei_risk", 7301, title, body, Notification.PRIORITY_HIGH);
+            // Preserve both the retry baseline and event history if the
+            // permission check at submission declines this alert.
+            if (!notify("jei_risk", 7301, title, body, Notification.PRIORITY_HIGH)) return;
             recordRiskEvent(prefs, "market", title, body, now);
         }
         // Never update alert baselines from stale or out-of-session feeds.
