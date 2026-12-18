@@ -502,8 +502,14 @@ public class RiskWorker extends Worker {
 
     private void checkAppUpdate() throws Exception {
         JSONObject j = new JSONObject(getStaticFeed(UPDATE_JSON));
-        int remote = j.optInt("versionCode", 0);
-        if (remote <= BuildConfig.VERSION_CODE) return;
+        // Validate before optInt truncates fractional versions or wraps longs.
+        // Rejected manifests must not consume the reminder for a later valid release.
+        Object rawVersion = j.opt("versionCode");
+        if (!(rawVersion instanceof Number)) return;
+        double version = ((Number) rawVersion).doubleValue();
+        if (!Double.isFinite(version) || version <= BuildConfig.VERSION_CODE
+                || version > Integer.MAX_VALUE || version != Math.floor(version)) return;
+        int remote = (int) version;
         // A denied notification permission or disabled app notifications is
         // NOT a successful update reminder. Retry when the user enables them;
         // otherwise bg_update_notified would permanently suppress this version.
