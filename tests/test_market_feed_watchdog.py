@@ -64,6 +64,36 @@ class MarketFeedWatchdogTests(unittest.TestCase):
         self.assertFalse(self.callback_allowed('JEI Compute Provenance Audit (GitHub Actions)',
                          **{'github.event.workflow_run.event':'push'}))
 
+    def test_failed_scheduled_audit_can_wake_observed_stall(self):
+        self.assertTrue(self.callback_allowed(
+            'JEI Compute Provenance Audit (GitHub Actions)',
+            **{'github.event.workflow_run.conclusion':'failure'}))
+        self.assertEqual(assess(feed('2026-12-18','09:22'),
+                               datetime(2026,12,18,12,2,tzinfo=TZ)),
+                         (True,'feed_check_stalled_160m'))
+        self.assertFalse(assess(feed('2026-12-18','12:00'),
+                               datetime(2026,12,18,12,2,tzinfo=TZ))[0])
+
+    def test_failed_audit_exception_keeps_origin_and_event_guards(self):
+        audit='JEI Compute Provenance Audit (GitHub Actions)'
+        failed={'github.event.workflow_run.conclusion':'failure'}
+        for source in ('JEI Daily Brief and Optional LINE','JEI Research Engine Tests'):
+            with self.subTest(source=source):
+                self.assertFalse(self.callback_allowed(source,**failed))
+        for change in (
+                {'github.event.workflow_run.event':'push'},
+                {'github.event.workflow_run.event':'workflow_dispatch'},
+                {'github.event.workflow_run.event':'workflow_run'},
+                {'github.event.workflow_run.event':'pull_request'},
+                {'github.event.workflow_run.conclusion':'cancelled'},
+                {'github.event.workflow_run.conclusion':'timed_out'},
+                {'github.event.workflow_run.conclusion':'action_required'},
+                {'github.event.workflow_run.head_branch':'feature'},
+                {'github.event.workflow_run.head_repository.full_name':'foreign/repo'},
+                {'github.event_name':'pull_request'}):
+            with self.subTest(change=change):
+                self.assertFalse(self.callback_allowed(audit,**(failed|change)))
+
     def test_previous_day_monitor_triggers_without_claiming_live(self):
         expected, reason=assess(feed("2026-11-13","23:47"),NOW)
         self.assertTrue(expected)
