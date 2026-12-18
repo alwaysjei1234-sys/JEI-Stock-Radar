@@ -43,6 +43,9 @@ OUT=Path("remote/system.json")
 HISTORY=Path("remote/history.json")
 DAILY_PRICES=Path("remote/daily_prices.json")
 TZ=ZoneInfo("Asia/Taipei")
+# Bound new MIS work within a five-minute refresh. In-flight transport calls
+# still finish under their own timeout; this is not a DNS/socket hard kill.
+MIS_SCAN_BUDGET_SECONDS=120
 
 
 def normalize_exchange_date(value):
@@ -786,6 +789,7 @@ def select_mis_retry_channels(messages, by_code, asof, priority_codes=(), omitte
 
 
 def enrich_live(rows, asof=None, priority_codes=()):
+    scan_deadline=time.monotonic()+MIS_SCAN_BUDGET_SECONDS
     fixed_asof=asof is not None
     asof=asof or datetime.now(TZ)
     expected_day=asof.strftime("%Y%m%d")
@@ -798,6 +802,7 @@ def enrich_live(rows, asof=None, priority_codes=()):
         channels.append(prefix+x["code"]+".tw")
     got=0;errors=[]
     stats={"requested_channels":len(channels),"returned_messages":0,"matched_codes":0,"rejected_date":0,"rejected_time":0,"duplicate_messages":0,"rejected_price":0,"missing_last_trade":0,"missing_previous_close":0,"index_quote_status":"not_requested","rejected_identity":0,"malformed_messages":0}
+    stats.update(scan_budget_seconds=MIS_SCAN_BUDGET_SECONDS,scan_budget_exhausted=False)
     available,attempts,status=mis_service_probe(channels)
     stats.update(service_probe_attempts=attempts,bulk_scan_skipped=not available,
                  unavailable_http_status=status if isinstance(status,int) else None,
@@ -813,6 +818,7 @@ def enrich_live(rows, asof=None, priority_codes=()):
     chunks=[channels[i:i+25] for i in range(0,len(channels),25)]
     messages=[]
     def fetch_chunk(ch):
+        if time.monotonic()>=scan_deadline:return [],[]
         try:
             r=fetch_mis_channels(ch)
             if r:return r,[]
@@ -822,6 +828,7 @@ def enrich_live(rows, asof=None, priority_codes=()):
             out=[];errs=[]
             mid=max(1,len(ch)//2)
             for sub in (ch[:mid],ch[mid:]):
+                if time.monotonic()>=scan_deadline:break
                 try:
                     rr=fetch_mis_channels(sub)
                     if rr:out.extend(rr)
@@ -854,14 +861,18 @@ def enrich_live(rows, asof=None, priority_codes=()):
     stats["omitted_symbols"]=len(omitted_codes)
     retry_channels,priority_retries=select_mis_retry_channels(
         messages,by_code,asof,priority_codes,omitted_codes=omitted_codes)
-    stats["retry_requested"]=len(retry_channels)
-    stats["priority_retry_requested"]=len(priority_retries)
+    stats["retry_requested"]=0
+    stats["priority_retry_requested"]=0
     stats["priority_retry_recovered"]=0
     replacements={}
     requested_retry_codes={channel.split("_",1)[1][:-3] for channel in retry_channels}
     for j in range(0,len(retry_channels),20):
+        if time.monotonic()>=scan_deadline:break
+        batch=retry_channels[j:j+20]
+        stats["retry_requested"]+=len(batch)
+        stats["priority_retry_requested"]+=sum(channel.split("_",1)[1][:-3] in priority_retries for channel in batch)
         try:
-            for quote in fetch_mis_channels(retry_channels[j:j+20]):
+            for quote in fetch_mis_channels(batch):
                 code=str(quote.get("c","")) if isinstance(quote,dict) else ""
                 if (code in requested_retry_codes
                         and mis_stock_identity(quote,code,by_code[code].get("market"))
@@ -954,7 +965,11 @@ def enrich_live(rows, asof=None, priority_codes=()):
     # The stock probe does not protect this later, separate single-index request.
     # Retry one transient transport/parse failure, never an untrusted quote or
     # explicit denial/rate limit. The response must still pass every index gate.
+    stats["index_request_attempts"]=0
     for attempt in range(1,3):
+        if time.monotonic()>=scan_deadline:
+            stats["index_quote_status"]="scan_budget_exhausted"
+            break
         stats["index_request_attempts"]=attempt
         try:
             idx=fetch_mis_channels(["tse_t00.tw"])
@@ -971,6 +986,9 @@ def enrich_live(rows, asof=None, priority_codes=()):
             stats["index_quote_status"]="request_failed"
             errors.append("TAIEX:"+str(e))
         break
+    stats["scan_budget_exhausted"]=time.monotonic()>=scan_deadline
+    if stats["scan_budget_exhausted"]:
+        errors.append("MIS scan budget exhausted; stopped new requests, partial observations only")
     return rows,got,taiex,errors,stats
 
 def num(v):
