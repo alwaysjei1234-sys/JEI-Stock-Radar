@@ -449,7 +449,6 @@ public class RiskWorker extends Worker {
             alert.put("reason", reason);
             alert.put("severity", severity);
             alerts.put(alert);
-            prefs.edit().putInt(key, severity).apply();
         }
 
         if (alerts.length() == 0) return;
@@ -467,7 +466,15 @@ public class RiskWorker extends Worker {
         }
         if (alerts.length() > 3) body.append("｜另 ").append(alerts.length() - 3).append(" 檔");
         String title = "⚠ JEI 持股盤中風險（" + alerts.length() + " 檔）";
-        notify("jei_risk", 7303, title, body.toString(), Notification.PRIORITY_HIGH);
+        if (!notify("jei_risk", 7303, title, body.toString(), Notification.PRIORITY_HIGH)) return;
+        // One notification represents this batch. Do not consume any symbol's
+        // retry state until submission succeeds; a decline or exception retries.
+        for (int i = 0; i < alerts.length(); i++) {
+            JSONObject alert = alerts.optJSONObject(i);
+            String key = "bg_hold_" + day + "_" + alert.optString("code");
+            int severity = alert.optInt("severity", 0);
+            prefs.edit().putInt(key, severity).apply();
+        }
         recordRiskEvent(prefs, "holding", title, body.toString(), now);
     }
 
