@@ -5,6 +5,7 @@ The monotonic clock models latency; no real network or wall-clock sleeps.
 import copy
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from unittest.mock import patch
 
@@ -38,8 +39,11 @@ class MisScanBudgetTests(unittest.TestCase):
                      t='09:59:00', z='101', y='100', v='1') for channel in channels]
 
     def run_scan(self, clock, fetch, rows=None):
+        # Serialize synthetic time advances, while still using a real worker
+        # pool/futures. Production may finish two already-admitted requests.
         with patch.object(u.time, 'monotonic', clock.now), \
              patch.object(u.time, 'sleep'), \
+             patch.object(u, 'ThreadPoolExecutor', side_effect=lambda **kw: ThreadPoolExecutor(max_workers=1)), \
              patch.object(u, 'mis_service_probe', return_value=(True, 1, None)), \
              patch.object(u, 'fetch_mis_channels', side_effect=fetch), \
              patch.object(u, 'MIS_SCAN_BUDGET_SECONDS', 120, create=True):
