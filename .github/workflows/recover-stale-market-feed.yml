@@ -45,12 +45,16 @@ jobs:
   recover:
     # GitHub may delay scheduled triggers for hours. A successful main-branch
     # research push can provide a bounded independent wakeup for this watchdog.
-    # Exclude audit-push storms, PRs, forks, failed upstream runs and stale heads.
+    # A scheduled audit can fail because this feed is stale; allow that wakeup.
+    # Exclude audit-push storms, PRs, forks and other failed upstream runs.
     # The watchdog below STILL rebuilds only when the published feed is stale.
     if: >-
       github.event_name != 'pull_request' &&
       (github.event_name != 'workflow_run' ||
-       (github.event.workflow_run.conclusion == 'success' &&
+       ((github.event.workflow_run.conclusion == 'success' ||
+         (github.event.workflow_run.conclusion == 'failure' &&
+          github.event.workflow_run.name == 'JEI Compute Provenance Audit (GitHub Actions)' &&
+          github.event.workflow_run.event == 'schedule')) &&
         github.event.workflow_run.head_branch == 'main' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
         (github.event.workflow_run.event == 'schedule' ||
