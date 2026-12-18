@@ -50,12 +50,15 @@ public class RiskNotificationHarness {
   }
   boolean enabled;
   boolean throwOnNotify;
+  boolean declineNextPost;
   int posted,history;
   boolean canPostNotifications(){return enabled;}
-  void notify(String channel,int id,String title,String body,int priority){
+  boolean notify(String channel,int id,String title,String body,int priority){
     if(!enabled)throw new AssertionError("notification attempted while disabled");
     if(throwOnNotify)throw new SecurityException("permission revoked before post");
+    if(declineNextPost){declineNextPost=false;return false;}
     posted++;
+    return true;
   }
   void recordRiskEvent(SharedPreferences prefs,String type,String title,String body,long now){history++;}
   METHODS
@@ -101,6 +104,16 @@ public class RiskNotificationHarness {
     app.throwOnNotify=false;
     app.checkRisk(red,fresh,"20261112",11L);
     check(app.posted==4 && app.history==4,"failed post could not retry");
+    SharedPreferences declined=new SharedPreferences();
+    app.declineNextPost=true;
+    app.checkRisk(red,declined,"20261113",12L);
+    check(declined.values.isEmpty() && declined.writes==0,
+        "declined risk post consumed alert baseline");
+    check(app.posted==4 && app.history==4,"declined risk post recorded as an event");
+    app.checkRisk(red,declined,"20261113",13L);
+    check(app.posted==5 && app.history==5,"declined risk post could not retry");
+    app.checkRisk(red,declined,"20261113",14L);
+    check(app.posted==5 && app.history==5,"successful retry lost dedup");
     System.out.println("PASS production risk permission/baseline replay; no device or delivery invoked");
   }
 }'''.replace('METHODS', bodies)
