@@ -1986,7 +1986,12 @@ def main():
                        and snap["date"]<=today_iso]
         raw_date=max(archived_days) if archived_days else source_data_date
     live_coverage=live_count/max(1,len(stocks))
-    live_valid=market_open and live_count>=500 and live_coverage>=.35
+    # A failed exchange load shrinks the denominator and can inflate coverage.
+    # Preserve verified individual quotes, but never certify a one-market feed.
+    missing_live_markets=sorted({"TWSE","TPEX"}-{x.get("market") for x in stocks})
+    if quote_refresh_window and missing_live_markets:
+        live_errors.append("missing_official_market:"+",".join(missing_live_markets))
+    live_valid=market_open and not missing_live_markets and live_count>=500 and live_coverage>=.35
     stale_source=not source_is_today and recovered_close is None
     if stale_source and not live_valid:
         diagnostic={"attempted":quote_refresh_window,"market_open":market_open,
@@ -1994,7 +1999,8 @@ def main():
             "coverage_pct":round(live_coverage*100,1),"mis_stats":live_stats,
             "required_trades":500,"required_coverage_pct":35,"source_data_date":source_data_date,
             "errors":list(dict.fromkeys(str(e)[:160] for e in live_errors))[:8],
-            "reason":("本次盤中成交價覆蓋未達驗證門檻，暫停新判讀" if market_open
+            "reason":("雙市場股票母體不完整，暫停新判讀" if market_open and missing_live_markets else
+                      "本次盤中成交價覆蓋未達驗證門檻，暫停新判讀" if market_open
                       else "雙市場同日官方收盤未通過驗證，暫停新判讀")}
         if official_close_refresh:
             diagnostic["official_close_refresh"]=official_close_refresh
@@ -2086,7 +2092,8 @@ def main():
                     session_reason="尚未開盤；保留最近有效收盤，等待今日盤中行情驗證"
                 elif market_open:
                     session_status="盤中資料不足"
-                    session_reason="今日盤中成交價覆蓋未達驗證門檻，暫停新判讀"
+                    session_reason=("雙市場股票母體不完整，暫停新判讀" if missing_live_markets else
+                                    "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀")
                 elif retained["data_date"]==today_iso:
                     session_status="收盤重驗失敗"
                     session_reason="本次 TWSE／TPEx 來源重抓未通過；保留今日已驗證收盤，暫停新判讀"
