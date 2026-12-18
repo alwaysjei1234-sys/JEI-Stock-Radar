@@ -51,6 +51,43 @@ class TpexLatestAnalysisFieldsTests(unittest.TestCase):
         self.assertEqual(day, '2026-12-10')
         self.assertEqual(sum(r['market'] == 'TPEX' and bool(u.stock_only(r)) for r in rows), 550)
 
+    def test_undated_historical_rows_do_not_short_circuit_dated_analysis_fallback(self):
+        twse = [{'code': str(1000+i), 'date': '20261210', 'market': 'TWSE',
+                 'close': 100, 'pct': 0} for i in range(550)]
+        legacy_rows = [[str(3000+i), 'Synthetic stock', '40'] for i in range(550)]
+        for metadata in ({}, {'reportDate': None}, {'reportDate': 'unverified'}):
+            with self.subTest(metadata=metadata), \
+                 patch.object(u, 'fetch_twse_daily', return_value=twse), \
+                 patch.object(u, 'fetch_json_fast', side_effect=[
+                     TimeoutError('dated source unavailable'),
+                     dict(metadata, aaData=legacy_rows), self.snapshot()]) as fetch:
+                rows, day = u.fetch_latest_offhours_close(
+                    [], datetime(2026,12,10,17,tzinfo=u.TZ), '2026-12-10')
+                self.assertEqual(day, '2026-12-10')
+                self.assertEqual(fetch.call_count, 3)
+                self.assertEqual(sum(r['market']=='TPEX' and bool(u.stock_only(r)) for r in rows), 550)
+                self.assertEqual(next(r['close'] for r in rows if r['market']=='TPEX'), 42.5)
+
+    def test_undated_historical_prices_cannot_bypass_wrong_date_latest(self):
+        legacy = {'aaData': [[str(3000+i), 'Synthetic stock', '40'] for i in range(550)]}
+        latest = self.snapshot()
+        for row in latest: row['Date'] = '1151209'
+        with patch.object(u, 'fetch_json_fast', side_effect=[
+                TimeoutError('dated source unavailable'), legacy, latest]):
+            with self.assertRaisesRegex(RuntimeError, 'date mismatch'):
+                u.fetch_tpex_daily(self.day)
+
+    def test_exact_dated_historical_prices_remain_usable(self):
+        legacy = {'reportDate': '115/12/10',
+                  'aaData': [[str(3000+i), 'Synthetic stock', '40'] for i in range(550)]}
+        with patch.object(u, 'fetch_json_fast', side_effect=[
+                TimeoutError('dated source unavailable'), legacy]) as fetch:
+            rows = u.fetch_tpex_daily(self.day)
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(len(rows), 550)
+        self.assertEqual(rows[0]['close'], 40)
+        self.assertFalse(u.stock_only(rows[0]))
+
     def test_full_fields_do_not_override_mixed_source_date_rejection(self):
         source = self.snapshot()
         source[-1]['Date'] = '1151209'
