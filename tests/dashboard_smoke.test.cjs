@@ -74,3 +74,27 @@ for(const file of ['remote/index.html','app/src/main/assets/index.html']){
  }
 }
 console.log('PASS: malformed explicit safety flags cannot authorize verified browser/Android displays');
+
+ // Closed-session metadata must reach the packaged renderer as well as web.
+ for(const file of ['remote/index.html','app/src/main/assets/index.html']){
+  const source=fs.readFileSync(file,'utf8'),nodes={};
+  const render=source.slice(source.indexOf('function renderSystem(){'),source.indexOf('\nfunction freshPartialQuotes('));
+  const trust=source.slice(source.indexOf('function isTrustedFeed('),source.indexOf('function syncScreenSectors('));
+  const feed={data_date:'2026-12-18',updated_at:'2026-12-18 21:03',
+   risk:{as_of:'2026-12-18',actionable:false,reasons:[]},
+   market:{mode:'最近收盤',stale:true,historical_readonly:true,live_valid:false,
+    close_count:1969,live_count:0,no_new_picks:true,session_status:'休市',
+    session_reason:'週末例假日',next_expected_session:'2026-12-21',status_updated_at:'2026-12-19 00:11'}};
+  class FixedDate extends Date{constructor(...a){super(...(a.length?a:['2026-12-19T16:00:00+08:00']));}static now(){return Date.parse('2026-12-19T16:00:00+08:00');}}
+  const ctx={Date:FixedDate,Intl,system:structuredClone(feed),$:id=>nodes[id]??={textContent:'',className:'',style:{}},riskEmoji:()=>''};
+  for(const name of render.matchAll(/\b((?:render|update)\w+)\(/g))if(!['renderSystem','updateFeedFreshness'].includes(name[1]))ctx[name[1]]=()=>{};
+  vm.createContext(ctx);vm.runInContext(trust+'\n'+render+'\nrenderSystem();',ctx);
+  assert.equal(vm.runInContext('isTrustedFeed()',ctx),false,file);
+  assert.match(nodes.riskTime.textContent,/今日休市：週末例假日.*最近有效收盤 2026-12-18.*狀態更新 2026-12-19 00:11/,file);
+  assert.equal(nodes.marketState.textContent,'休市・最近收盤 2026-12-18',file);
+  assert.match(nodes.liveDiagnostics.textContent,/今日休市.*下次預定交易日 2026-12-21.*本日不產生新選股/,file);
+  assert.doesNotMatch(nodes.liveDiagnostics.textContent,/盤中行情診斷|✓ 已驗證/,file);
+  assert.match(nodes.feedFreshness.textContent,/前次收盤觀察（非即時）.*非今日資料/,file);
+  assert.equal(JSON.stringify(ctx.system),JSON.stringify(feed),file+' must preserve source');
+ }
+ console.log('PASS: browser and packaged Android show closure reason, last close and next session consistently');
