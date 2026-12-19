@@ -482,20 +482,24 @@ def fetch_latest_offhours_close(rows, now, previous_data_date, diagnostics=None)
                               "tpex_count":tpex_count},ensure_ascii=False))
             return base+twse+tpex,day_key
         except Exception as exc:
+            # Classify once for both optional diagnostics and public logs.
+            # Exception messages can contain response bodies or request data.
+            cause=exc
+            timeout=False
+            for _ in range(4):
+                timeout=timeout or isinstance(cause,TimeoutError)
+                cause=getattr(cause,"__cause__",None)
+                if cause is None:break
+            code="request_timeout" if timeout else "source_unavailable_or_unverified"
             if diagnostics is not None:
                 # Retained snapshots must explain source failures without
                 # exposing URLs, arbitrary API bodies or exception messages.
-                cause=exc
-                timeout=False
-                for _ in range(4):
-                    timeout=timeout or isinstance(cause,TimeoutError)
-                    cause=getattr(cause,"__cause__",None)
-                    if cause is None:break
                 failure={"market":exchange,"day":day_key,
-                    "code":"request_timeout" if timeout else "source_unavailable_or_unverified"}
+                    "code":code}
                 diagnostics.setdefault("failures",[]).append(failure)
                 diagnostics["failures"]=diagnostics["failures"][:8]
-            print(json.dumps({"offhours_close_error":day_key,"error":f"{type(exc).__name__}: {str(exc)[:140]}"},ensure_ascii=False))
+            print(json.dumps({"offhours_close_error":day_key,"market":exchange,
+                              "error_type":type(exc).__name__,"code":code},ensure_ascii=False))
             continue
     return rows,None
 
