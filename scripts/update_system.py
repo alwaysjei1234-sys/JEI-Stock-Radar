@@ -382,6 +382,7 @@ def fetch_tpex_daily(date_obj):
         "l":"zh-tw","o":"json","d":roc,"s":"0,asc,0"
     })
     old_problem="unknown"
+    historical_rows=None
     try:
         j=fetch_json_fast(url,timeout=8,tries=1)
         # The requested URL is not date evidence: an absent/malformed report
@@ -405,15 +406,21 @@ def fetch_tpex_daily(date_obj):
                 out.append({"code":code,"close":close})
         unique={x["code"]:x for x in out}
         if len(unique)>=500:
-            return list(unique.values())
-        keys=",".join(list(j)[:12]) if isinstance(j,dict) else type(j).__name__
-        old_problem=f"coverage={len(unique)}, raw_rows={len(rows)}, keys={keys}"
+            # Keep this exact-date price fallback, but do not let it suppress
+            # the final exact-date OpenAPI source that may contain the full
+            # name/change/OHLCV fields required by off-hours analysis.
+            historical_rows=list(unique.values())
+        else:
+            keys=",".join(list(j)[:12]) if isinstance(j,dict) else type(j).__name__
+            old_problem=f"coverage={len(unique)}, raw_rows={len(rows)}, keys={keys}"
     except Exception as exc:
         old_problem=f"{type(exc).__name__}: {str(exc)[:100]}"
     try:
         snapshot=fetch_json_fast("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",timeout=12,tries=1)
         return parse_tpex_latest_snapshot(snapshot,date_obj)
     except Exception as exc:
+        if historical_rows is not None:
+            return historical_rows
         raise RuntimeError(f"TPEx daily close unavailable: dated({modern_problem}); historical({old_problem}); latest({type(exc).__name__}: {str(exc)[:125]})") from exc
 
 

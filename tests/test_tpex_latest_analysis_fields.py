@@ -81,12 +81,23 @@ class TpexLatestAnalysisFieldsTests(unittest.TestCase):
         legacy = {'reportDate': '115/12/10',
                   'aaData': [[str(3000+i), 'Synthetic stock', '40'] for i in range(550)]}
         with patch.object(u, 'fetch_json_fast', side_effect=[
-                TimeoutError('dated source unavailable'), legacy]) as fetch:
+                TimeoutError('dated source unavailable'), legacy,
+                TimeoutError('latest source unavailable')]) as fetch:
             rows = u.fetch_tpex_daily(self.day)
-        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(fetch.call_count, 3)
         self.assertEqual(len(rows), 550)
         self.assertEqual(rows[0]['close'], 40)
         self.assertFalse(u.stock_only(rows[0]))
+
+    def test_exact_dated_history_does_not_suppress_full_latest_analysis(self):
+        legacy = {'reportDate': '115/12/10',
+                  'aaData': [[str(3000+i), 'Synthetic stock', '40'] for i in range(550)]}
+        with patch.object(u, 'fetch_json_fast', side_effect=[
+                TimeoutError('dated source unavailable'), legacy, self.snapshot()]) as fetch:
+            rows = u.fetch_tpex_daily(self.day)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(sum(bool(u.stock_only(row)) for row in rows), 550)
+        self.assertEqual(rows[0]['close'], 42.5)
 
     def test_full_fields_do_not_override_mixed_source_date_rejection(self):
         source = self.snapshot()
