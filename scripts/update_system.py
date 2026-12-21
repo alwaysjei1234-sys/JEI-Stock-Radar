@@ -820,9 +820,13 @@ def enrich_live(rows, asof=None, priority_codes=()):
     # batches and retry failed/empty chunks at half size so a full-market scan
     # does not silently fall back to a stale daily snapshot.
     chunks=[channels[i:i+25] for i in range(0,len(channels),25)]
+    # A MIS request has its own nine-second transport deadline. Stop admitting
+    # stock work early enough that the separate, strictly gated TAIEX request
+    # below still gets one full attempt inside the overall refresh budget.
+    bulk_deadline=scan_deadline-20
     messages=[]
     def fetch_chunk(ch):
-        if time.monotonic()>=scan_deadline:return [],[]
+        if time.monotonic()>=bulk_deadline:return [],[]
         try:
             r=fetch_mis_channels(ch)
             if r:return r,[]
@@ -832,7 +836,7 @@ def enrich_live(rows, asof=None, priority_codes=()):
             out=[];errs=[]
             mid=max(1,len(ch)//2)
             for sub in (ch[:mid],ch[mid:]):
-                if time.monotonic()>=scan_deadline:break
+                if time.monotonic()>=bulk_deadline:break
                 try:
                     rr=fetch_mis_channels(sub)
                     if rr:out.extend(rr)
@@ -871,7 +875,7 @@ def enrich_live(rows, asof=None, priority_codes=()):
     replacements={}
     requested_retry_codes={channel.split("_",1)[1][:-3] for channel in retry_channels}
     for j in range(0,len(retry_channels),20):
-        if time.monotonic()>=scan_deadline:break
+        if time.monotonic()>=bulk_deadline:break
         batch=retry_channels[j:j+20]
         stats["retry_requested"]+=len(batch)
         stats["priority_retry_requested"]+=sum(channel.split("_",1)[1][:-3] in priority_retries for channel in batch)
