@@ -4,7 +4,7 @@
   "updated_at": "2026-12-18 21:03",
   "data_date": "2026-12-18",
   "source_data_date": "2026-12-18",
-  "summary": "2026-12-21 10:37 今日盤中成交價覆蓋未達驗證門檻，暫停新判讀；保留 2026-12-18 歷史名單，暫停今日新選股。",
+  "summary": "2026-12-21 14:03 TWSE／TPEx 當日官方收盤尚未完成交叉驗證；保留 2026-12-18 歷史名單，暫停今日新選股。",
   "risk": {
     "level": "green",
     "label": "正常",
@@ -37,7 +37,7 @@
   "market": {
     "status": "震盪",
     "mode": "最近收盤",
-    "last_checked_at": "2026-12-21 10:37",
+    "last_checked_at": "2026-12-21 14:03",
     "index": {
       "change_pct": 0.44,
       "data_date": "2026-12-18",
@@ -45,455 +45,54 @@
       "date_verified": true,
       "checked_at": "2026-12-18 21:03"
     },
-    "live_count": 81,
+    "live_count": 0,
     "close_count": 1969,
-    "live_coverage_pct": 4.1,
+    "live_coverage_pct": 0.0,
     "live_valid": false,
     "stale": true,
     "historical_readonly": true,
     "post_close_refresh": false,
     "live_diagnostics": {
-      "attempted": true,
-      "market_open": true,
-      "quote_refresh_window": true,
-      "updater_time_taipei": "2026-12-21 10:37",
-      "valid_trades": 81,
-      "mis_stats": {
-        "requested_channels": 1978,
-        "returned_messages": 124,
-        "matched_codes": 124,
-        "rejected_date": 0,
-        "rejected_time": 41,
-        "duplicate_messages": 0,
-        "rejected_price": 2,
-        "missing_last_trade": 2,
-        "missing_previous_close": 0,
-        "index_quote_status": "scan_budget_exhausted",
-        "rejected_identity": 0,
-        "malformed_messages": 0,
-        "scan_budget_seconds": 120,
-        "scan_budget_exhausted": true,
-        "service_probe_attempts": 2,
-        "bulk_scan_skipped": false,
-        "unavailable_http_status": null,
-        "outage_reason": null,
-        "skipped_channels": 0,
-        "incomplete_with_volume": 0,
-        "retry_requested": 0,
-        "retry_recovered": 0,
-        "omitted_symbols": 1854,
-        "priority_retry_requested": 0,
-        "priority_retry_recovered": 0,
-        "quotes_checked_at": "2026-12-21T10:37:32.241012+08:00",
-        "conflicting_symbols": 0,
-        "rejected_conflict_messages": 0,
-        "index_request_attempts": 0
-      },
+      "attempted": false,
+      "market_open": false,
+      "quote_refresh_window": false,
+      "updater_time_taipei": "2026-12-21 14:03",
+      "valid_trades": 0,
+      "mis_stats": {},
       "required_trades": 500,
       "required_coverage_pct": 35,
-      "errors": [
-        "The read operation timed out",
-        "Market JSON response exceeded attempt budget",
-        "MIS scan budget exhausted; stopped new requests, partial observations only"
-      ],
-      "reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀"
+      "errors": [],
+      "reason": "TWSE／TPEx 當日官方收盤尚未完成交叉驗證",
+      "official_close_refresh": {
+        "failures": [
+          {
+            "market": "TWSE",
+            "day": "2026-12-21",
+            "code": "source_unavailable_or_unverified"
+          }
+        ]
+      }
     },
     "analysis_scope": {
       "mode": "official_close",
       "count": 1969,
       "universe_count": 1969
     },
-    "brief": "盤中資料不足｜今日盤中成交價覆蓋未達驗證門檻，暫停新判讀｜最近有效收盤 2026-12-18｜歷史名單僅供研究",
+    "brief": "交易日資料待驗證｜TWSE／TPEx 當日官方收盤尚未完成交叉驗證｜最近有效收盤 2026-12-18｜歷史名單僅供研究",
     "market_data_as_of": "2026-12-18",
-    "session_status": "盤中資料不足",
+    "session_status": "交易日資料待驗證",
     "no_new_picks": true,
     "partial_live": {
-      "asof": "2026-12-21 10:37",
-      "verified_count": 81,
-      "coverage_pct": 4.1,
+      "asof": "2026-12-21 14:03",
+      "verified_count": 0,
+      "coverage_pct": 0.0,
       "complete": false,
-      "quotes": [
-        {
-          "code": "1101",
-          "price": 24.05,
-          "quote_time": "2026-12-21 10:33:19"
-        },
-        {
-          "code": "1102",
-          "price": 32.45,
-          "quote_time": "2026-12-21 10:33:37"
-        },
-        {
-          "code": "1104",
-          "price": 26.15,
-          "quote_time": "2026-12-21 10:28:32"
-        },
-        {
-          "code": "1227",
-          "price": 23.55,
-          "quote_time": "2026-12-21 10:32:18"
-        },
-        {
-          "code": "1229",
-          "price": 42.0,
-          "quote_time": "2026-12-21 10:33:49"
-        },
-        {
-          "code": "1231",
-          "price": 72.2,
-          "quote_time": "2026-12-21 10:29:51"
-        },
-        {
-          "code": "1232",
-          "price": 181.5,
-          "quote_time": "2026-12-21 10:32:48"
-        },
-        {
-          "code": "1234",
-          "price": 31.3,
-          "quote_time": "2026-12-21 10:29:08"
-        },
-        {
-          "code": "1301",
-          "price": 57.8,
-          "quote_time": "2026-12-21 10:34:00"
-        },
-        {
-          "code": "1303",
-          "price": 201.5,
-          "quote_time": "2026-12-21 10:32:10"
-        },
-        {
-          "code": "1304",
-          "price": 9.97,
-          "quote_time": "2026-12-21 10:29:04"
-        },
-        {
-          "code": "1307",
-          "price": 25.35,
-          "quote_time": "2026-12-21 10:33:04"
-        },
-        {
-          "code": "1309",
-          "price": 10.1,
-          "quote_time": "2026-12-21 10:28:53"
-        },
-        {
-          "code": "1310",
-          "price": 6.82,
-          "quote_time": "2026-12-21 10:31:06"
-        },
-        {
-          "code": "1312",
-          "price": 10.75,
-          "quote_time": "2026-12-21 10:33:05"
-        },
-        {
-          "code": "1313",
-          "price": 10.3,
-          "quote_time": "2026-12-21 10:33:50"
-        },
-        {
-          "code": "1314",
-          "price": 6.89,
-          "quote_time": "2026-12-21 10:28:54"
-        },
-        {
-          "code": "1319",
-          "price": 74.6,
-          "quote_time": "2026-12-21 10:33:28"
-        },
-        {
-          "code": "1326",
-          "price": 58.7,
-          "quote_time": "2026-12-21 10:33:49"
-        },
-        {
-          "code": "1337",
-          "price": 3.4,
-          "quote_time": "2026-12-21 10:32:31"
-        },
-        {
-          "code": "1340",
-          "price": 4.09,
-          "quote_time": "2026-12-21 10:29:31"
-        },
-        {
-          "code": "1341",
-          "price": 63.8,
-          "quote_time": "2026-12-21 10:33:02"
-        },
-        {
-          "code": "1402",
-          "price": 26.05,
-          "quote_time": "2026-12-21 10:33:33"
-        },
-        {
-          "code": "1409",
-          "price": 22.1,
-          "quote_time": "2026-12-21 10:33:55"
-        },
-        {
-          "code": "1416",
-          "price": 14.65,
-          "quote_time": "2026-12-21 10:28:45"
-        },
-        {
-          "code": "1432",
-          "price": 13.25,
-          "quote_time": "2026-12-21 10:29:47"
-        },
-        {
-          "code": "1434",
-          "price": 15.45,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "1437",
-          "price": 30.2,
-          "quote_time": "2026-12-21 10:29:14"
-        },
-        {
-          "code": "1440",
-          "price": 10.95,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "1442",
-          "price": 25.6,
-          "quote_time": "2026-12-21 10:34:18"
-        },
-        {
-          "code": "1443",
-          "price": 23.15,
-          "quote_time": "2026-12-21 10:29:03"
-        },
-        {
-          "code": "1444",
-          "price": 6.05,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "1446",
-          "price": 12.5,
-          "quote_time": "2026-12-21 10:28:55"
-        },
-        {
-          "code": "1447",
-          "price": 6.0,
-          "quote_time": "2026-12-21 10:28:52"
-        },
-        {
-          "code": "1449",
-          "price": 10.35,
-          "quote_time": "2026-12-21 10:33:52"
-        },
-        {
-          "code": "1451",
-          "price": 16.75,
-          "quote_time": "2026-12-21 10:32:56"
-        },
-        {
-          "code": "1723",
-          "price": 70.0,
-          "quote_time": "2026-12-21 10:33:12"
-        },
-        {
-          "code": "1725",
-          "price": 27.4,
-          "quote_time": "2026-12-21 10:31:14"
-        },
-        {
-          "code": "1727",
-          "price": 61.2,
-          "quote_time": "2026-12-21 10:34:49"
-        },
-        {
-          "code": "1730",
-          "price": 50.6,
-          "quote_time": "2026-12-21 10:34:12"
-        },
-        {
-          "code": "1731",
-          "price": 21.8,
-          "quote_time": "2026-12-21 10:32:42"
-        },
-        {
-          "code": "1732",
-          "price": 23.15,
-          "quote_time": "2026-12-21 10:32:02"
-        },
-        {
-          "code": "1734",
-          "price": 27.5,
-          "quote_time": "2026-12-21 10:32:42"
-        },
-        {
-          "code": "1735",
-          "price": 17.15,
-          "quote_time": "2026-12-21 10:29:31"
-        },
-        {
-          "code": "1736",
-          "price": 115.5,
-          "quote_time": "2026-12-21 10:35:47"
-        },
-        {
-          "code": "2009",
-          "price": 28.9,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "2010",
-          "price": 21.95,
-          "quote_time": "2026-12-21 10:34:12"
-        },
-        {
-          "code": "2013",
-          "price": 39.15,
-          "quote_time": "2026-12-21 10:28:56"
-        },
-        {
-          "code": "2014",
-          "price": 13.05,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "2015",
-          "price": 59.4,
-          "quote_time": "2026-12-21 10:34:12"
-        },
-        {
-          "code": "2017",
-          "price": 7.07,
-          "quote_time": "2026-12-21 10:28:52"
-        },
-        {
-          "code": "2020",
-          "price": 21.8,
-          "quote_time": "2026-12-21 10:30:41"
-        },
-        {
-          "code": "2022",
-          "price": 5.42,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "2023",
-          "price": 13.8,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "2024",
-          "price": 12.5,
-          "quote_time": "2026-12-21 10:34:22"
-        },
-        {
-          "code": "2201",
-          "price": 23.6,
-          "quote_time": "2026-12-21 10:34:58"
-        },
-        {
-          "code": "2204",
-          "price": 46.9,
-          "quote_time": "2026-12-21 10:32:38"
-        },
-        {
-          "code": "2206",
-          "price": 60.3,
-          "quote_time": "2026-12-21 10:34:43"
-        },
-        {
-          "code": "2207",
-          "price": 562.0,
-          "quote_time": "2026-12-21 10:30:00"
-        },
-        {
-          "code": "2208",
-          "price": 16.75,
-          "quote_time": "2026-12-21 10:34:32"
-        },
-        {
-          "code": "2211",
-          "price": 77.3,
-          "quote_time": "2026-12-21 10:35:05"
-        },
-        {
-          "code": "2231",
-          "price": 81.7,
-          "quote_time": "2026-12-21 10:29:31"
-        },
-        {
-          "code": "2233",
-          "price": 114.0,
-          "quote_time": "2026-12-21 10:34:09"
-        },
-        {
-          "code": "2236",
-          "price": 89.0,
-          "quote_time": "2026-12-21 10:30:50"
-        },
-        {
-          "code": "2237",
-          "price": 17.65,
-          "quote_time": "2026-12-21 10:34:32"
-        },
-        {
-          "code": "2241",
-          "price": 26.75,
-          "quote_time": "2026-12-21 10:33:17"
-        },
-        {
-          "code": "2243",
-          "price": 25.55,
-          "quote_time": "2026-12-21 10:34:44"
-        },
-        {
-          "code": "2248",
-          "price": 50.8,
-          "quote_time": "2026-12-21 10:34:39"
-        },
-        {
-          "code": "2254",
-          "price": 133.5,
-          "quote_time": "2026-12-21 10:33:42"
-        },
-        {
-          "code": "2258",
-          "price": 27.25,
-          "quote_time": "2026-12-21 10:34:18"
-        },
-        {
-          "code": "2301",
-          "price": 216.5,
-          "quote_time": "2026-12-21 10:35:00"
-        },
-        {
-          "code": "2302",
-          "price": 31.8,
-          "quote_time": "2026-12-21 10:33:52"
-        },
-        {
-          "code": "2303",
-          "price": 87.5,
-          "quote_time": "2026-12-21 10:35:05"
-        },
-        {
-          "code": "2305",
-          "price": 33.25,
-          "quote_time": "2026-12-21 10:31:30"
-        },
-        {
-          "code": "2308",
-          "price": 1110.0,
-          "quote_time": "2026-12-21 10:35:35"
-        }
-      ]
+      "quotes": []
     },
     "candidate_readiness": "research_only",
-    "session_reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀",
+    "session_reason": "TWSE／TPEx 當日官方收盤尚未完成交叉驗證",
     "next_expected_session": null,
-    "status_updated_at": "2026-12-21 10:37"
+    "status_updated_at": "2026-12-21 14:03"
   },
   "sectors": [
     {
