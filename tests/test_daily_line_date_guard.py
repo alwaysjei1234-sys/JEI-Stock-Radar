@@ -19,6 +19,10 @@ class DailyDateGuardTests(unittest.TestCase):
         report = {'date': '2026-11-27', 'edition': 'close', 'status': 'ready'}
         doc = {'close': report}
         if unavailable:
+            # A true unavailable state has no verified report for this date.
+            # If today's ready close exists, dispatch must preserve it even
+            # when a later retry check is pending.
+            report['date'] = '2026-11-26'
             doc['checks'] = {'close': {'date': '2026-11-27', 'status': 'pending'}}
         response = MagicMock()
         response.__enter__.return_value = response

@@ -39,6 +39,16 @@ class BriefTests(unittest.TestCase):
                 if explicit:feed['market']['market_data_as_of']=feed['data_date']
                 self.assertTrue(b.quality(feed,edition,CLOSE)[0])
 
+    def test_verified_same_day_close_survives_later_failed_recheck(self):
+        report={"date":"2026-10-16","edition":"close","status":"ready",
+                "title":"VERIFIED_SAME_DAY_CLOSE"}
+        document={"close":report,"checks":{"close":{
+            "date":"2026-10-16","status":"pending","note":"later retry timed out"}}}
+        selected,edition=line.select_dispatch(document,"close",CLOSE)
+        self.assertEqual(edition,"close")
+        self.assertIs(selected,report)
+        self.assertEqual(selected["title"],"VERIFIED_SAME_DAY_CLOSE")
+
     def test_build_and_line_notice_do_not_promote_conflicting_source_picks(self):
         feed=copy.deepcopy(FEED)
         feed['market']['market_data_as_of']='2026-10-15'

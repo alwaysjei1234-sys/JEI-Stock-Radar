@@ -220,11 +220,15 @@ def main():
             output.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 def select_dispatch(document,edition,now):
-    """Send a current failure notice instead of silently reading an older brief.
+    """Prefer a verified current report; otherwise explain the latest failure.
 
-    A notice contains no prices, scores or picks. It has a separate retry bucket
-    so it cannot suppress the verified brief once data recovers.
+    A later retry can fail after today's report was already verified and
+    published.  That retry must not suppress the immutable same-day report.
     """
+    report=document.get(edition) or {}
+    if (report.get("date")==now.date().isoformat()
+            and report.get("edition")==edition and report.get("status")=="ready"):
+        return report,edition
     check=(document.get("checks") or {}).get(edition) or {}
     if check.get("date")==now.date().isoformat() and check.get("status")=="pending":
         notice_edition=edition+"_unavailable"
