@@ -816,6 +816,34 @@ def enrich_live(rows, asof=None, priority_codes=()):
         reason=f"HTTP {status}" if isinstance(status,int) else ("回應格式或狀態無效" if status=="invalid_response" else "network")
         errors.append(f"MIS {reason}：連線探測未通過，停止本輪全市場掃描；下輪重新探測")
         return rows,0,None,errors,stats
+    # Reserve the independently gated TAIEX check before the full-universe
+    # fan-out can consume the whole scan budget. This never certifies stock
+    # quotes or bypasses the live coverage threshold.
+    taiex=None
+    # The stock probe does not protect this later, separate single-index request.
+    # Retry one transient transport/parse failure, never an untrusted quote or
+    # explicit denial/rate limit. The response must still pass every index gate.
+    stats["index_request_attempts"]=0
+    for attempt in range(1,3):
+        if time.monotonic()>=scan_deadline:
+            stats["index_quote_status"]="scan_budget_exhausted"
+            break
+        stats["index_request_attempts"]=attempt
+        try:
+            idx=fetch_mis_channels(["tse_t00.tw"])
+            index_asof=asof if fixed_asof else datetime.now(TZ)
+            stats["index_checked_at"]=index_asof.isoformat()
+            taiex,stats["index_quote_status"]=mis_index_change(idx,index_asof)
+        except Exception as e:
+            retryable=isinstance(e,(OSError,http.client.HTTPException,ValueError))
+            if isinstance(e,urllib.error.HTTPError):
+                retryable=e.code==408 or 500<=e.code<600
+            if attempt==1 and retryable:
+                time.sleep(.3)
+                continue
+            stats["index_quote_status"]="request_failed"
+            errors.append("TAIEX:"+str(e))
+        break
     # MIS is sensitive to oversized ex_ch queries/rate bursts. Use conservative
     # batches and retry failed/empty chunks at half size so a full-market scan
     # does not silently fall back to a stale daily snapshot.
@@ -965,31 +993,6 @@ def enrich_live(rows, asof=None, priority_codes=()):
     recovered=set(replacements)&accepted_codes
     stats["retry_recovered"]=len(recovered)
     stats["priority_retry_recovered"]=len(recovered&priority_retries)
-    taiex=None
-    # The stock probe does not protect this later, separate single-index request.
-    # Retry one transient transport/parse failure, never an untrusted quote or
-    # explicit denial/rate limit. The response must still pass every index gate.
-    stats["index_request_attempts"]=0
-    for attempt in range(1,3):
-        if time.monotonic()>=scan_deadline:
-            stats["index_quote_status"]="scan_budget_exhausted"
-            break
-        stats["index_request_attempts"]=attempt
-        try:
-            idx=fetch_mis_channels(["tse_t00.tw"])
-            index_asof=asof if fixed_asof else datetime.now(TZ)
-            stats["index_checked_at"]=index_asof.isoformat()
-            taiex,stats["index_quote_status"]=mis_index_change(idx,index_asof)
-        except Exception as e:
-            retryable=isinstance(e,(OSError,http.client.HTTPException,ValueError))
-            if isinstance(e,urllib.error.HTTPError):
-                retryable=e.code==408 or 500<=e.code<600
-            if attempt==1 and retryable:
-                time.sleep(.3)
-                continue
-            stats["index_quote_status"]="request_failed"
-            errors.append("TAIEX:"+str(e))
-        break
     stats["scan_budget_exhausted"]=time.monotonic()>=scan_deadline
     if stats["scan_budget_exhausted"]:
         errors.append("MIS scan budget exhausted; stopped new requests, partial observations only")
