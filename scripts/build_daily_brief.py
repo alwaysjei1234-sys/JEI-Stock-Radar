@@ -409,13 +409,26 @@ def build(edition,now,feed_path=FEED,paper_path=PAPER,output_path=OUTPUT,archive
         recovered=recover_previous_close_archive(now,archive,prior.get("close"))
         if recovered is not None:
             checked=recovered
-    result["checks"][edition]={
+    previous=result.get(edition)
+    check={
         "date":now.date().isoformat(),
         "checked_at":now.isoformat(timespec="minutes"),
         "status":checked["status"],
         "note":checked["note"]
     }
-    previous=result.get(edition)
+    # A failed retry is still useful evidence, but it must not make the public
+    # document claim that a same-day report was never verified. Keep the latest
+    # check pending while exposing the retained publication state explicitly.
+    if (checked["status"]!="ready" and isinstance(previous,dict)
+            and previous.get("status")=="ready"
+            and previous.get("date")==now.date().isoformat()):
+        check.update(
+            published_report_status="ready",
+            published_report_date=previous["date"],
+            note=(checked["note"]+
+                  "；已保留同日較早完成驗證的報告，最新重試未取代已發布內容")
+        )
+    result["checks"][edition]=check
     # Never overwrite a verified Friday/previous-session brief on weekends,
     # holidays, or before today's official close is available.
     if checked["status"]=="ready" or not isinstance(previous,dict) or previous.get("status")!="ready":
