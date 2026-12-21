@@ -49,7 +49,7 @@ class MisScanBudgetTests(unittest.TestCase):
              patch.object(u, 'MIS_SCAN_BUDGET_SECONDS', 120, create=True):
             return u.enrich_live(self.rows() if rows is None else rows, self.moment)
 
-    def test_slow_bulk_scan_preserves_index_before_stopping_new_batches(self):
+    def test_slow_bulk_scan_stops_new_batches_retries_and_index(self):
         clock = Clock()
         def fetch(channels):
             clock.request(channels, 70)
@@ -57,17 +57,32 @@ class MisScanBudgetTests(unittest.TestCase):
         rows, count, index, errors, stats = self.run_scan(clock, fetch)
         self.assertTrue(all(start < 120 for start, _ in clock.starts),
                         'MIS launched more requests after whole-scan budget expired')
-        self.assertLessEqual(len(clock.starts), 2)
-        self.assertEqual(clock.starts[0][1], ('tse_t00.tw',))
+        self.assertLessEqual(len(clock.starts), 3)  # two already-running workers may finish
         self.assertGreater(count, 0)
         self.assertLess(count, len(rows))
-        self.assertEqual(index, 1)
+        self.assertIsNone(index)
         self.assertTrue(stats['scan_budget_exhausted'])
-        self.assertEqual(stats['index_request_attempts'], 1)
-        self.assertEqual(stats['index_quote_status'], 'verified')
+        self.assertEqual(stats['index_request_attempts'], 0)
+        self.assertEqual(stats['index_quote_status'], 'scan_budget_exhausted')
         self.assertEqual(stats['retry_requested'], 0)
         self.assertTrue(any('budget' in error for error in errors))
         self.assertEqual(sum(row.get('live') is True for row in rows), count)
+
+    def test_nine_second_batches_reserve_one_gated_index_attempt(self):
+        clock = Clock()
+        def fetch(channels):
+            clock.request(channels, 9)
+            if channels == ['tse_t00.tw']:
+                return [dict(c='t00', ex='tse', ch='t00.tw', d='20261105',
+                             t='09:59:00', z='40400', y='40000')]
+            return self.quotes(channels)
+        rows, count, index, _, stats = self.run_scan(clock, fetch)
+        self.assertGreater(count, 0)
+        self.assertLess(count, len(rows))
+        self.assertEqual(clock.starts[-1][1], ('tse_t00.tw',))
+        self.assertEqual(index, 1)
+        self.assertEqual(stats['index_request_attempts'], 1)
+        self.assertEqual(stats['index_quote_status'], 'verified')
 
     def test_expired_failed_batch_does_not_start_split_requests(self):
         clock = Clock()
