@@ -143,9 +143,9 @@ def quality(feed,edition,now,archive=None):
         if raw != expected:
             return False,"最近交易日收盤尚未就緒；資料日 "+raw
     elif lag<0 or lag>5: return False,"市場資料日太舊或超前："+raw
+    if edition=="close" and lag!=0: return False,"今日官方收盤尚未就緒；最新 "+raw
     if market.get("mode")!="今日收盤" or market.get("stale") is not False or not has_close_coverage(market):
         return False,"官方收盤行情尚未驗證："+raw
-    if edition=="close" and lag!=0: return False,"今日官方收盤尚未就緒；最新 "+raw
     return True,"官方收盤基準日 "+raw+"；非即時行情"
 
 def fetch_market_symbols(symbols,now):

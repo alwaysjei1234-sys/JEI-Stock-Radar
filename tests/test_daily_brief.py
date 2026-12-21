@@ -389,6 +389,16 @@ class BriefTests(unittest.TestCase):
             line.api_get=real
 
 class PrecloseAttestationTests(unittest.TestCase):
+    def test_next_day_preopen_close_check_names_latest_completed_session(self):
+        feed = copy.deepcopy(FEED)
+        feed['data_date'] = '2026-12-21'
+        feed['market'].update(mode='最近收盤', stale=True,
+                              market_data_as_of='2026-12-21')
+        now = datetime.fromisoformat('2026-12-22T01:05:00+08:00')
+        ok, note = b.quality(feed, 'close', now)
+        self.assertFalse(ok)
+        self.assertEqual(note, '今日官方收盤尚未就緒；最新 2026-12-21')
+
     def test_same_day_close_metadata_cannot_attest_an_unfinished_session(self):
         feed = copy.deepcopy(FEED)
         feed['data_date'] = '2026-11-27'
