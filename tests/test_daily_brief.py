@@ -49,6 +49,29 @@ class BriefTests(unittest.TestCase):
         self.assertIs(selected,report)
         self.assertEqual(selected["title"],"VERIFIED_SAME_DAY_CLOSE")
 
+    def test_failed_recheck_identifies_retained_same_day_publication(self):
+        feed=copy.deepcopy(FEED)
+        feed["market"]["market_data_as_of"]="2026-10-15"
+        verified=b.generate("close",CLOSE,FEED,PAPER)
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            paths={name:root/name for name in ("feed","paper","archive","brief")}
+            paths["feed"].write_text(json.dumps(feed))
+            paths["paper"].write_text(json.dumps(PAPER))
+            paths["archive"].write_text(json.dumps({}))
+            paths["brief"].write_text(json.dumps({"close":verified}))
+            checked=b.build("close",CLOSE,paths["feed"],paths["paper"],
+                            paths["brief"],paths["archive"])
+            published=json.loads(paths["brief"].read_text())
+        self.assertEqual(checked["status"],"pending")
+        self.assertEqual(published["close"],verified)
+        check=published["checks"]["close"]
+        self.assertEqual(check["status"],"pending")
+        self.assertEqual(check["published_report_status"],"ready")
+        self.assertEqual(check["published_report_date"],"2026-10-16")
+        self.assertIn("已保留同日較早完成驗證的報告",check["note"])
+        self.assertNotEqual(check["note"],checked["note"])
+
     def test_build_and_line_notice_do_not_promote_conflicting_source_picks(self):
         feed=copy.deepcopy(FEED)
         feed['market']['market_data_as_of']='2026-10-15'
