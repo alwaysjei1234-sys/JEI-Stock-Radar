@@ -25,6 +25,17 @@ assert.equal(otcLinks.find(item=>item.name.startsWith('Goodinfo!')).href,'https:
 assert.equal(otcLinks.find(item=>item.name.startsWith('HiStock')).href,'https://histock.tw/stock/6488');
 assert.equal(new Set(sourceDirectory.sources.map(item=>item.id)).size,sourceDirectory.sources.length);
 assert.ok(addedSourcesAreReferenceOnly());
+const stockintelliRef = sourceDirectory.sources.find(item => item.id === 'stockintelli');
+assert.ok(stockintelliRef, 'StockIntelli design reference must be present');
+assert.equal(stockintelliRef.search, 'https://www.stockintelli.com/');
+assert.match(stockintelliRef.automation, /不傳送持股或查詢代號/);
+assert.match(stockintelliRef.automation, /不直接計入策略分數/);
+for (const links of [sourceLinks, otcLinks]) {
+  assert.equal(links.find(item => item.name.includes('StockIntelli')).href, 'https://www.stockintelli.com/');
+}
+assert.equal(sourceDirectory.sources.filter(item => item.id === 'daily-tw-news-board').length, 1);
+assert.match(sourceDirectory.sources.find(item => item.id === 'daily-tw-news-board').evidence, /族群漲幅不等於資金淨流入/);
+
 function addedSourcesAreReferenceOnly(){return sourceDirectory.sources.filter(item=>['goodinfo','histock'].includes(item.id)).every(item=>item.automation.includes('僅提供原站個股連結'));}
 
 assert.ok(sourceLinks.some(item => item.name.includes('AI 智慧產業地圖') && item.category.includes('交叉查證')));
