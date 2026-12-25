@@ -131,6 +131,10 @@ def quality(feed,edition,now,archive=None):
         return False,"市場來源日期與收盤基準日不符"
     if closure_reason(source_day) is not None:
         return False,"資料日為交易所休市日："+raw
+    if edition=="close":
+        reason=closure_reason(now.date())
+        if reason is not None:
+            return False,f"今日休市（{reason}）；資料基準日 {raw}"
     lag=(now.date()-source_day).days
     # Metadata cannot establish a completed same-day session before the
     # closing auction. Apply this to both editions, including manual builds.
