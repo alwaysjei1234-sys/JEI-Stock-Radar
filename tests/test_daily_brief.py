@@ -437,4 +437,28 @@ class PrecloseAttestationTests(unittest.TestCase):
             self.assertEqual(published['close'], prior['close'])
             self.assertFalse(line.can_send(checked, 'close', now, 'true', 'fake', 'fake')[0])
 
+    def test_closed_day_close_check_explains_closure_and_preserves_report(self):
+        for day, reason in (('2026-12-25', '行憲紀念日'),
+                            ('2026-12-26', '週末例假日')):
+            with self.subTest(day=day), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                now = datetime.fromisoformat(day + 'T05:52:00+08:00')
+                feed = copy.deepcopy(FEED)
+                feed['data_date'] = '2026-12-24'
+                feed['market'].update(mode='最近收盤', stale=True,
+                                      market_data_as_of='2026-12-24')
+                previous = {'date': '2026-12-24', 'status': 'ready'}
+                for name, data in [('feed', feed), ('paper', {}), ('archive', {}),
+                                   ('brief', {'close': previous})]:
+                    (root / name).write_text(json.dumps(data))
+                checked = b.build('close', now, root/'feed', root/'paper',
+                                  root/'brief', root/'archive')
+                published = json.loads((root/'brief').read_text())
+                self.assertEqual(checked['status'], 'pending')
+                self.assertEqual(published['checks']['close']['note'],
+                                 f'今日休市（{reason}）；資料基準日 2026-12-24')
+                self.assertEqual(published['close'], previous)
+                self.assertFalse(line.can_send(checked, 'close', now, 'true',
+                                               'token', 'U' + 'a'*32)[0])
+
 if __name__=="__main__": unittest.main()
