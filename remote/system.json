@@ -4,7 +4,7 @@
   "updated_at": "2026-12-29 19:55",
   "data_date": "2026-12-29",
   "source_data_date": "2026-12-29",
-  "summary": "2026-12-30 00:13 尚未開盤；保留最近有效收盤，等待今日盤中行情驗證；保留 2026-12-29 歷史名單，暫停今日新選股。",
+  "summary": "2026-12-30 09:07 今日盤中成交價覆蓋未達驗證門檻，暫停新判讀；保留 2026-12-29 歷史名單，暫停今日新選股。",
   "risk": {
     "level": "green",
     "label": "正常",
@@ -37,7 +37,7 @@
   "market": {
     "status": "偏多",
     "mode": "最近收盤",
-    "last_checked_at": "2026-12-30 00:13",
+    "last_checked_at": "2026-12-30 09:07",
     "index": {
       "change_pct": 2.39,
       "data_date": "2026-12-29",
@@ -53,45 +53,70 @@
     "historical_readonly": true,
     "post_close_refresh": false,
     "live_diagnostics": {
-      "attempted": false,
-      "market_open": false,
-      "quote_refresh_window": false,
-      "updater_time_taipei": "2026-12-30 00:13",
+      "attempted": true,
+      "market_open": true,
+      "quote_refresh_window": true,
+      "updater_time_taipei": "2026-12-30 09:07",
       "valid_trades": 0,
-      "mis_stats": {},
+      "mis_stats": {
+        "requested_channels": 1972,
+        "returned_messages": 0,
+        "matched_codes": 0,
+        "rejected_date": 0,
+        "rejected_time": 0,
+        "duplicate_messages": 0,
+        "rejected_price": 0,
+        "missing_last_trade": 0,
+        "missing_previous_close": 0,
+        "index_quote_status": "verified",
+        "rejected_identity": 0,
+        "malformed_messages": 0,
+        "scan_budget_seconds": 120,
+        "scan_budget_exhausted": false,
+        "service_probe_attempts": 1,
+        "bulk_scan_skipped": false,
+        "unavailable_http_status": null,
+        "outage_reason": null,
+        "skipped_channels": 0,
+        "incomplete_with_volume": 0,
+        "retry_requested": 0,
+        "retry_recovered": 0,
+        "omitted_symbols": 1972,
+        "priority_retry_requested": 0,
+        "priority_retry_recovered": 0,
+        "quotes_checked_at": "2026-12-30T09:07:34.592357+08:00",
+        "conflicting_symbols": 0,
+        "rejected_conflict_messages": 0,
+        "index_request_attempts": 1,
+        "index_checked_at": "2026-12-30T09:07:35.726356+08:00"
+      },
       "required_trades": 500,
       "required_coverage_pct": 35,
-      "errors": [],
-      "reason": "尚未開盤；保留最近有效收盤，等待今日盤中行情驗證",
-      "official_close_refresh": {
-        "failures": [
-          {
-            "market": "TWSE",
-            "day": "2026-12-30",
-            "code": "source_unavailable_or_unverified"
-          }
-        ]
-      }
+      "errors": [
+        "The read operation timed out",
+        "Market JSON response exceeded attempt budget"
+      ],
+      "reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀"
     },
     "analysis_scope": {
       "mode": "official_close",
       "count": 1962,
       "universe_count": 1962
     },
-    "brief": "盤前準備｜尚未開盤；保留最近有效收盤，等待今日盤中行情驗證｜最近有效收盤 2026-12-29｜歷史名單僅供研究",
+    "brief": "盤中資料不足｜今日盤中成交價覆蓋未達驗證門檻，暫停新判讀｜最近有效收盤 2026-12-29｜歷史名單僅供研究",
     "market_data_as_of": "2026-12-29",
-    "session_status": "盤前準備",
+    "session_status": "盤中資料不足",
     "no_new_picks": true,
     "partial_live": {
-      "asof": "2026-12-30 00:13",
+      "asof": "2026-12-30 09:07",
       "verified_count": 0,
       "coverage_pct": 0.0,
       "complete": false,
       "quotes": []
     },
     "candidate_readiness": "research_only",
-    "status_updated_at": "2026-12-30 00:13",
-    "session_reason": "尚未開盤；保留最近有效收盤，等待今日盤中行情驗證",
+    "status_updated_at": "2026-12-30 09:07",
+    "session_reason": "今日盤中成交價覆蓋未達驗證門檻，暫停新判讀",
     "next_expected_session": null
   },
   "sectors": [
@@ -24930,7 +24955,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -24968,7 +24993,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25006,7 +25031,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25030,7 +25055,7 @@
       "code": "3081",
       "name": "聯亞",
       "score": 99,
-      "reason": "光通訊/CPO熱度 100｜漲幅 5.30%｜收盤位置 100%｜成交值 74.7 億｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%；季報 2026-Q3 公告 2026-12-28 EPS 13.88、毛利率 57.3%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "光通訊/CPO熱度 100｜漲幅 5.30%｜收盤位置 100%｜成交值 74.7 億｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 1390.0,
       "change_pct": 5.3,
       "market": "TPEX",
@@ -25044,22 +25069,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%；季報 2026-Q3 公告 2026-12-28 EPS 13.88、毛利率 57.3%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -25082,7 +25107,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25106,7 +25131,7 @@
       "code": "6187",
       "name": "萬潤",
       "score": 97,
-      "reason": "半導體設備/測試熱度 95｜漲幅 6.86%｜收盤位置 100%｜成交值 7.8 億｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +234.7%／MoM +4.2%；季報 2026-Q3 公告 2026-12-28 EPS 20.38、毛利率 51.2%、負債率 36.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "半導體設備/測試熱度 95｜漲幅 6.86%｜收盤位置 100%｜成交值 7.8 億｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +234.7%／MoM +4.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 639.0,
       "change_pct": 6.86,
       "market": "TPEX",
@@ -25120,22 +25145,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +234.7%／MoM +4.2%；季報 2026-Q3 公告 2026-12-28 EPS 20.38、毛利率 51.2%、負債率 36.7%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +234.7%／MoM +4.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -25158,7 +25183,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25196,7 +25221,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25234,7 +25259,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25272,7 +25297,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25312,7 +25337,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25350,7 +25375,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25388,7 +25413,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25426,7 +25451,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25452,7 +25477,7 @@
       "code": "3324",
       "name": "雙鴻",
       "score": 99,
-      "reason": "強勢加速｜AI伺服器/散熱熱度 95｜今日 +10.00%｜5日 -3.7%｜成交值 49.2億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +71.3%／MoM +24.2%；季報 2026-Q3 公告 2026-12-28 EPS 34.59、毛利率 27.8%、負債率 59.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "強勢加速｜AI伺服器/散熱熱度 95｜今日 +10.00%｜5日 -3.7%｜成交值 49.2億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +71.3%／MoM +24.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 880.0,
       "change_pct": 10.0,
       "market": "TPEX",
@@ -25466,22 +25491,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +71.3%／MoM +24.2%；季報 2026-Q3 公告 2026-12-28 EPS 34.59、毛利率 27.8%、負債率 59.3%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +71.3%／MoM +24.2%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -25504,7 +25529,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25542,7 +25567,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25580,7 +25605,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25618,7 +25643,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25656,7 +25681,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25680,7 +25705,7 @@
       "code": "6182",
       "name": "合晶",
       "score": 99,
-      "reason": "強勢加速｜矽晶圓/材料熱度 100｜今日 +9.95%｜5日 -3.0%｜成交值 3.4億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +29.3%／MoM +1.9%；季報 2026-Q3 公告 2026-12-28 EPS 0.18、毛利率 21.6%、負債率 39.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "強勢加速｜矽晶圓/材料熱度 100｜今日 +9.95%｜5日 -3.0%｜成交值 3.4億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +29.3%／MoM +1.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 60.8,
       "change_pct": 9.95,
       "market": "TPEX",
@@ -25694,22 +25719,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +29.3%／MoM +1.9%；季報 2026-Q3 公告 2026-12-28 EPS 0.18、毛利率 21.6%、負債率 39.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +29.3%／MoM +1.9%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -25732,7 +25757,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25756,7 +25781,7 @@
       "code": "3374",
       "name": "精材",
       "score": 99,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.92%｜5日 -2.2%｜成交值 14.0億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +31.1%／MoM -10.5%；季報 2026-Q3 公告 2026-12-28 EPS 5.12、毛利率 30.3%、負債率 41.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.92%｜5日 -2.2%｜成交值 14.0億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +31.1%／MoM -10.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 266.0,
       "change_pct": 9.92,
       "market": "TPEX",
@@ -25770,22 +25795,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +31.1%／MoM -10.5%；季報 2026-Q3 公告 2026-12-28 EPS 5.12、毛利率 30.3%、負債率 41.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +31.1%／MoM -10.5%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -25794,7 +25819,7 @@
       "code": "8358",
       "name": "金居",
       "score": 99,
-      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.91%｜5日 -4.3%｜成交值 16.1億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +54.9%／MoM +0.1%；季報 2026-Q3 公告 2026-12-28 EPS 6.62、毛利率 27.5%、負債率 19.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "強勢加速｜族群資料未涵蓋（中性計分）｜今日 +9.91%｜5日 -4.3%｜成交值 16.1億｜收盤位置 100%｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +54.9%／MoM +0.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 244.0,
       "change_pct": 9.91,
       "market": "TPEX",
@@ -25808,22 +25833,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +54.9%／MoM +0.1%；季報 2026-Q3 公告 2026-12-28 EPS 6.62、毛利率 27.5%、負債率 19.4%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +54.9%／MoM +0.1%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -25848,7 +25873,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25886,7 +25911,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25924,7 +25949,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -25962,7 +25987,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26000,7 +26025,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26038,7 +26063,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26076,7 +26101,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26114,7 +26139,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26152,7 +26177,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26190,7 +26215,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26238,7 +26263,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26280,7 +26305,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26326,7 +26351,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26372,7 +26397,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26396,7 +26421,7 @@
       "code": "3081",
       "name": "聯亞",
       "score": 86,
-      "reason": "1–4週價量潛力觀察｜光通訊/CPO熱度 100｜今日 +5.30%｜5日 -12.0%｜10日 -2.1%｜20日 -9.2%｜成交值 74.7億｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%；季報 2026-Q3 公告 2026-12-28 EPS 13.88、毛利率 57.3%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "1–4週價量潛力觀察｜光通訊/CPO熱度 100｜今日 +5.30%｜5日 -12.0%｜10日 -2.1%｜20日 -9.2%｜成交值 74.7億｜低過熱｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 1390.0,
       "change_pct": 5.3,
       "market": "TPEX",
@@ -26417,22 +26442,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%；季報 2026-Q3 公告 2026-12-28 EPS 13.88、毛利率 57.3%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -26463,7 +26488,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26505,7 +26530,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26547,7 +26572,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26589,7 +26614,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26635,7 +26660,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26677,7 +26702,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26719,7 +26744,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26745,7 +26770,7 @@
       "code": "3081",
       "name": "聯亞",
       "score": 99,
-      "reason": "換股候選｜光通訊/CPO熱度 100｜漲幅 5.30%｜收盤位置 100%｜成交值 74.7 億｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%；季報 2026-Q3 公告 2026-12-28 EPS 13.88、毛利率 57.3%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
+      "reason": "換股候選｜光通訊/CPO熱度 100｜漲幅 5.30%｜收盤位置 100%｜成交值 74.7 億｜⚠ 主攻／下一棒／妖股等五類的3日與7日收盤觀察，10組達樣本門檻的結果全部不佳；新候選僅供模擬研究，不構成已驗證的買進建議，尚無獨立OOS交易績效。｜月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）",
       "price": 1390.0,
       "change_pct": 5.3,
       "market": "TPEX",
@@ -26759,22 +26784,22 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
-          "financials": "2026-12-28"
+          "financials": null
         },
         "periods": {
           "revenue": "2026-11",
-          "financials": "2026-Q3"
+          "financials": null
         },
         "availability": null,
         "sources": {
           "revenue": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
-          "income": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
-          "balance": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci"
+          "income": null,
+          "balance": null
         },
-        "text": "月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%；季報 2026-Q3 公告 2026-12-28 EPS 13.88、毛利率 57.3%、負債率 42.8%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
+        "text": "月營收 2026-11 公告 2026-12-17 YoY +202.4%／MoM +11.6%（官方公開財務資料；僅供基本面參考，不納入現行技術分數／回測）"
       },
       "trade_readiness": "research_only",
       "observed_quality_warning": "短期觀察績效全面未達標；僅模擬"
@@ -26797,7 +26822,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26835,7 +26860,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26873,7 +26898,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26911,7 +26936,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26949,7 +26974,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -26987,7 +27012,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -27025,7 +27050,7 @@
       "financial_context": {
         "status": "verified",
         "as_of": "2026-12-29",
-        "snapshot_generated_at": "2026-12-28T22:03:55+00:00",
+        "snapshot_generated_at": "2026-12-29T19:41:14+00:00",
         "publication_dates": {
           "revenue": "2026-12-17",
           "financials": null
@@ -27357,7 +27382,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 83,
-          "reason": "收盤突破前20日收盤高點 619.00；突破 8.40%｜未驗證成交量"
+          "reason": "收盤突破前20日收盤高點 619.00；突破 8.40%｜官方成交量 2.27 倍；量價同步突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 508.0,
+              "high": 532.0,
+              "low": 503.0,
+              "close": 532.0,
+              "volume": 2469355
+            },
+            {
+              "date": "2026-12-01",
+              "open": 549.0,
+              "high": 569.0,
+              "low": 547.0,
+              "close": 557.0,
+              "volume": 2646040
+            },
+            {
+              "date": "2026-12-02",
+              "open": 583.0,
+              "high": 583.0,
+              "low": 521.0,
+              "close": 525.0,
+              "volume": 2245959
+            },
+            {
+              "date": "2026-12-03",
+              "open": 528.0,
+              "high": 568.0,
+              "low": 523.0,
+              "close": 560.0,
+              "volume": 1914365
+            },
+            {
+              "date": "2026-12-04",
+              "open": 560.0,
+              "high": 571.0,
+              "low": 544.0,
+              "close": 550.0,
+              "volume": 1745861
+            },
+            {
+              "date": "2026-12-07",
+              "open": 540.0,
+              "high": 540.0,
+              "low": 509.0,
+              "close": 512.0,
+              "volume": 1045365
+            },
+            {
+              "date": "2026-12-08",
+              "open": 512.0,
+              "high": 520.0,
+              "low": 507.0,
+              "close": 509.0,
+              "volume": 1025430
+            },
+            {
+              "date": "2026-12-09",
+              "open": 505.0,
+              "high": 513.0,
+              "low": 491.0,
+              "close": 492.5,
+              "volume": 799692
+            },
+            {
+              "date": "2026-12-10",
+              "open": 507.0,
+              "high": 511.0,
+              "low": 493.0,
+              "close": 494.5,
+              "volume": 659840
+            },
+            {
+              "date": "2026-12-11",
+              "open": 482.0,
+              "high": 493.0,
+              "low": 471.0,
+              "close": 483.0,
+              "volume": 1318219
+            },
+            {
+              "date": "2026-12-14",
+              "open": 488.0,
+              "high": 496.0,
+              "low": 472.0,
+              "close": 485.5,
+              "volume": 1039981
+            },
+            {
+              "date": "2026-12-15",
+              "open": 484.5,
+              "high": 505.0,
+              "low": 478.5,
+              "close": 483.0,
+              "volume": 1695839
+            },
+            {
+              "date": "2026-12-16",
+              "open": 478.0,
+              "high": 531.0,
+              "low": 474.5,
+              "close": 531.0,
+              "volume": 2428301
+            },
+            {
+              "date": "2026-12-17",
+              "open": 556.0,
+              "high": 584.0,
+              "low": 553.0,
+              "close": 584.0,
+              "volume": 2857674
+            },
+            {
+              "date": "2026-12-18",
+              "open": 598.0,
+              "high": 628.0,
+              "low": 591.0,
+              "close": 617.0,
+              "volume": 6074117
+            },
+            {
+              "date": "2026-12-21",
+              "open": 604.0,
+              "high": 627.0,
+              "low": 597.0,
+              "close": 619.0,
+              "volume": 2841431
+            },
+            {
+              "date": "2026-12-22",
+              "open": 623.0,
+              "high": 633.0,
+              "low": 601.0,
+              "close": 603.0,
+              "volume": 2086394
+            },
+            {
+              "date": "2026-12-23",
+              "open": 603.0,
+              "high": 618.0,
+              "low": 588.0,
+              "close": 590.0,
+              "volume": 2098815
+            },
+            {
+              "date": "2026-12-24",
+              "open": 614.0,
+              "high": 619.0,
+              "low": 588.0,
+              "close": 611.0,
+              "volume": 2063382
+            },
+            {
+              "date": "2026-12-28",
+              "open": 609.0,
+              "high": 616.0,
+              "low": 594.0,
+              "close": 610.0,
+              "volume": 979272
+            },
+            {
+              "date": "2026-12-29",
+              "open": 612.0,
+              "high": 671.0,
+              "low": 610.0,
+              "close": 671.0,
+              "volume": 4545032
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 633.0,
+            "prior_20_avg_volume_shares": 2001766.6,
+            "latest_volume_shares": 4545032,
+            "volume_ratio": 2.27,
+            "price_breakout": true,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": true
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "8431",
@@ -27563,7 +27770,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 83,
-          "reason": "收盤突破前20日收盤高點 78.10；突破 9.99%｜未驗證成交量"
+          "reason": "收盤突破前20日收盤高點 78.10；突破 9.99%｜官方成交量 3.47 倍；量價同步突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 66.2,
+              "high": 68.0,
+              "low": 64.4,
+              "close": 66.5,
+              "volume": 1050900
+            },
+            {
+              "date": "2026-12-01",
+              "open": 65.0,
+              "high": 69.6,
+              "low": 65.0,
+              "close": 66.1,
+              "volume": 1228817
+            },
+            {
+              "date": "2026-12-02",
+              "open": 66.2,
+              "high": 67.5,
+              "low": 65.0,
+              "close": 66.9,
+              "volume": 702529
+            },
+            {
+              "date": "2026-12-03",
+              "open": 67.5,
+              "high": 68.6,
+              "low": 65.7,
+              "close": 68.2,
+              "volume": 501188
+            },
+            {
+              "date": "2026-12-04",
+              "open": 68.3,
+              "high": 68.5,
+              "low": 66.4,
+              "close": 66.5,
+              "volume": 415415
+            },
+            {
+              "date": "2026-12-07",
+              "open": 66.7,
+              "high": 66.8,
+              "low": 64.1,
+              "close": 65.7,
+              "volume": 516683
+            },
+            {
+              "date": "2026-12-08",
+              "open": 65.6,
+              "high": 72.0,
+              "low": 65.3,
+              "close": 71.8,
+              "volume": 1335522
+            },
+            {
+              "date": "2026-12-09",
+              "open": 70.4,
+              "high": 72.1,
+              "low": 66.5,
+              "close": 67.6,
+              "volume": 975162
+            },
+            {
+              "date": "2026-12-10",
+              "open": 67.8,
+              "high": 69.8,
+              "low": 67.3,
+              "close": 69.5,
+              "volume": 333684
+            },
+            {
+              "date": "2026-12-11",
+              "open": 67.2,
+              "high": 68.0,
+              "low": 66.2,
+              "close": 67.4,
+              "volume": 332356
+            },
+            {
+              "date": "2026-12-14",
+              "open": 68.3,
+              "high": 71.2,
+              "low": 67.8,
+              "close": 70.5,
+              "volume": 587530
+            },
+            {
+              "date": "2026-12-15",
+              "open": 69.5,
+              "high": 73.5,
+              "low": 69.5,
+              "close": 71.6,
+              "volume": 526488
+            },
+            {
+              "date": "2026-12-16",
+              "open": 71.6,
+              "high": 71.6,
+              "low": 67.6,
+              "close": 69.3,
+              "volume": 580670
+            },
+            {
+              "date": "2026-12-17",
+              "open": 71.4,
+              "high": 73.9,
+              "low": 70.1,
+              "close": 73.5,
+              "volume": 1180324
+            },
+            {
+              "date": "2026-12-18",
+              "open": 73.5,
+              "high": 74.5,
+              "low": 68.4,
+              "close": 69.1,
+              "volume": 1079183
+            },
+            {
+              "date": "2026-12-21",
+              "open": 68.3,
+              "high": 70.4,
+              "low": 68.3,
+              "close": 68.8,
+              "volume": 391599
+            },
+            {
+              "date": "2026-12-22",
+              "open": 69.3,
+              "high": 69.3,
+              "low": 67.5,
+              "close": 67.6,
+              "volume": 337072
+            },
+            {
+              "date": "2026-12-23",
+              "open": 69.0,
+              "high": 69.0,
+              "low": 66.8,
+              "close": 67.6,
+              "volume": 340513
+            },
+            {
+              "date": "2026-12-24",
+              "open": 68.5,
+              "high": 71.5,
+              "low": 67.2,
+              "close": 71.0,
+              "volume": 422308
+            },
+            {
+              "date": "2026-12-28",
+              "open": 70.3,
+              "high": 78.1,
+              "low": 70.3,
+              "close": 78.1,
+              "volume": 1441464
+            },
+            {
+              "date": "2026-12-29",
+              "open": 82.7,
+              "high": 85.9,
+              "low": 78.3,
+              "close": 85.9,
+              "volume": 2479980
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 78.1,
+            "prior_20_avg_volume_shares": 713970.35,
+            "latest_volume_shares": 2479980,
+            "volume_ratio": 3.47,
+            "price_breakout": true,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": true
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "6205",
@@ -27666,7 +28055,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 83,
-          "reason": "收盤突破前20日收盤高點 61.40；突破 4.40%｜未驗證成交量"
+          "reason": "收盤突破前20日收盤高點 61.40；突破 4.40%｜官方成交量 1.37 倍；未達量價同步突破條件",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 48.2,
+              "high": 50.4,
+              "low": 48.2,
+              "close": 50.0,
+              "volume": 302235
+            },
+            {
+              "date": "2026-12-01",
+              "open": 50.4,
+              "high": 53.8,
+              "low": 50.0,
+              "close": 53.4,
+              "volume": 382532
+            },
+            {
+              "date": "2026-12-02",
+              "open": 54.5,
+              "high": 55.4,
+              "low": 51.7,
+              "close": 51.9,
+              "volume": 298669
+            },
+            {
+              "date": "2026-12-03",
+              "open": 51.8,
+              "high": 54.5,
+              "low": 51.8,
+              "close": 54.4,
+              "volume": 220811
+            },
+            {
+              "date": "2026-12-04",
+              "open": 55.4,
+              "high": 59.8,
+              "low": 54.0,
+              "close": 56.7,
+              "volume": 1329105
+            },
+            {
+              "date": "2026-12-07",
+              "open": 56.0,
+              "high": 56.6,
+              "low": 51.1,
+              "close": 52.3,
+              "volume": 502647
+            },
+            {
+              "date": "2026-12-08",
+              "open": 51.6,
+              "high": 54.5,
+              "low": 51.6,
+              "close": 53.6,
+              "volume": 171016
+            },
+            {
+              "date": "2026-12-09",
+              "open": 53.2,
+              "high": 54.0,
+              "low": 52.0,
+              "close": 52.9,
+              "volume": 114309
+            },
+            {
+              "date": "2026-12-10",
+              "open": 54.7,
+              "high": 54.7,
+              "low": 53.1,
+              "close": 53.1,
+              "volume": 108807
+            },
+            {
+              "date": "2026-12-11",
+              "open": 50.5,
+              "high": 51.0,
+              "low": 48.8,
+              "close": 49.15,
+              "volume": 332050
+            },
+            {
+              "date": "2026-12-14",
+              "open": 50.4,
+              "high": 54.0,
+              "low": 48.8,
+              "close": 52.1,
+              "volume": 505647
+            },
+            {
+              "date": "2026-12-15",
+              "open": 52.1,
+              "high": 54.0,
+              "low": 50.3,
+              "close": 51.4,
+              "volume": 298975
+            },
+            {
+              "date": "2026-12-16",
+              "open": 50.5,
+              "high": 53.0,
+              "low": 47.95,
+              "close": 52.4,
+              "volume": 324101
+            },
+            {
+              "date": "2026-12-17",
+              "open": 53.6,
+              "high": 57.6,
+              "low": 53.6,
+              "close": 57.5,
+              "volume": 756412
+            },
+            {
+              "date": "2026-12-18",
+              "open": 57.4,
+              "high": 63.2,
+              "low": 57.3,
+              "close": 61.4,
+              "volume": 1348060
+            },
+            {
+              "date": "2026-12-21",
+              "open": 62.8,
+              "high": 67.4,
+              "low": 60.1,
+              "close": 61.0,
+              "volume": 1494195
+            },
+            {
+              "date": "2026-12-22",
+              "open": 61.9,
+              "high": 63.8,
+              "low": 59.7,
+              "close": 60.1,
+              "volume": 581570
+            },
+            {
+              "date": "2026-12-23",
+              "open": 60.9,
+              "high": 60.9,
+              "low": 56.7,
+              "close": 56.9,
+              "volume": 411373
+            },
+            {
+              "date": "2026-12-24",
+              "open": 58.7,
+              "high": 61.0,
+              "low": 56.9,
+              "close": 59.9,
+              "volume": 447372
+            },
+            {
+              "date": "2026-12-28",
+              "open": 60.0,
+              "high": 61.4,
+              "low": 57.2,
+              "close": 58.3,
+              "volume": 387596
+            },
+            {
+              "date": "2026-12-29",
+              "open": 59.6,
+              "high": 64.1,
+              "low": 59.3,
+              "close": 64.1,
+              "volume": 706180
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 67.4,
+            "prior_20_avg_volume_shares": 515874.1,
+            "latest_volume_shares": 706180,
+            "volume_ratio": 1.37,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "6733",
@@ -27872,7 +28443,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 83,
-          "reason": "收盤突破前20日收盤高點 33.35；突破 9.90%｜未驗證成交量"
+          "reason": "收盤突破前20日收盤高點 33.35；突破 9.90%｜官方成交量 1.08 倍；未達量價同步突破條件",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 23.95,
+              "high": 24.25,
+              "low": 23.35,
+              "close": 23.85,
+              "volume": 262647
+            },
+            {
+              "date": "2026-12-01",
+              "open": 23.85,
+              "high": 24.35,
+              "low": 23.25,
+              "close": 23.8,
+              "volume": 268697
+            },
+            {
+              "date": "2026-12-02",
+              "open": 24.0,
+              "high": 24.05,
+              "low": 22.85,
+              "close": 23.15,
+              "volume": 221439
+            },
+            {
+              "date": "2026-12-03",
+              "open": 23.15,
+              "high": 24.5,
+              "low": 23.0,
+              "close": 24.3,
+              "volume": 181319
+            },
+            {
+              "date": "2026-12-04",
+              "open": 24.15,
+              "high": 24.25,
+              "low": 23.45,
+              "close": 23.85,
+              "volume": 248956
+            },
+            {
+              "date": "2026-12-07",
+              "open": 24.1,
+              "high": 24.1,
+              "low": 22.95,
+              "close": 23.15,
+              "volume": 167784
+            },
+            {
+              "date": "2026-12-08",
+              "open": 23.2,
+              "high": 23.65,
+              "low": 22.95,
+              "close": 23.05,
+              "volume": 282682
+            },
+            {
+              "date": "2026-12-09",
+              "open": 23.1,
+              "high": 23.6,
+              "low": 22.65,
+              "close": 23.1,
+              "volume": 379662
+            },
+            {
+              "date": "2026-12-10",
+              "open": 23.45,
+              "high": 24.4,
+              "low": 23.15,
+              "close": 24.2,
+              "volume": 605454
+            },
+            {
+              "date": "2026-12-11",
+              "open": 23.4,
+              "high": 23.9,
+              "low": 22.8,
+              "close": 23.15,
+              "volume": 309820
+            },
+            {
+              "date": "2026-12-14",
+              "open": 23.05,
+              "high": 24.0,
+              "low": 23.05,
+              "close": 23.2,
+              "volume": 332666
+            },
+            {
+              "date": "2026-12-15",
+              "open": 23.6,
+              "high": 24.1,
+              "low": 22.8,
+              "close": 22.9,
+              "volume": 300973
+            },
+            {
+              "date": "2026-12-16",
+              "open": 22.85,
+              "high": 23.6,
+              "low": 21.55,
+              "close": 23.55,
+              "volume": 415008
+            },
+            {
+              "date": "2026-12-17",
+              "open": 23.0,
+              "high": 24.6,
+              "low": 23.0,
+              "close": 24.3,
+              "volume": 460417
+            },
+            {
+              "date": "2026-12-18",
+              "open": 24.3,
+              "high": 25.05,
+              "low": 23.9,
+              "close": 23.95,
+              "volume": 214285
+            },
+            {
+              "date": "2026-12-21",
+              "open": 24.0,
+              "high": 24.55,
+              "low": 23.75,
+              "close": 24.2,
+              "volume": 283298
+            },
+            {
+              "date": "2026-12-22",
+              "open": 24.2,
+              "high": 25.75,
+              "low": 24.15,
+              "close": 25.1,
+              "volume": 370100
+            },
+            {
+              "date": "2026-12-23",
+              "open": 25.95,
+              "high": 27.6,
+              "low": 25.85,
+              "close": 27.6,
+              "volume": 281828
+            },
+            {
+              "date": "2026-12-24",
+              "open": 30.35,
+              "high": 30.35,
+              "low": 30.35,
+              "close": 30.35,
+              "volume": 277954
+            },
+            {
+              "date": "2026-12-28",
+              "open": 33.35,
+              "high": 33.35,
+              "low": 33.35,
+              "close": 33.35,
+              "volume": 341923
+            },
+            {
+              "date": "2026-12-29",
+              "open": 36.65,
+              "high": 36.65,
+              "low": 36.65,
+              "close": 36.65,
+              "volume": 336335
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 33.35,
+            "prior_20_avg_volume_shares": 310345.6,
+            "latest_volume_shares": 336335,
+            "volume_ratio": 1.08,
+            "price_breakout": true,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "6902",
@@ -27975,7 +28728,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 83,
-          "reason": "收盤突破前20日收盤高點 146.50；突破 9.90%｜未驗證成交量"
+          "reason": "收盤突破前20日收盤高點 146.50；突破 9.90%｜官方成交量 5.01 倍；量價同步突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 115.5,
+              "high": 125.0,
+              "low": 115.0,
+              "close": 125.0,
+              "volume": 1203242
+            },
+            {
+              "date": "2026-12-01",
+              "open": 125.5,
+              "high": 131.5,
+              "low": 125.0,
+              "close": 128.0,
+              "volume": 1300449
+            },
+            {
+              "date": "2026-12-02",
+              "open": 128.0,
+              "high": 132.0,
+              "low": 121.0,
+              "close": 128.5,
+              "volume": 750932
+            },
+            {
+              "date": "2026-12-03",
+              "open": 127.5,
+              "high": 137.5,
+              "low": 126.5,
+              "close": 132.0,
+              "volume": 699314
+            },
+            {
+              "date": "2026-12-04",
+              "open": 134.5,
+              "high": 139.5,
+              "low": 128.0,
+              "close": 130.5,
+              "volume": 1359018
+            },
+            {
+              "date": "2026-12-07",
+              "open": 128.0,
+              "high": 128.0,
+              "low": 118.5,
+              "close": 122.5,
+              "volume": 543070
+            },
+            {
+              "date": "2026-12-08",
+              "open": 122.5,
+              "high": 123.5,
+              "low": 118.5,
+              "close": 122.0,
+              "volume": 259318
+            },
+            {
+              "date": "2026-12-09",
+              "open": 119.0,
+              "high": 129.0,
+              "low": 117.5,
+              "close": 127.0,
+              "volume": 433024
+            },
+            {
+              "date": "2026-12-10",
+              "open": 128.0,
+              "high": 130.5,
+              "low": 124.5,
+              "close": 128.0,
+              "volume": 288105
+            },
+            {
+              "date": "2026-12-11",
+              "open": 127.0,
+              "high": 127.0,
+              "low": 118.5,
+              "close": 120.0,
+              "volume": 349712
+            },
+            {
+              "date": "2026-12-14",
+              "open": 119.0,
+              "high": 122.5,
+              "low": 113.0,
+              "close": 121.5,
+              "volume": 429663
+            },
+            {
+              "date": "2026-12-15",
+              "open": 121.0,
+              "high": 123.5,
+              "low": 116.5,
+              "close": 117.0,
+              "volume": 319262
+            },
+            {
+              "date": "2026-12-16",
+              "open": 117.0,
+              "high": 118.0,
+              "low": 107.0,
+              "close": 118.0,
+              "volume": 430774
+            },
+            {
+              "date": "2026-12-17",
+              "open": 119.0,
+              "high": 123.5,
+              "low": 119.0,
+              "close": 123.0,
+              "volume": 235434
+            },
+            {
+              "date": "2026-12-18",
+              "open": 124.0,
+              "high": 126.0,
+              "low": 120.5,
+              "close": 122.5,
+              "volume": 289300
+            },
+            {
+              "date": "2026-12-21",
+              "open": 123.0,
+              "high": 132.0,
+              "low": 122.5,
+              "close": 128.5,
+              "volume": 528817
+            },
+            {
+              "date": "2026-12-22",
+              "open": 132.5,
+              "high": 141.0,
+              "low": 132.0,
+              "close": 141.0,
+              "volume": 1270151
+            },
+            {
+              "date": "2026-12-23",
+              "open": 141.0,
+              "high": 151.0,
+              "low": 133.5,
+              "close": 136.0,
+              "volume": 2341880
+            },
+            {
+              "date": "2026-12-24",
+              "open": 136.5,
+              "high": 141.5,
+              "low": 130.5,
+              "close": 133.5,
+              "volume": 948827
+            },
+            {
+              "date": "2026-12-28",
+              "open": 140.0,
+              "high": 146.5,
+              "low": 139.0,
+              "close": 146.5,
+              "volume": 1375772
+            },
+            {
+              "date": "2026-12-29",
+              "open": 151.0,
+              "high": 161.0,
+              "low": 149.0,
+              "close": 161.0,
+              "volume": 3849708
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 151.0,
+            "prior_20_avg_volume_shares": 767803.2,
+            "latest_volume_shares": 3849708,
+            "volume_ratio": 5.01,
+            "price_breakout": true,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": true
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "8937",
@@ -28181,7 +29116,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 83,
-          "reason": "收盤突破前20日收盤高點 87.40；突破 6.86%｜未驗證成交量"
+          "reason": "收盤突破前20日收盤高點 87.40；突破 6.86%｜官方成交量 0.43 倍；未達量價同步突破條件",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 62.8,
+              "high": 64.2,
+              "low": 60.6,
+              "close": 60.6,
+              "volume": 395228
+            },
+            {
+              "date": "2026-12-01",
+              "open": 58.0,
+              "high": 66.6,
+              "low": 58.0,
+              "close": 66.6,
+              "volume": 1522852
+            },
+            {
+              "date": "2026-12-02",
+              "open": 70.5,
+              "high": 73.2,
+              "low": 69.0,
+              "close": 73.2,
+              "volume": 423697
+            },
+            {
+              "date": "2026-12-03",
+              "open": 73.0,
+              "high": 80.2,
+              "low": 71.6,
+              "close": 79.9,
+              "volume": 381453
+            },
+            {
+              "date": "2026-12-04",
+              "open": 78.4,
+              "high": 81.0,
+              "low": 73.2,
+              "close": 78.0,
+              "volume": 656107
+            },
+            {
+              "date": "2026-12-07",
+              "open": 76.2,
+              "high": 79.9,
+              "low": 73.3,
+              "close": 76.3,
+              "volume": 366624
+            },
+            {
+              "date": "2026-12-08",
+              "open": 76.3,
+              "high": 77.2,
+              "low": 73.1,
+              "close": 77.2,
+              "volume": 204920
+            },
+            {
+              "date": "2026-12-09",
+              "open": 77.0,
+              "high": 81.5,
+              "low": 76.3,
+              "close": 80.9,
+              "volume": 142764
+            },
+            {
+              "date": "2026-12-10",
+              "open": 80.8,
+              "high": 83.8,
+              "low": 78.3,
+              "close": 83.6,
+              "volume": 372633
+            },
+            {
+              "date": "2026-12-11",
+              "open": 80.1,
+              "high": 87.9,
+              "low": 80.1,
+              "close": 87.4,
+              "volume": 334231
+            },
+            {
+              "date": "2026-12-14",
+              "open": 87.6,
+              "high": 92.0,
+              "low": 84.4,
+              "close": 85.9,
+              "volume": 314289
+            },
+            {
+              "date": "2026-12-15",
+              "open": 85.0,
+              "high": 86.8,
+              "low": 81.5,
+              "close": 84.9,
+              "volume": 233172
+            },
+            {
+              "date": "2026-12-16",
+              "open": 82.5,
+              "high": 82.5,
+              "low": 77.9,
+              "close": 80.1,
+              "volume": 462248
+            },
+            {
+              "date": "2026-12-17",
+              "open": 80.3,
+              "high": 81.9,
+              "low": 79.0,
+              "close": 79.4,
+              "volume": 150181
+            },
+            {
+              "date": "2026-12-18",
+              "open": 81.6,
+              "high": 82.0,
+              "low": 79.0,
+              "close": 81.9,
+              "volume": 128620
+            },
+            {
+              "date": "2026-12-21",
+              "open": 81.9,
+              "high": 82.7,
+              "low": 80.7,
+              "close": 81.8,
+              "volume": 79779
+            },
+            {
+              "date": "2026-12-22",
+              "open": 81.1,
+              "high": 85.0,
+              "low": 81.0,
+              "close": 83.1,
+              "volume": 99025
+            },
+            {
+              "date": "2026-12-23",
+              "open": 83.1,
+              "high": 83.7,
+              "low": 81.0,
+              "close": 81.6,
+              "volume": 96300
+            },
+            {
+              "date": "2026-12-24",
+              "open": 83.9,
+              "high": 86.2,
+              "low": 82.5,
+              "close": 85.0,
+              "volume": 154226
+            },
+            {
+              "date": "2026-12-28",
+              "open": 84.9,
+              "high": 86.0,
+              "low": 80.4,
+              "close": 85.0,
+              "volume": 161730
+            },
+            {
+              "date": "2026-12-29",
+              "open": 82.6,
+              "high": 93.4,
+              "low": 82.6,
+              "close": 93.4,
+              "volume": 142428
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 92.0,
+            "prior_20_avg_volume_shares": 334003.95,
+            "latest_volume_shares": 142428,
+            "volume_ratio": 0.43,
+            "price_breakout": true,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "8071",
@@ -28698,7 +29815,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 671.00 > 前20日布林上軌 643.46｜使用收盤價、非盤中突破"
+          "reason": "收盤 671.00 > 前20日布林上軌 643.46｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 508.0,
+              "high": 532.0,
+              "low": 503.0,
+              "close": 532.0,
+              "volume": 2469355
+            },
+            {
+              "date": "2026-12-01",
+              "open": 549.0,
+              "high": 569.0,
+              "low": 547.0,
+              "close": 557.0,
+              "volume": 2646040
+            },
+            {
+              "date": "2026-12-02",
+              "open": 583.0,
+              "high": 583.0,
+              "low": 521.0,
+              "close": 525.0,
+              "volume": 2245959
+            },
+            {
+              "date": "2026-12-03",
+              "open": 528.0,
+              "high": 568.0,
+              "low": 523.0,
+              "close": 560.0,
+              "volume": 1914365
+            },
+            {
+              "date": "2026-12-04",
+              "open": 560.0,
+              "high": 571.0,
+              "low": 544.0,
+              "close": 550.0,
+              "volume": 1745861
+            },
+            {
+              "date": "2026-12-07",
+              "open": 540.0,
+              "high": 540.0,
+              "low": 509.0,
+              "close": 512.0,
+              "volume": 1045365
+            },
+            {
+              "date": "2026-12-08",
+              "open": 512.0,
+              "high": 520.0,
+              "low": 507.0,
+              "close": 509.0,
+              "volume": 1025430
+            },
+            {
+              "date": "2026-12-09",
+              "open": 505.0,
+              "high": 513.0,
+              "low": 491.0,
+              "close": 492.5,
+              "volume": 799692
+            },
+            {
+              "date": "2026-12-10",
+              "open": 507.0,
+              "high": 511.0,
+              "low": 493.0,
+              "close": 494.5,
+              "volume": 659840
+            },
+            {
+              "date": "2026-12-11",
+              "open": 482.0,
+              "high": 493.0,
+              "low": 471.0,
+              "close": 483.0,
+              "volume": 1318219
+            },
+            {
+              "date": "2026-12-14",
+              "open": 488.0,
+              "high": 496.0,
+              "low": 472.0,
+              "close": 485.5,
+              "volume": 1039981
+            },
+            {
+              "date": "2026-12-15",
+              "open": 484.5,
+              "high": 505.0,
+              "low": 478.5,
+              "close": 483.0,
+              "volume": 1695839
+            },
+            {
+              "date": "2026-12-16",
+              "open": 478.0,
+              "high": 531.0,
+              "low": 474.5,
+              "close": 531.0,
+              "volume": 2428301
+            },
+            {
+              "date": "2026-12-17",
+              "open": 556.0,
+              "high": 584.0,
+              "low": 553.0,
+              "close": 584.0,
+              "volume": 2857674
+            },
+            {
+              "date": "2026-12-18",
+              "open": 598.0,
+              "high": 628.0,
+              "low": 591.0,
+              "close": 617.0,
+              "volume": 6074117
+            },
+            {
+              "date": "2026-12-21",
+              "open": 604.0,
+              "high": 627.0,
+              "low": 597.0,
+              "close": 619.0,
+              "volume": 2841431
+            },
+            {
+              "date": "2026-12-22",
+              "open": 623.0,
+              "high": 633.0,
+              "low": 601.0,
+              "close": 603.0,
+              "volume": 2086394
+            },
+            {
+              "date": "2026-12-23",
+              "open": 603.0,
+              "high": 618.0,
+              "low": 588.0,
+              "close": 590.0,
+              "volume": 2098815
+            },
+            {
+              "date": "2026-12-24",
+              "open": 614.0,
+              "high": 619.0,
+              "low": 588.0,
+              "close": 611.0,
+              "volume": 2063382
+            },
+            {
+              "date": "2026-12-28",
+              "open": 609.0,
+              "high": 616.0,
+              "low": 594.0,
+              "close": 610.0,
+              "volume": 979272
+            },
+            {
+              "date": "2026-12-29",
+              "open": 612.0,
+              "high": 671.0,
+              "low": 610.0,
+              "close": 671.0,
+              "volume": 4545032
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 633.0,
+            "prior_20_avg_volume_shares": 2001766.6,
+            "latest_volume_shares": 4545032,
+            "volume_ratio": 2.27,
+            "price_breakout": true,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": true
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "6205",
@@ -28801,7 +30100,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 64.10 > 前20日布林上軌 62.24｜使用收盤價、非盤中突破"
+          "reason": "收盤 64.10 > 前20日布林上軌 62.24｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 48.2,
+              "high": 50.4,
+              "low": 48.2,
+              "close": 50.0,
+              "volume": 302235
+            },
+            {
+              "date": "2026-12-01",
+              "open": 50.4,
+              "high": 53.8,
+              "low": 50.0,
+              "close": 53.4,
+              "volume": 382532
+            },
+            {
+              "date": "2026-12-02",
+              "open": 54.5,
+              "high": 55.4,
+              "low": 51.7,
+              "close": 51.9,
+              "volume": 298669
+            },
+            {
+              "date": "2026-12-03",
+              "open": 51.8,
+              "high": 54.5,
+              "low": 51.8,
+              "close": 54.4,
+              "volume": 220811
+            },
+            {
+              "date": "2026-12-04",
+              "open": 55.4,
+              "high": 59.8,
+              "low": 54.0,
+              "close": 56.7,
+              "volume": 1329105
+            },
+            {
+              "date": "2026-12-07",
+              "open": 56.0,
+              "high": 56.6,
+              "low": 51.1,
+              "close": 52.3,
+              "volume": 502647
+            },
+            {
+              "date": "2026-12-08",
+              "open": 51.6,
+              "high": 54.5,
+              "low": 51.6,
+              "close": 53.6,
+              "volume": 171016
+            },
+            {
+              "date": "2026-12-09",
+              "open": 53.2,
+              "high": 54.0,
+              "low": 52.0,
+              "close": 52.9,
+              "volume": 114309
+            },
+            {
+              "date": "2026-12-10",
+              "open": 54.7,
+              "high": 54.7,
+              "low": 53.1,
+              "close": 53.1,
+              "volume": 108807
+            },
+            {
+              "date": "2026-12-11",
+              "open": 50.5,
+              "high": 51.0,
+              "low": 48.8,
+              "close": 49.15,
+              "volume": 332050
+            },
+            {
+              "date": "2026-12-14",
+              "open": 50.4,
+              "high": 54.0,
+              "low": 48.8,
+              "close": 52.1,
+              "volume": 505647
+            },
+            {
+              "date": "2026-12-15",
+              "open": 52.1,
+              "high": 54.0,
+              "low": 50.3,
+              "close": 51.4,
+              "volume": 298975
+            },
+            {
+              "date": "2026-12-16",
+              "open": 50.5,
+              "high": 53.0,
+              "low": 47.95,
+              "close": 52.4,
+              "volume": 324101
+            },
+            {
+              "date": "2026-12-17",
+              "open": 53.6,
+              "high": 57.6,
+              "low": 53.6,
+              "close": 57.5,
+              "volume": 756412
+            },
+            {
+              "date": "2026-12-18",
+              "open": 57.4,
+              "high": 63.2,
+              "low": 57.3,
+              "close": 61.4,
+              "volume": 1348060
+            },
+            {
+              "date": "2026-12-21",
+              "open": 62.8,
+              "high": 67.4,
+              "low": 60.1,
+              "close": 61.0,
+              "volume": 1494195
+            },
+            {
+              "date": "2026-12-22",
+              "open": 61.9,
+              "high": 63.8,
+              "low": 59.7,
+              "close": 60.1,
+              "volume": 581570
+            },
+            {
+              "date": "2026-12-23",
+              "open": 60.9,
+              "high": 60.9,
+              "low": 56.7,
+              "close": 56.9,
+              "volume": 411373
+            },
+            {
+              "date": "2026-12-24",
+              "open": 58.7,
+              "high": 61.0,
+              "low": 56.9,
+              "close": 59.9,
+              "volume": 447372
+            },
+            {
+              "date": "2026-12-28",
+              "open": 60.0,
+              "high": 61.4,
+              "low": 57.2,
+              "close": 58.3,
+              "volume": 387596
+            },
+            {
+              "date": "2026-12-29",
+              "open": 59.6,
+              "high": 64.1,
+              "low": 59.3,
+              "close": 64.1,
+              "volume": 706180
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 67.4,
+            "prior_20_avg_volume_shares": 515874.1,
+            "latest_volume_shares": 706180,
+            "volume_ratio": 1.37,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "7823",
@@ -28904,7 +30385,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 149.50 > 前20日布林上軌 140.64｜使用收盤價、非盤中突破"
+          "reason": "收盤 149.50 > 前20日布林上軌 140.64｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 60.1,
+              "high": 64.4,
+              "low": 60.1,
+              "close": 64.2,
+              "volume": 58356
+            },
+            {
+              "date": "2026-12-01",
+              "open": 65.3,
+              "high": 69.5,
+              "low": 65.3,
+              "close": 68.5,
+              "volume": 59931
+            },
+            {
+              "date": "2026-12-02",
+              "open": 68.8,
+              "high": 68.8,
+              "low": 65.1,
+              "close": 66.9,
+              "volume": 43679
+            },
+            {
+              "date": "2026-12-03",
+              "open": 69.9,
+              "high": 73.5,
+              "low": 67.2,
+              "close": 73.5,
+              "volume": 96050
+            },
+            {
+              "date": "2026-12-04",
+              "open": 80.8,
+              "high": 80.8,
+              "low": 78.0,
+              "close": 80.8,
+              "volume": 912333
+            },
+            {
+              "date": "2026-12-07",
+              "open": 82.9,
+              "high": 85.6,
+              "low": 74.3,
+              "close": 75.0,
+              "volume": 794566
+            },
+            {
+              "date": "2026-12-08",
+              "open": 74.8,
+              "high": 74.8,
+              "low": 69.0,
+              "close": 69.7,
+              "volume": 287034
+            },
+            {
+              "date": "2026-12-09",
+              "open": 70.9,
+              "high": 76.6,
+              "low": 69.3,
+              "close": 72.5,
+              "volume": 536455
+            },
+            {
+              "date": "2026-12-10",
+              "open": 71.5,
+              "high": 79.7,
+              "low": 67.0,
+              "close": 79.7,
+              "volume": 422703
+            },
+            {
+              "date": "2026-12-11",
+              "open": 81.7,
+              "high": 86.0,
+              "low": 78.6,
+              "close": 82.2,
+              "volume": 788746
+            },
+            {
+              "date": "2026-12-14",
+              "open": 86.4,
+              "high": 90.4,
+              "low": 81.0,
+              "close": 90.4,
+              "volume": 914293
+            },
+            {
+              "date": "2026-12-15",
+              "open": 94.9,
+              "high": 98.8,
+              "low": 90.0,
+              "close": 96.1,
+              "volume": 1981502
+            },
+            {
+              "date": "2026-12-16",
+              "open": 98.0,
+              "high": 102.5,
+              "low": 88.0,
+              "close": 90.2,
+              "volume": 1927493
+            },
+            {
+              "date": "2026-12-17",
+              "open": 90.4,
+              "high": 99.0,
+              "low": 84.8,
+              "close": 93.1,
+              "volume": 1314317
+            },
+            {
+              "date": "2026-12-18",
+              "open": 94.6,
+              "high": 102.0,
+              "low": 94.3,
+              "close": 100.0,
+              "volume": 1689350
+            },
+            {
+              "date": "2026-12-21",
+              "open": 110.0,
+              "high": 110.0,
+              "low": 110.0,
+              "close": 110.0,
+              "volume": 241797
+            },
+            {
+              "date": "2026-12-22",
+              "open": 121.0,
+              "high": 121.0,
+              "low": 121.0,
+              "close": 121.0,
+              "volume": 99346
+            },
+            {
+              "date": "2026-12-23",
+              "open": 133.0,
+              "high": 133.0,
+              "low": 133.0,
+              "close": 133.0,
+              "volume": 327570
+            },
+            {
+              "date": "2026-12-24",
+              "open": 146.0,
+              "high": 146.0,
+              "low": 146.0,
+              "close": 146.0,
+              "volume": 378731
+            },
+            {
+              "date": "2026-12-28",
+              "open": 147.0,
+              "high": 152.0,
+              "low": 131.5,
+              "close": 136.0,
+              "volume": 3123710
+            },
+            {
+              "date": "2026-12-29",
+              "open": 148.0,
+              "high": 149.5,
+              "low": 136.5,
+              "close": 149.5,
+              "volume": 1707770
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 152.0,
+            "prior_20_avg_volume_shares": 799898.1,
+            "latest_volume_shares": 1707770,
+            "volume_ratio": 2.13,
+            "price_breakout": false,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "8478",
@@ -29007,7 +30670,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 129.00 > 前20日布林上軌 124.67｜使用收盤價、非盤中突破"
+          "reason": "收盤 129.00 > 前20日布林上軌 124.67｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 99.3,
+              "high": 102.5,
+              "low": 99.3,
+              "close": 101.5,
+              "volume": 94056
+            },
+            {
+              "date": "2026-12-01",
+              "open": 101.0,
+              "high": 102.5,
+              "low": 100.5,
+              "close": 102.0,
+              "volume": 82139
+            },
+            {
+              "date": "2026-12-02",
+              "open": 103.0,
+              "high": 103.0,
+              "low": 99.6,
+              "close": 101.0,
+              "volume": 72414
+            },
+            {
+              "date": "2026-12-03",
+              "open": 101.5,
+              "high": 102.5,
+              "low": 100.0,
+              "close": 102.0,
+              "volume": 80067
+            },
+            {
+              "date": "2026-12-04",
+              "open": 103.0,
+              "high": 103.0,
+              "low": 100.5,
+              "close": 101.0,
+              "volume": 34427
+            },
+            {
+              "date": "2026-12-07",
+              "open": 100.0,
+              "high": 100.5,
+              "low": 96.4,
+              "close": 97.4,
+              "volume": 76325
+            },
+            {
+              "date": "2026-12-08",
+              "open": 96.2,
+              "high": 99.6,
+              "low": 96.2,
+              "close": 99.4,
+              "volume": 20593
+            },
+            {
+              "date": "2026-12-09",
+              "open": 98.2,
+              "high": 101.0,
+              "low": 98.2,
+              "close": 101.0,
+              "volume": 16343
+            },
+            {
+              "date": "2026-12-10",
+              "open": 101.5,
+              "high": 102.0,
+              "low": 101.0,
+              "close": 102.0,
+              "volume": 37821
+            },
+            {
+              "date": "2026-12-11",
+              "open": 102.0,
+              "high": 112.0,
+              "low": 102.0,
+              "close": 112.0,
+              "volume": 332674
+            },
+            {
+              "date": "2026-12-14",
+              "open": 115.0,
+              "high": 120.0,
+              "low": 111.0,
+              "close": 118.0,
+              "volume": 919385
+            },
+            {
+              "date": "2026-12-15",
+              "open": 115.0,
+              "high": 116.0,
+              "low": 111.0,
+              "close": 111.0,
+              "volume": 262495
+            },
+            {
+              "date": "2026-12-16",
+              "open": 112.5,
+              "high": 112.5,
+              "low": 105.5,
+              "close": 106.5,
+              "volume": 185805
+            },
+            {
+              "date": "2026-12-17",
+              "open": 107.0,
+              "high": 112.0,
+              "low": 107.0,
+              "close": 108.5,
+              "volume": 153901
+            },
+            {
+              "date": "2026-12-18",
+              "open": 109.5,
+              "high": 116.5,
+              "low": 109.0,
+              "close": 115.5,
+              "volume": 228398
+            },
+            {
+              "date": "2026-12-21",
+              "open": 118.5,
+              "high": 120.0,
+              "low": 115.5,
+              "close": 116.5,
+              "volume": 287854
+            },
+            {
+              "date": "2026-12-22",
+              "open": 115.5,
+              "high": 117.0,
+              "low": 114.5,
+              "close": 114.5,
+              "volume": 88192
+            },
+            {
+              "date": "2026-12-23",
+              "open": 114.0,
+              "high": 125.5,
+              "low": 113.5,
+              "close": 125.5,
+              "volume": 356592
+            },
+            {
+              "date": "2026-12-24",
+              "open": 123.0,
+              "high": 131.0,
+              "low": 119.0,
+              "close": 119.0,
+              "volume": 656752
+            },
+            {
+              "date": "2026-12-28",
+              "open": 120.0,
+              "high": 121.0,
+              "low": 116.0,
+              "close": 117.5,
+              "volume": 110029
+            },
+            {
+              "date": "2026-12-29",
+              "open": 127.5,
+              "high": 129.0,
+              "low": 127.0,
+              "close": 129.0,
+              "volume": 113725
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 131.0,
+            "prior_20_avg_volume_shares": 204813.1,
+            "latest_volume_shares": 113725,
+            "volume_ratio": 0.56,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "3014",
@@ -29110,7 +30955,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 135.00 > 前20日布林上軌 130.71｜使用收盤價、非盤中突破"
+          "reason": "收盤 135.00 > 前20日布林上軌 130.71｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 125.0,
+              "high": 128.0,
+              "low": 123.0,
+              "close": 126.0,
+              "volume": 1108987
+            },
+            {
+              "date": "2026-12-01",
+              "open": 126.5,
+              "high": 131.5,
+              "low": 126.5,
+              "close": 129.0,
+              "volume": 2774624
+            },
+            {
+              "date": "2026-12-02",
+              "open": 130.0,
+              "high": 131.0,
+              "low": 125.5,
+              "close": 125.5,
+              "volume": 1044844
+            },
+            {
+              "date": "2026-12-03",
+              "open": 126.0,
+              "high": 129.0,
+              "low": 125.5,
+              "close": 129.0,
+              "volume": 763265
+            },
+            {
+              "date": "2026-12-04",
+              "open": 130.0,
+              "high": 131.5,
+              "low": 127.0,
+              "close": 127.0,
+              "volume": 1350745
+            },
+            {
+              "date": "2026-12-07",
+              "open": 125.0,
+              "high": 125.0,
+              "low": 121.5,
+              "close": 123.5,
+              "volume": 486956
+            },
+            {
+              "date": "2026-12-08",
+              "open": 123.0,
+              "high": 127.0,
+              "low": 122.5,
+              "close": 125.5,
+              "volume": 506834
+            },
+            {
+              "date": "2026-12-09",
+              "open": 124.0,
+              "high": 125.0,
+              "low": 119.5,
+              "close": 120.0,
+              "volume": 960337
+            },
+            {
+              "date": "2026-12-10",
+              "open": 121.0,
+              "high": 122.5,
+              "low": 120.0,
+              "close": 120.0,
+              "volume": 428969
+            },
+            {
+              "date": "2026-12-11",
+              "open": 118.0,
+              "high": 118.5,
+              "low": 116.5,
+              "close": 117.5,
+              "volume": 516933
+            },
+            {
+              "date": "2026-12-14",
+              "open": 118.5,
+              "high": 120.0,
+              "low": 116.5,
+              "close": 117.5,
+              "volume": 386495
+            },
+            {
+              "date": "2026-12-15",
+              "open": 116.5,
+              "high": 117.0,
+              "low": 113.5,
+              "close": 113.5,
+              "volume": 442272
+            },
+            {
+              "date": "2026-12-16",
+              "open": 113.0,
+              "high": 116.5,
+              "low": 110.5,
+              "close": 115.0,
+              "volume": 573546
+            },
+            {
+              "date": "2026-12-17",
+              "open": 116.5,
+              "high": 118.0,
+              "low": 116.5,
+              "close": 117.0,
+              "volume": 366091
+            },
+            {
+              "date": "2026-12-18",
+              "open": 118.5,
+              "high": 120.0,
+              "low": 117.0,
+              "close": 117.5,
+              "volume": 546781
+            },
+            {
+              "date": "2026-12-21",
+              "open": 119.0,
+              "high": 125.0,
+              "low": 118.5,
+              "close": 122.5,
+              "volume": 885693
+            },
+            {
+              "date": "2026-12-22",
+              "open": 124.0,
+              "high": 124.0,
+              "low": 121.5,
+              "close": 123.0,
+              "volume": 601639
+            },
+            {
+              "date": "2026-12-23",
+              "open": 123.0,
+              "high": 123.5,
+              "low": 121.0,
+              "close": 123.0,
+              "volume": 443744
+            },
+            {
+              "date": "2026-12-24",
+              "open": 123.0,
+              "high": 125.0,
+              "low": 122.5,
+              "close": 123.5,
+              "volume": 421923
+            },
+            {
+              "date": "2026-12-28",
+              "open": 123.0,
+              "high": 124.5,
+              "low": 122.0,
+              "close": 123.0,
+              "volume": 407919
+            },
+            {
+              "date": "2026-12-29",
+              "open": 135.0,
+              "high": 135.0,
+              "low": 135.0,
+              "close": 135.0,
+              "volume": 1323475
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 131.5,
+            "prior_20_avg_volume_shares": 750929.85,
+            "latest_volume_shares": 1323475,
+            "volume_ratio": 1.76,
+            "price_breakout": true,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": true
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "4178",
@@ -29213,7 +31240,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 16.75 > 前20日布林上軌 15.93｜使用收盤價、非盤中突破"
+          "reason": "收盤 16.75 > 前20日布林上軌 15.93｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 12.85,
+              "high": 13.4,
+              "low": 12.55,
+              "close": 13.2,
+              "volume": 38048
+            },
+            {
+              "date": "2026-12-01",
+              "open": 13.3,
+              "high": 13.7,
+              "low": 13.05,
+              "close": 13.05,
+              "volume": 64000
+            },
+            {
+              "date": "2026-12-02",
+              "open": 13.05,
+              "high": 13.05,
+              "low": 12.25,
+              "close": 12.3,
+              "volume": 177334
+            },
+            {
+              "date": "2026-12-03",
+              "open": 12.5,
+              "high": 12.7,
+              "low": 12.45,
+              "close": 12.5,
+              "volume": 65165
+            },
+            {
+              "date": "2026-12-04",
+              "open": 12.7,
+              "high": 12.7,
+              "low": 12.5,
+              "close": 12.65,
+              "volume": 35000
+            },
+            {
+              "date": "2026-12-07",
+              "open": 12.6,
+              "high": 12.65,
+              "low": 12.35,
+              "close": 12.4,
+              "volume": 61001
+            },
+            {
+              "date": "2026-12-08",
+              "open": 12.7,
+              "high": 12.75,
+              "low": 12.35,
+              "close": 12.35,
+              "volume": 65286
+            },
+            {
+              "date": "2026-12-09",
+              "open": 12.35,
+              "high": 12.35,
+              "low": 11.8,
+              "close": 12.2,
+              "volume": 271534
+            },
+            {
+              "date": "2026-12-10",
+              "open": 12.45,
+              "high": 12.6,
+              "low": 12.1,
+              "close": 12.55,
+              "volume": 193605
+            },
+            {
+              "date": "2026-12-11",
+              "open": 12.6,
+              "high": 13.8,
+              "low": 12.6,
+              "close": 13.5,
+              "volume": 386343
+            },
+            {
+              "date": "2026-12-14",
+              "open": 13.4,
+              "high": 13.9,
+              "low": 13.0,
+              "close": 13.1,
+              "volume": 196102
+            },
+            {
+              "date": "2026-12-15",
+              "open": 13.1,
+              "high": 14.35,
+              "low": 13.0,
+              "close": 13.75,
+              "volume": 203130
+            },
+            {
+              "date": "2026-12-16",
+              "open": 13.3,
+              "high": 13.9,
+              "low": 12.8,
+              "close": 13.8,
+              "volume": 180302
+            },
+            {
+              "date": "2026-12-17",
+              "open": 13.9,
+              "high": 13.95,
+              "low": 13.55,
+              "close": 13.95,
+              "volume": 143592
+            },
+            {
+              "date": "2026-12-18",
+              "open": 14.0,
+              "high": 14.35,
+              "low": 13.45,
+              "close": 13.65,
+              "volume": 108587
+            },
+            {
+              "date": "2026-12-21",
+              "open": 13.95,
+              "high": 15.0,
+              "low": 13.95,
+              "close": 14.7,
+              "volume": 413649
+            },
+            {
+              "date": "2026-12-22",
+              "open": 14.5,
+              "high": 14.65,
+              "low": 14.25,
+              "close": 14.5,
+              "volume": 179495
+            },
+            {
+              "date": "2026-12-23",
+              "open": 14.5,
+              "high": 15.35,
+              "low": 14.5,
+              "close": 15.35,
+              "volume": 221701
+            },
+            {
+              "date": "2026-12-24",
+              "open": 16.85,
+              "high": 16.85,
+              "low": 15.05,
+              "close": 16.6,
+              "volume": 1190433
+            },
+            {
+              "date": "2026-12-28",
+              "open": 16.6,
+              "high": 16.6,
+              "low": 15.25,
+              "close": 15.3,
+              "volume": 376928
+            },
+            {
+              "date": "2026-12-29",
+              "open": 15.1,
+              "high": 16.8,
+              "low": 14.95,
+              "close": 16.75,
+              "volume": 974230
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 16.85,
+            "prior_20_avg_volume_shares": 228561.75,
+            "latest_volume_shares": 974230,
+            "volume_ratio": 4.26,
+            "price_breakout": false,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "5489",
@@ -29625,7 +31834,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 62,
-          "reason": "收盤 31.10 > 前20日布林上軌 29.42｜使用收盤價、非盤中突破"
+          "reason": "收盤 31.10 > 前20日布林上軌 29.42｜使用收盤價、非盤中突破",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 27.95,
+              "high": 28.2,
+              "low": 27.6,
+              "close": 27.9,
+              "volume": 8853165
+            },
+            {
+              "date": "2026-12-01",
+              "open": 27.7,
+              "high": 28.05,
+              "low": 27.65,
+              "close": 27.85,
+              "volume": 7907195
+            },
+            {
+              "date": "2026-12-02",
+              "open": 28.05,
+              "high": 28.1,
+              "low": 27.6,
+              "close": 27.75,
+              "volume": 10071071
+            },
+            {
+              "date": "2026-12-03",
+              "open": 27.95,
+              "high": 29.15,
+              "low": 27.95,
+              "close": 29.05,
+              "volume": 17227125
+            },
+            {
+              "date": "2026-12-04",
+              "open": 29.0,
+              "high": 29.25,
+              "low": 28.25,
+              "close": 28.3,
+              "volume": 8689213
+            },
+            {
+              "date": "2026-12-07",
+              "open": 28.15,
+              "high": 28.15,
+              "low": 27.05,
+              "close": 27.8,
+              "volume": 10230458
+            },
+            {
+              "date": "2026-12-08",
+              "open": 27.65,
+              "high": 28.15,
+              "low": 27.5,
+              "close": 28.15,
+              "volume": 4698790
+            },
+            {
+              "date": "2026-12-09",
+              "open": 28.1,
+              "high": 28.4,
+              "low": 28.0,
+              "close": 28.0,
+              "volume": 4300385
+            },
+            {
+              "date": "2026-12-10",
+              "open": 28.35,
+              "high": 28.45,
+              "low": 28.0,
+              "close": 28.25,
+              "volume": 4276031
+            },
+            {
+              "date": "2026-12-11",
+              "open": 27.5,
+              "high": 28.0,
+              "low": 27.35,
+              "close": 27.45,
+              "volume": 10438373
+            },
+            {
+              "date": "2026-12-14",
+              "open": 27.8,
+              "high": 27.95,
+              "low": 27.25,
+              "close": 27.25,
+              "volume": 7960668
+            },
+            {
+              "date": "2026-12-15",
+              "open": 27.2,
+              "high": 27.35,
+              "low": 26.7,
+              "close": 26.7,
+              "volume": 7611548
+            },
+            {
+              "date": "2026-12-16",
+              "open": 26.55,
+              "high": 28.3,
+              "low": 26.2,
+              "close": 28.3,
+              "volume": 17474634
+            },
+            {
+              "date": "2026-12-17",
+              "open": 28.3,
+              "high": 28.55,
+              "low": 28.1,
+              "close": 28.15,
+              "volume": 6659421
+            },
+            {
+              "date": "2026-12-18",
+              "open": 28.35,
+              "high": 28.8,
+              "low": 28.2,
+              "close": 28.25,
+              "volume": 11322268
+            },
+            {
+              "date": "2026-12-21",
+              "open": 28.4,
+              "high": 29.05,
+              "low": 28.25,
+              "close": 29.0,
+              "volume": 8573351
+            },
+            {
+              "date": "2026-12-22",
+              "open": 28.7,
+              "high": 29.2,
+              "low": 28.65,
+              "close": 28.85,
+              "volume": 6258091
+            },
+            {
+              "date": "2026-12-23",
+              "open": 28.7,
+              "high": 29.05,
+              "low": 28.5,
+              "close": 28.7,
+              "volume": 8398788
+            },
+            {
+              "date": "2026-12-24",
+              "open": 28.75,
+              "high": 29.0,
+              "low": 28.55,
+              "close": 28.75,
+              "volume": 6699143
+            },
+            {
+              "date": "2026-12-28",
+              "open": 28.7,
+              "high": 29.5,
+              "low": 28.65,
+              "close": 29.2,
+              "volume": 10897650
+            },
+            {
+              "date": "2026-12-29",
+              "open": 29.5,
+              "high": 31.35,
+              "low": 29.45,
+              "close": 31.1,
+              "volume": 38454758
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 29.5,
+            "prior_20_avg_volume_shares": 8927368.4,
+            "latest_volume_shares": 38454758,
+            "volume_ratio": 4.31,
+            "price_breakout": true,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": true
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         }
       ],
       "vcp": [
@@ -29730,7 +32121,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 80,
-          "reason": "5日波幅 7.6% < 前期 8.7% < 更早 30.3%｜僅價格近似，缺量能確認"
+          "reason": "5日波幅 7.6% < 前期 8.7% < 更早 30.3%｜僅價格近似，缺量能確認",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 33.95,
+              "high": 33.95,
+              "low": 33.95,
+              "close": 33.95,
+              "volume": 223870
+            },
+            {
+              "date": "2026-12-01",
+              "open": 31.0,
+              "high": 34.7,
+              "low": 30.6,
+              "close": 33.55,
+              "volume": 355745
+            },
+            {
+              "date": "2026-12-02",
+              "open": 31.0,
+              "high": 34.65,
+              "low": 30.35,
+              "close": 32.65,
+              "volume": 292881
+            },
+            {
+              "date": "2026-12-03",
+              "open": 33.2,
+              "high": 35.5,
+              "low": 32.6,
+              "close": 35.45,
+              "volume": 208499
+            },
+            {
+              "date": "2026-12-04",
+              "open": 32.2,
+              "high": 35.1,
+              "low": 32.1,
+              "close": 32.9,
+              "volume": 53735
+            },
+            {
+              "date": "2026-12-07",
+              "open": 32.0,
+              "high": 36.15,
+              "low": 32.0,
+              "close": 36.15,
+              "volume": 232886
+            },
+            {
+              "date": "2026-12-08",
+              "open": 32.7,
+              "high": 35.7,
+              "low": 32.55,
+              "close": 34.25,
+              "volume": 152632
+            },
+            {
+              "date": "2026-12-09",
+              "open": 34.25,
+              "high": 34.25,
+              "low": 30.85,
+              "close": 31.2,
+              "volume": 213521
+            },
+            {
+              "date": "2026-12-10",
+              "open": 29.95,
+              "high": 30.55,
+              "low": 28.55,
+              "close": 29.15,
+              "volume": 134233
+            },
+            {
+              "date": "2026-12-11",
+              "open": 29.15,
+              "high": 30.45,
+              "low": 26.4,
+              "close": 26.6,
+              "volume": 523199
+            },
+            {
+              "date": "2026-12-14",
+              "open": 26.0,
+              "high": 28.85,
+              "low": 26.0,
+              "close": 28.8,
+              "volume": 262067
+            },
+            {
+              "date": "2026-12-15",
+              "open": 28.65,
+              "high": 29.65,
+              "low": 26.2,
+              "close": 26.8,
+              "volume": 258371
+            },
+            {
+              "date": "2026-12-16",
+              "open": 26.5,
+              "high": 27.15,
+              "low": 26.05,
+              "close": 27.15,
+              "volume": 103319
+            },
+            {
+              "date": "2026-12-17",
+              "open": 26.15,
+              "high": 27.35,
+              "low": 26.15,
+              "close": 26.4,
+              "volume": 130513
+            },
+            {
+              "date": "2026-12-18",
+              "open": 27.2,
+              "high": 28.4,
+              "low": 26.9,
+              "close": 28.2,
+              "volume": 143040
+            },
+            {
+              "date": "2026-12-21",
+              "open": 26.8,
+              "high": 30.55,
+              "low": 26.8,
+              "close": 30.5,
+              "volume": 301235
+            },
+            {
+              "date": "2026-12-22",
+              "open": 31.3,
+              "high": 31.3,
+              "low": 28.95,
+              "close": 29.3,
+              "volume": 97613
+            },
+            {
+              "date": "2026-12-23",
+              "open": 29.5,
+              "high": 31.05,
+              "low": 28.95,
+              "close": 28.95,
+              "volume": 177580
+            },
+            {
+              "date": "2026-12-24",
+              "open": 28.95,
+              "high": 29.0,
+              "low": 28.2,
+              "close": 28.4,
+              "volume": 34357
+            },
+            {
+              "date": "2026-12-28",
+              "open": 27.6,
+              "high": 29.25,
+              "low": 27.6,
+              "close": 28.3,
+              "volume": 87187
+            },
+            {
+              "date": "2026-12-29",
+              "open": 29.1,
+              "high": 30.95,
+              "low": 29.1,
+              "close": 30.9,
+              "volume": 128160
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 36.15,
+            "prior_20_avg_volume_shares": 199324.15,
+            "latest_volume_shares": 128160,
+            "volume_ratio": 0.64,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "5213",
@@ -30657,7 +33230,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 70,
-          "reason": "5日波幅 4.1% < 前期 7.9% < 更早 13.7%｜僅價格近似，缺量能確認"
+          "reason": "5日波幅 4.1% < 前期 7.9% < 更早 13.7%｜僅價格近似，缺量能確認",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 62.8,
+              "high": 64.2,
+              "low": 60.6,
+              "close": 60.6,
+              "volume": 395228
+            },
+            {
+              "date": "2026-12-01",
+              "open": 58.0,
+              "high": 66.6,
+              "low": 58.0,
+              "close": 66.6,
+              "volume": 1522852
+            },
+            {
+              "date": "2026-12-02",
+              "open": 70.5,
+              "high": 73.2,
+              "low": 69.0,
+              "close": 73.2,
+              "volume": 423697
+            },
+            {
+              "date": "2026-12-03",
+              "open": 73.0,
+              "high": 80.2,
+              "low": 71.6,
+              "close": 79.9,
+              "volume": 381453
+            },
+            {
+              "date": "2026-12-04",
+              "open": 78.4,
+              "high": 81.0,
+              "low": 73.2,
+              "close": 78.0,
+              "volume": 656107
+            },
+            {
+              "date": "2026-12-07",
+              "open": 76.2,
+              "high": 79.9,
+              "low": 73.3,
+              "close": 76.3,
+              "volume": 366624
+            },
+            {
+              "date": "2026-12-08",
+              "open": 76.3,
+              "high": 77.2,
+              "low": 73.1,
+              "close": 77.2,
+              "volume": 204920
+            },
+            {
+              "date": "2026-12-09",
+              "open": 77.0,
+              "high": 81.5,
+              "low": 76.3,
+              "close": 80.9,
+              "volume": 142764
+            },
+            {
+              "date": "2026-12-10",
+              "open": 80.8,
+              "high": 83.8,
+              "low": 78.3,
+              "close": 83.6,
+              "volume": 372633
+            },
+            {
+              "date": "2026-12-11",
+              "open": 80.1,
+              "high": 87.9,
+              "low": 80.1,
+              "close": 87.4,
+              "volume": 334231
+            },
+            {
+              "date": "2026-12-14",
+              "open": 87.6,
+              "high": 92.0,
+              "low": 84.4,
+              "close": 85.9,
+              "volume": 314289
+            },
+            {
+              "date": "2026-12-15",
+              "open": 85.0,
+              "high": 86.8,
+              "low": 81.5,
+              "close": 84.9,
+              "volume": 233172
+            },
+            {
+              "date": "2026-12-16",
+              "open": 82.5,
+              "high": 82.5,
+              "low": 77.9,
+              "close": 80.1,
+              "volume": 462248
+            },
+            {
+              "date": "2026-12-17",
+              "open": 80.3,
+              "high": 81.9,
+              "low": 79.0,
+              "close": 79.4,
+              "volume": 150181
+            },
+            {
+              "date": "2026-12-18",
+              "open": 81.6,
+              "high": 82.0,
+              "low": 79.0,
+              "close": 81.9,
+              "volume": 128620
+            },
+            {
+              "date": "2026-12-21",
+              "open": 81.9,
+              "high": 82.7,
+              "low": 80.7,
+              "close": 81.8,
+              "volume": 79779
+            },
+            {
+              "date": "2026-12-22",
+              "open": 81.1,
+              "high": 85.0,
+              "low": 81.0,
+              "close": 83.1,
+              "volume": 99025
+            },
+            {
+              "date": "2026-12-23",
+              "open": 83.1,
+              "high": 83.7,
+              "low": 81.0,
+              "close": 81.6,
+              "volume": 96300
+            },
+            {
+              "date": "2026-12-24",
+              "open": 83.9,
+              "high": 86.2,
+              "low": 82.5,
+              "close": 85.0,
+              "volume": 154226
+            },
+            {
+              "date": "2026-12-28",
+              "open": 84.9,
+              "high": 86.0,
+              "low": 80.4,
+              "close": 85.0,
+              "volume": 161730
+            },
+            {
+              "date": "2026-12-29",
+              "open": 82.6,
+              "high": 93.4,
+              "low": 82.6,
+              "close": 93.4,
+              "volume": 142428
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 92.0,
+            "prior_20_avg_volume_shares": 334003.95,
+            "latest_volume_shares": 142428,
+            "volume_ratio": 0.43,
+            "price_breakout": true,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "6875",
@@ -30863,7 +33618,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 69,
-          "reason": "5日波幅 1.8% < 前期 8.4% < 更早 10.7%｜僅價格近似，缺量能確認"
+          "reason": "5日波幅 1.8% < 前期 8.4% < 更早 10.7%｜僅價格近似，缺量能確認",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 113.0,
+              "high": 121.0,
+              "low": 112.5,
+              "close": 119.0,
+              "volume": 125538
+            },
+            {
+              "date": "2026-12-01",
+              "open": 119.5,
+              "high": 129.5,
+              "low": 117.5,
+              "close": 129.5,
+              "volume": 209416
+            },
+            {
+              "date": "2026-12-02",
+              "open": 129.5,
+              "high": 130.5,
+              "low": 127.5,
+              "close": 130.0,
+              "volume": 82351
+            },
+            {
+              "date": "2026-12-03",
+              "open": 128.0,
+              "high": 133.0,
+              "low": 128.0,
+              "close": 132.5,
+              "volume": 89552
+            },
+            {
+              "date": "2026-12-04",
+              "open": 133.0,
+              "high": 133.0,
+              "low": 127.5,
+              "close": 129.0,
+              "volume": 45293
+            },
+            {
+              "date": "2026-12-07",
+              "open": 126.0,
+              "high": 129.5,
+              "low": 121.5,
+              "close": 126.0,
+              "volume": 83533
+            },
+            {
+              "date": "2026-12-08",
+              "open": 127.5,
+              "high": 138.5,
+              "low": 127.5,
+              "close": 138.5,
+              "volume": 1747238
+            },
+            {
+              "date": "2026-12-09",
+              "open": 139.5,
+              "high": 143.0,
+              "low": 137.0,
+              "close": 139.0,
+              "volume": 68912
+            },
+            {
+              "date": "2026-12-10",
+              "open": 137.5,
+              "high": 142.0,
+              "low": 137.5,
+              "close": 140.5,
+              "volume": 95621
+            },
+            {
+              "date": "2026-12-11",
+              "open": 138.0,
+              "high": 138.0,
+              "low": 132.0,
+              "close": 136.5,
+              "volume": 48778
+            },
+            {
+              "date": "2026-12-14",
+              "open": 136.5,
+              "high": 144.5,
+              "low": 133.5,
+              "close": 141.0,
+              "volume": 133088
+            },
+            {
+              "date": "2026-12-15",
+              "open": 138.5,
+              "high": 138.5,
+              "low": 127.0,
+              "close": 129.5,
+              "volume": 72071
+            },
+            {
+              "date": "2026-12-16",
+              "open": 132.0,
+              "high": 136.0,
+              "low": 128.5,
+              "close": 136.0,
+              "volume": 62766
+            },
+            {
+              "date": "2026-12-17",
+              "open": 137.5,
+              "high": 141.0,
+              "low": 135.5,
+              "close": 140.5,
+              "volume": 59259
+            },
+            {
+              "date": "2026-12-18",
+              "open": 141.0,
+              "high": 142.0,
+              "low": 138.0,
+              "close": 139.0,
+              "volume": 53931
+            },
+            {
+              "date": "2026-12-21",
+              "open": 140.0,
+              "high": 141.0,
+              "low": 136.5,
+              "close": 139.0,
+              "volume": 74568
+            },
+            {
+              "date": "2026-12-22",
+              "open": 138.5,
+              "high": 139.5,
+              "low": 137.0,
+              "close": 139.5,
+              "volume": 41515
+            },
+            {
+              "date": "2026-12-23",
+              "open": 138.5,
+              "high": 138.5,
+              "low": 135.5,
+              "close": 138.0,
+              "volume": 43934
+            },
+            {
+              "date": "2026-12-24",
+              "open": 138.0,
+              "high": 138.5,
+              "low": 136.0,
+              "close": 137.5,
+              "volume": 32479
+            },
+            {
+              "date": "2026-12-28",
+              "open": 137.5,
+              "high": 138.0,
+              "low": 137.0,
+              "close": 137.0,
+              "volume": 48889
+            },
+            {
+              "date": "2026-12-29",
+              "open": 136.5,
+              "high": 137.0,
+              "low": 132.0,
+              "close": 135.5,
+              "volume": 129857
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 144.5,
+            "prior_20_avg_volume_shares": 160936.6,
+            "latest_volume_shares": 129857,
+            "volume_ratio": 0.81,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         }
       ],
       "sector": [
@@ -30968,7 +33905,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 92,
-          "reason": "IC設計 熱度 99｜上漲比 100%｜收盤高於20日均價"
+          "reason": "IC設計 熱度 99｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 5330.0,
+              "high": 5595.0,
+              "low": 5230.0,
+              "close": 5595.0,
+              "volume": 1202351
+            },
+            {
+              "date": "2026-12-01",
+              "open": 5970.0,
+              "high": 6150.0,
+              "low": 5895.0,
+              "close": 6150.0,
+              "volume": 1098281
+            },
+            {
+              "date": "2026-12-02",
+              "open": 6565.0,
+              "high": 6765.0,
+              "low": 6125.0,
+              "close": 6380.0,
+              "volume": 4816599
+            },
+            {
+              "date": "2026-12-03",
+              "open": 6475.0,
+              "high": 6680.0,
+              "low": 6210.0,
+              "close": 6620.0,
+              "volume": 2697559
+            },
+            {
+              "date": "2026-12-04",
+              "open": 7020.0,
+              "high": 7225.0,
+              "low": 6650.0,
+              "close": 6730.0,
+              "volume": 3782640
+            },
+            {
+              "date": "2026-12-07",
+              "open": 6355.0,
+              "high": 6690.0,
+              "low": 6090.0,
+              "close": 6460.0,
+              "volume": 2744963
+            },
+            {
+              "date": "2026-12-08",
+              "open": 6375.0,
+              "high": 6680.0,
+              "low": 6155.0,
+              "close": 6390.0,
+              "volume": 2254957
+            },
+            {
+              "date": "2026-12-09",
+              "open": 6360.0,
+              "high": 6840.0,
+              "low": 6310.0,
+              "close": 6695.0,
+              "volume": 2836202
+            },
+            {
+              "date": "2026-12-10",
+              "open": 7190.0,
+              "high": 7200.0,
+              "low": 6475.0,
+              "close": 6570.0,
+              "volume": 2665324
+            },
+            {
+              "date": "2026-12-11",
+              "open": 5915.0,
+              "high": 5915.0,
+              "low": 5915.0,
+              "close": 5915.0,
+              "volume": 398183
+            },
+            {
+              "date": "2026-12-14",
+              "open": 5620.0,
+              "high": 6020.0,
+              "low": 5620.0,
+              "close": 5985.0,
+              "volume": 3200363
+            },
+            {
+              "date": "2026-12-15",
+              "open": 5780.0,
+              "high": 6325.0,
+              "low": 5780.0,
+              "close": 6005.0,
+              "volume": 2584422
+            },
+            {
+              "date": "2026-12-16",
+              "open": 6000.0,
+              "high": 6605.0,
+              "low": 5405.0,
+              "close": 6605.0,
+              "volume": 3657867
+            },
+            {
+              "date": "2026-12-17",
+              "open": 6795.0,
+              "high": 7245.0,
+              "low": 6785.0,
+              "close": 6895.0,
+              "volume": 3318567
+            },
+            {
+              "date": "2026-12-18",
+              "open": 7125.0,
+              "high": 7185.0,
+              "low": 6620.0,
+              "close": 6760.0,
+              "volume": 2827164
+            },
+            {
+              "date": "2026-12-21",
+              "open": 6985.0,
+              "high": 7105.0,
+              "low": 6730.0,
+              "close": 6800.0,
+              "volume": 2228821
+            },
+            {
+              "date": "2026-12-22",
+              "open": 6845.0,
+              "high": 7065.0,
+              "low": 6690.0,
+              "close": 6700.0,
+              "volume": 1950134
+            },
+            {
+              "date": "2026-12-23",
+              "open": 6700.0,
+              "high": 6700.0,
+              "low": 6030.0,
+              "close": 6030.0,
+              "volume": 2179281
+            },
+            {
+              "date": "2026-12-24",
+              "open": 6180.0,
+              "high": 6535.0,
+              "low": 6140.0,
+              "close": 6445.0,
+              "volume": 1712756
+            },
+            {
+              "date": "2026-12-28",
+              "open": 6390.0,
+              "high": 6485.0,
+              "low": 5905.0,
+              "close": 6025.0,
+              "volume": 1742683
+            },
+            {
+              "date": "2026-12-29",
+              "open": 6280.0,
+              "high": 6625.0,
+              "low": 6230.0,
+              "close": 6625.0,
+              "volume": 1485435
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 7245.0,
+            "prior_20_avg_volume_shares": 2494955.85,
+            "latest_volume_shares": 1485435,
+            "volume_ratio": 0.6,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "3105",
@@ -31174,7 +34293,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 92,
-          "reason": "矽晶圓/材料 熱度 100｜上漲比 100%｜收盤高於20日均價"
+          "reason": "矽晶圓/材料 熱度 100｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 189.5,
+              "high": 200.5,
+              "low": 187.5,
+              "close": 200.5,
+              "volume": 1512370
+            },
+            {
+              "date": "2026-12-01",
+              "open": 201.0,
+              "high": 220.5,
+              "low": 201.0,
+              "close": 215.0,
+              "volume": 1489554
+            },
+            {
+              "date": "2026-12-02",
+              "open": 228.0,
+              "high": 229.0,
+              "low": 217.5,
+              "close": 224.0,
+              "volume": 1186541
+            },
+            {
+              "date": "2026-12-03",
+              "open": 226.0,
+              "high": 226.0,
+              "low": 211.5,
+              "close": 223.0,
+              "volume": 10292471
+            },
+            {
+              "date": "2026-12-04",
+              "open": 226.0,
+              "high": 227.5,
+              "low": 203.0,
+              "close": 205.0,
+              "volume": 6550990
+            },
+            {
+              "date": "2026-12-07",
+              "open": 197.0,
+              "high": 197.0,
+              "low": 184.5,
+              "close": 184.5,
+              "volume": 2367741
+            },
+            {
+              "date": "2026-12-08",
+              "open": 178.0,
+              "high": 188.5,
+              "low": 174.0,
+              "close": 184.5,
+              "volume": 3524500
+            },
+            {
+              "date": "2026-12-09",
+              "open": 182.5,
+              "high": 187.0,
+              "low": 177.0,
+              "close": 181.5,
+              "volume": 2750935
+            },
+            {
+              "date": "2026-12-10",
+              "open": 188.5,
+              "high": 194.0,
+              "low": 186.0,
+              "close": 189.5,
+              "volume": 2792517
+            },
+            {
+              "date": "2026-12-11",
+              "open": 173.0,
+              "high": 176.0,
+              "low": 171.0,
+              "close": 171.0,
+              "volume": 1496055
+            },
+            {
+              "date": "2026-12-14",
+              "open": 174.0,
+              "high": 180.0,
+              "low": 164.0,
+              "close": 165.0,
+              "volume": 3156644
+            },
+            {
+              "date": "2026-12-15",
+              "open": 162.0,
+              "high": 168.0,
+              "low": 156.0,
+              "close": 163.5,
+              "volume": 3109479
+            },
+            {
+              "date": "2026-12-16",
+              "open": 162.0,
+              "high": 173.0,
+              "low": 148.5,
+              "close": 172.0,
+              "volume": 3314258
+            },
+            {
+              "date": "2026-12-17",
+              "open": 179.0,
+              "high": 189.0,
+              "low": 178.0,
+              "close": 189.0,
+              "volume": 2606200
+            },
+            {
+              "date": "2026-12-18",
+              "open": 198.0,
+              "high": 202.0,
+              "low": 182.5,
+              "close": 188.0,
+              "volume": 4682184
+            },
+            {
+              "date": "2026-12-21",
+              "open": 191.5,
+              "high": 204.0,
+              "low": 183.5,
+              "close": 202.0,
+              "volume": 3760318
+            },
+            {
+              "date": "2026-12-22",
+              "open": 197.5,
+              "high": 205.0,
+              "low": 191.5,
+              "close": 194.0,
+              "volume": 3863269
+            },
+            {
+              "date": "2026-12-23",
+              "open": 195.0,
+              "high": 197.5,
+              "low": 179.0,
+              "close": 181.0,
+              "volume": 2695581
+            },
+            {
+              "date": "2026-12-24",
+              "open": 185.5,
+              "high": 187.5,
+              "low": 178.5,
+              "close": 186.0,
+              "volume": 1668654
+            },
+            {
+              "date": "2026-12-28",
+              "open": 179.0,
+              "high": 192.0,
+              "low": 178.0,
+              "close": 184.0,
+              "volume": 2142163
+            },
+            {
+              "date": "2026-12-29",
+              "open": 190.0,
+              "high": 202.0,
+              "low": 190.0,
+              "close": 202.0,
+              "volume": 2033657
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 229.0,
+            "prior_20_avg_volume_shares": 3248121.2,
+            "latest_volume_shares": 2033657,
+            "volume_ratio": 0.63,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "5483",
@@ -31380,7 +34681,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 92,
-          "reason": "光通訊/CPO 熱度 100｜上漲比 100%｜收盤高於20日均價"
+          "reason": "光通訊/CPO 熱度 100｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 133.5,
+              "high": 143.5,
+              "low": 133.5,
+              "close": 142.0,
+              "volume": 5726310
+            },
+            {
+              "date": "2026-12-01",
+              "open": 145.0,
+              "high": 150.5,
+              "low": 145.0,
+              "close": 147.0,
+              "volume": 8090571
+            },
+            {
+              "date": "2026-12-02",
+              "open": 151.0,
+              "high": 153.0,
+              "low": 136.0,
+              "close": 137.0,
+              "volume": 4728412
+            },
+            {
+              "date": "2026-12-03",
+              "open": 138.5,
+              "high": 146.0,
+              "low": 138.0,
+              "close": 144.0,
+              "volume": 3380522
+            },
+            {
+              "date": "2026-12-04",
+              "open": 144.5,
+              "high": 149.0,
+              "low": 135.0,
+              "close": 136.5,
+              "volume": 5035706
+            },
+            {
+              "date": "2026-12-07",
+              "open": 134.5,
+              "high": 134.5,
+              "low": 123.0,
+              "close": 123.0,
+              "volume": 1977232
+            },
+            {
+              "date": "2026-12-08",
+              "open": 119.5,
+              "high": 129.0,
+              "low": 116.5,
+              "close": 127.5,
+              "volume": 2910977
+            },
+            {
+              "date": "2026-12-09",
+              "open": 125.0,
+              "high": 130.0,
+              "low": 123.0,
+              "close": 126.5,
+              "volume": 2206553
+            },
+            {
+              "date": "2026-12-10",
+              "open": 133.5,
+              "high": 138.0,
+              "low": 132.0,
+              "close": 133.0,
+              "volume": 3809529
+            },
+            {
+              "date": "2026-12-11",
+              "open": 126.5,
+              "high": 127.0,
+              "low": 120.0,
+              "close": 120.0,
+              "volume": 1953256
+            },
+            {
+              "date": "2026-12-14",
+              "open": 123.5,
+              "high": 125.5,
+              "low": 115.0,
+              "close": 116.0,
+              "volume": 2896434
+            },
+            {
+              "date": "2026-12-15",
+              "open": 114.0,
+              "high": 117.5,
+              "low": 109.0,
+              "close": 112.0,
+              "volume": 2597847
+            },
+            {
+              "date": "2026-12-16",
+              "open": 111.0,
+              "high": 121.5,
+              "low": 103.0,
+              "close": 120.0,
+              "volume": 3853131
+            },
+            {
+              "date": "2026-12-17",
+              "open": 126.0,
+              "high": 129.5,
+              "low": 124.5,
+              "close": 128.0,
+              "volume": 2887914
+            },
+            {
+              "date": "2026-12-18",
+              "open": 133.0,
+              "high": 134.5,
+              "low": 125.0,
+              "close": 126.5,
+              "volume": 4023091
+            },
+            {
+              "date": "2026-12-21",
+              "open": 132.5,
+              "high": 139.0,
+              "low": 129.5,
+              "close": 137.5,
+              "volume": 5048545
+            },
+            {
+              "date": "2026-12-22",
+              "open": 135.0,
+              "high": 142.0,
+              "low": 134.0,
+              "close": 137.0,
+              "volume": 4764475
+            },
+            {
+              "date": "2026-12-23",
+              "open": 135.0,
+              "high": 138.0,
+              "low": 128.5,
+              "close": 128.5,
+              "volume": 2710804
+            },
+            {
+              "date": "2026-12-24",
+              "open": 133.0,
+              "high": 133.5,
+              "low": 126.0,
+              "close": 127.5,
+              "volume": 1809195
+            },
+            {
+              "date": "2026-12-28",
+              "open": 125.5,
+              "high": 131.5,
+              "low": 121.5,
+              "close": 129.0,
+              "volume": 1940538
+            },
+            {
+              "date": "2026-12-29",
+              "open": 135.5,
+              "high": 141.5,
+              "low": 133.5,
+              "close": 141.5,
+              "volume": 6046214
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 153.0,
+            "prior_20_avg_volume_shares": 3617552.1,
+            "latest_volume_shares": 6046214,
+            "volume_ratio": 1.67,
+            "price_breakout": false,
+            "volume_expansion": true,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "6442",
@@ -31483,7 +34966,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 92,
-          "reason": "光通訊/CPO 熱度 100｜上漲比 100%｜收盤高於20日均價"
+          "reason": "光通訊/CPO 熱度 100｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 1000.0,
+              "high": 1040.0,
+              "low": 995.0,
+              "close": 1040.0,
+              "volume": 1948647
+            },
+            {
+              "date": "2026-12-01",
+              "open": 1130.0,
+              "high": 1140.0,
+              "low": 1085.0,
+              "close": 1140.0,
+              "volume": 2849615
+            },
+            {
+              "date": "2026-12-02",
+              "open": 1180.0,
+              "high": 1195.0,
+              "low": 1070.0,
+              "close": 1095.0,
+              "volume": 3803859
+            },
+            {
+              "date": "2026-12-03",
+              "open": 1105.0,
+              "high": 1200.0,
+              "low": 1095.0,
+              "close": 1200.0,
+              "volume": 2631302
+            },
+            {
+              "date": "2026-12-04",
+              "open": 1215.0,
+              "high": 1230.0,
+              "low": 1080.0,
+              "close": 1115.0,
+              "volume": 3435566
+            },
+            {
+              "date": "2026-12-07",
+              "open": 1050.0,
+              "high": 1055.0,
+              "low": 1005.0,
+              "close": 1005.0,
+              "volume": 1033177
+            },
+            {
+              "date": "2026-12-08",
+              "open": 961.0,
+              "high": 1020.0,
+              "low": 948.0,
+              "close": 990.0,
+              "volume": 2420312
+            },
+            {
+              "date": "2026-12-09",
+              "open": 981.0,
+              "high": 1015.0,
+              "low": 967.0,
+              "close": 1000.0,
+              "volume": 1858273
+            },
+            {
+              "date": "2026-12-10",
+              "open": 1045.0,
+              "high": 1070.0,
+              "low": 995.0,
+              "close": 997.0,
+              "volume": 2510653
+            },
+            {
+              "date": "2026-12-11",
+              "open": 915.0,
+              "high": 928.0,
+              "low": 898.0,
+              "close": 898.0,
+              "volume": 794990
+            },
+            {
+              "date": "2026-12-14",
+              "open": 903.0,
+              "high": 916.0,
+              "low": 864.0,
+              "close": 870.0,
+              "volume": 1428435
+            },
+            {
+              "date": "2026-12-15",
+              "open": 835.0,
+              "high": 871.0,
+              "low": 801.0,
+              "close": 826.0,
+              "volume": 1420433
+            },
+            {
+              "date": "2026-12-16",
+              "open": 809.0,
+              "high": 894.0,
+              "low": 744.0,
+              "close": 868.0,
+              "volume": 2361526
+            },
+            {
+              "date": "2026-12-17",
+              "open": 901.0,
+              "high": 954.0,
+              "low": 897.0,
+              "close": 954.0,
+              "volume": 2232980
+            },
+            {
+              "date": "2026-12-18",
+              "open": 995.0,
+              "high": 1010.0,
+              "low": 914.0,
+              "close": 942.0,
+              "volume": 3638291
+            },
+            {
+              "date": "2026-12-21",
+              "open": 978.0,
+              "high": 1030.0,
+              "low": 953.0,
+              "close": 1010.0,
+              "volume": 2397399
+            },
+            {
+              "date": "2026-12-22",
+              "open": 1000.0,
+              "high": 1050.0,
+              "low": 978.0,
+              "close": 987.0,
+              "volume": 2209544
+            },
+            {
+              "date": "2026-12-23",
+              "open": 988.0,
+              "high": 1005.0,
+              "low": 889.0,
+              "close": 889.0,
+              "volume": 1599693
+            },
+            {
+              "date": "2026-12-24",
+              "open": 909.0,
+              "high": 909.0,
+              "low": 862.0,
+              "close": 893.0,
+              "volume": 1465412
+            },
+            {
+              "date": "2026-12-28",
+              "open": 872.0,
+              "high": 932.0,
+              "low": 852.0,
+              "close": 924.0,
+              "volume": 1578464
+            },
+            {
+              "date": "2026-12-29",
+              "open": 929.0,
+              "high": 1010.0,
+              "low": 929.0,
+              "close": 995.0,
+              "volume": 2837841
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 1230.0,
+            "prior_20_avg_volume_shares": 2180928.55,
+            "latest_volume_shares": 2837841,
+            "volume_ratio": 1.3,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "4919",
@@ -31586,7 +35251,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 92,
-          "reason": "IC設計 熱度 99｜上漲比 100%｜收盤高於20日均價"
+          "reason": "IC設計 熱度 99｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 91.9,
+              "high": 93.2,
+              "low": 90.0,
+              "close": 92.1,
+              "volume": 3872276
+            },
+            {
+              "date": "2026-12-01",
+              "open": 92.8,
+              "high": 99.5,
+              "low": 92.6,
+              "close": 96.9,
+              "volume": 4567849
+            },
+            {
+              "date": "2026-12-02",
+              "open": 99.5,
+              "high": 101.0,
+              "low": 93.4,
+              "close": 94.6,
+              "volume": 3986024
+            },
+            {
+              "date": "2026-12-03",
+              "open": 95.1,
+              "high": 101.0,
+              "low": 94.6,
+              "close": 100.5,
+              "volume": 3231578
+            },
+            {
+              "date": "2026-12-04",
+              "open": 102.0,
+              "high": 110.5,
+              "low": 99.6,
+              "close": 107.5,
+              "volume": 13919958
+            },
+            {
+              "date": "2026-12-07",
+              "open": 105.0,
+              "high": 109.0,
+              "low": 97.3,
+              "close": 107.5,
+              "volume": 10518653
+            },
+            {
+              "date": "2026-12-08",
+              "open": 104.0,
+              "high": 107.0,
+              "low": 100.5,
+              "close": 103.0,
+              "volume": 11287080
+            },
+            {
+              "date": "2026-12-09",
+              "open": 103.0,
+              "high": 108.5,
+              "low": 99.8,
+              "close": 101.0,
+              "volume": 11130097
+            },
+            {
+              "date": "2026-12-10",
+              "open": 105.5,
+              "high": 107.0,
+              "low": 100.0,
+              "close": 100.0,
+              "volume": 6612927
+            },
+            {
+              "date": "2026-12-11",
+              "open": 93.3,
+              "high": 96.4,
+              "low": 92.4,
+              "close": 94.0,
+              "volume": 4114536
+            },
+            {
+              "date": "2026-12-14",
+              "open": 95.1,
+              "high": 101.0,
+              "low": 93.4,
+              "close": 96.0,
+              "volume": 6632925
+            },
+            {
+              "date": "2026-12-15",
+              "open": 95.8,
+              "high": 98.5,
+              "low": 92.2,
+              "close": 92.6,
+              "volume": 5350519
+            },
+            {
+              "date": "2026-12-16",
+              "open": 92.5,
+              "high": 101.5,
+              "low": 86.5,
+              "close": 101.5,
+              "volume": 8791557
+            },
+            {
+              "date": "2026-12-17",
+              "open": 106.0,
+              "high": 108.5,
+              "low": 102.5,
+              "close": 104.0,
+              "volume": 12820832
+            },
+            {
+              "date": "2026-12-18",
+              "open": 107.5,
+              "high": 108.5,
+              "low": 100.0,
+              "close": 102.5,
+              "volume": 7570370
+            },
+            {
+              "date": "2026-12-21",
+              "open": 105.0,
+              "high": 112.5,
+              "low": 105.0,
+              "close": 112.5,
+              "volume": 9454399
+            },
+            {
+              "date": "2026-12-22",
+              "open": 113.5,
+              "high": 123.5,
+              "low": 111.0,
+              "close": 123.5,
+              "volume": 26430376
+            },
+            {
+              "date": "2026-12-23",
+              "open": 125.0,
+              "high": 130.0,
+              "low": 116.0,
+              "close": 117.5,
+              "volume": 48829052
+            },
+            {
+              "date": "2026-12-24",
+              "open": 122.5,
+              "high": 125.5,
+              "low": 115.0,
+              "close": 121.5,
+              "volume": 26136882
+            },
+            {
+              "date": "2026-12-28",
+              "open": 118.0,
+              "high": 120.0,
+              "low": 109.5,
+              "close": 112.5,
+              "volume": 11628508
+            },
+            {
+              "date": "2026-12-29",
+              "open": 115.0,
+              "high": 122.0,
+              "low": 112.5,
+              "close": 120.5,
+              "volume": 11000489
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 130.0,
+            "prior_20_avg_volume_shares": 11844319.9,
+            "latest_volume_shares": 11000489,
+            "volume_ratio": 0.93,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "3324",
@@ -31792,7 +35639,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 91,
-          "reason": "AI伺服器/散熱 熱度 95｜上漲比 88%｜收盤高於20日均價"
+          "reason": "AI伺服器/散熱 熱度 95｜上漲比 88%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 7650.0,
+              "high": 7695.0,
+              "low": 7270.0,
+              "close": 7605.0,
+              "volume": 920447
+            },
+            {
+              "date": "2026-12-01",
+              "open": 7700.0,
+              "high": 8075.0,
+              "low": 7625.0,
+              "close": 7845.0,
+              "volume": 1045277
+            },
+            {
+              "date": "2026-12-02",
+              "open": 7955.0,
+              "high": 8075.0,
+              "low": 7120.0,
+              "close": 7165.0,
+              "volume": 845979
+            },
+            {
+              "date": "2026-12-03",
+              "open": 7245.0,
+              "high": 7830.0,
+              "low": 7005.0,
+              "close": 7690.0,
+              "volume": 513393
+            },
+            {
+              "date": "2026-12-04",
+              "open": 7860.0,
+              "high": 7860.0,
+              "low": 7200.0,
+              "close": 7210.0,
+              "volume": 527781
+            },
+            {
+              "date": "2026-12-07",
+              "open": 6875.0,
+              "high": 6955.0,
+              "low": 6500.0,
+              "close": 6555.0,
+              "volume": 558187
+            },
+            {
+              "date": "2026-12-08",
+              "open": 6210.0,
+              "high": 6600.0,
+              "low": 6210.0,
+              "close": 6545.0,
+              "volume": 379154
+            },
+            {
+              "date": "2026-12-09",
+              "open": 6350.0,
+              "high": 6535.0,
+              "low": 6235.0,
+              "close": 6390.0,
+              "volume": 397205
+            },
+            {
+              "date": "2026-12-10",
+              "open": 6660.0,
+              "high": 6825.0,
+              "low": 6340.0,
+              "close": 6525.0,
+              "volume": 379018
+            },
+            {
+              "date": "2026-12-11",
+              "open": 6100.0,
+              "high": 6100.0,
+              "low": 5875.0,
+              "close": 5875.0,
+              "volume": 241213
+            },
+            {
+              "date": "2026-12-14",
+              "open": 5870.0,
+              "high": 6175.0,
+              "low": 5770.0,
+              "close": 5830.0,
+              "volume": 774879
+            },
+            {
+              "date": "2026-12-15",
+              "open": 5605.0,
+              "high": 5875.0,
+              "low": 5360.0,
+              "close": 5540.0,
+              "volume": 726261
+            },
+            {
+              "date": "2026-12-16",
+              "open": 5555.0,
+              "high": 5650.0,
+              "low": 5135.0,
+              "close": 5650.0,
+              "volume": 802942
+            },
+            {
+              "date": "2026-12-17",
+              "open": 6135.0,
+              "high": 6215.0,
+              "low": 5960.0,
+              "close": 5990.0,
+              "volume": 563747
+            },
+            {
+              "date": "2026-12-18",
+              "open": 6345.0,
+              "high": 6345.0,
+              "low": 5800.0,
+              "close": 5860.0,
+              "volume": 760227
+            },
+            {
+              "date": "2026-12-21",
+              "open": 6035.0,
+              "high": 6035.0,
+              "low": 5665.0,
+              "close": 5850.0,
+              "volume": 546506
+            },
+            {
+              "date": "2026-12-22",
+              "open": 5860.0,
+              "high": 5860.0,
+              "low": 5425.0,
+              "close": 5470.0,
+              "volume": 571277
+            },
+            {
+              "date": "2026-12-23",
+              "open": 5390.0,
+              "high": 5520.0,
+              "low": 5195.0,
+              "close": 5220.0,
+              "volume": 726020
+            },
+            {
+              "date": "2026-12-24",
+              "open": 5400.0,
+              "high": 5620.0,
+              "low": 5350.0,
+              "close": 5525.0,
+              "volume": 323495
+            },
+            {
+              "date": "2026-12-28",
+              "open": 5605.0,
+              "high": 5975.0,
+              "low": 5460.0,
+              "close": 5870.0,
+              "volume": 624578
+            },
+            {
+              "date": "2026-12-29",
+              "open": 5905.0,
+              "high": 6455.0,
+              "low": 5905.0,
+              "close": 6455.0,
+              "volume": 311073
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 8075.0,
+            "prior_20_avg_volume_shares": 611379.3,
+            "latest_volume_shares": 311073,
+            "volume_ratio": 0.51,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "3653",
@@ -31895,7 +35924,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 89,
-          "reason": "AI伺服器/散熱 熱度 95｜上漲比 88%｜收盤高於20日均價"
+          "reason": "AI伺服器/散熱 熱度 95｜上漲比 88%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 5200.0,
+              "high": 5315.0,
+              "low": 4880.0,
+              "close": 5210.0,
+              "volume": 1157142
+            },
+            {
+              "date": "2026-12-01",
+              "open": 5620.0,
+              "high": 5620.0,
+              "low": 5100.0,
+              "close": 5305.0,
+              "volume": 3155683
+            },
+            {
+              "date": "2026-12-02",
+              "open": 5440.0,
+              "high": 5460.0,
+              "low": 4990.0,
+              "close": 5155.0,
+              "volume": 1983588
+            },
+            {
+              "date": "2026-12-03",
+              "open": 5180.0,
+              "high": 5425.0,
+              "low": 5155.0,
+              "close": 5415.0,
+              "volume": 306908
+            },
+            {
+              "date": "2026-12-04",
+              "open": 5660.0,
+              "high": 5660.0,
+              "low": 5100.0,
+              "close": 5100.0,
+              "volume": 555908
+            },
+            {
+              "date": "2026-12-07",
+              "open": 4890.0,
+              "high": 4890.0,
+              "low": 4590.0,
+              "close": 4590.0,
+              "volume": 540271
+            },
+            {
+              "date": "2026-12-08",
+              "open": 4315.0,
+              "high": 4900.0,
+              "low": 4250.0,
+              "close": 4880.0,
+              "volume": 711909
+            },
+            {
+              "date": "2026-12-09",
+              "open": 4640.0,
+              "high": 4820.0,
+              "low": 4465.0,
+              "close": 4640.0,
+              "volume": 476972
+            },
+            {
+              "date": "2026-12-10",
+              "open": 5100.0,
+              "high": 5100.0,
+              "low": 4890.0,
+              "close": 5100.0,
+              "volume": 1417050
+            },
+            {
+              "date": "2026-12-11",
+              "open": 4690.0,
+              "high": 4835.0,
+              "low": 4590.0,
+              "close": 4720.0,
+              "volume": 2447724
+            },
+            {
+              "date": "2026-12-14",
+              "open": 4925.0,
+              "high": 5190.0,
+              "low": 4805.0,
+              "close": 5025.0,
+              "volume": 2242973
+            },
+            {
+              "date": "2026-12-15",
+              "open": 4990.0,
+              "high": 5055.0,
+              "low": 4755.0,
+              "close": 4800.0,
+              "volume": 1517409
+            },
+            {
+              "date": "2026-12-16",
+              "open": 4745.0,
+              "high": 5160.0,
+              "low": 4340.0,
+              "close": 5005.0,
+              "volume": 2729827
+            },
+            {
+              "date": "2026-12-17",
+              "open": 5260.0,
+              "high": 5505.0,
+              "low": 5210.0,
+              "close": 5505.0,
+              "volume": 2028910
+            },
+            {
+              "date": "2026-12-18",
+              "open": 5700.0,
+              "high": 5700.0,
+              "low": 5225.0,
+              "close": 5425.0,
+              "volume": 2165884
+            },
+            {
+              "date": "2026-12-21",
+              "open": 5615.0,
+              "high": 5650.0,
+              "low": 5160.0,
+              "close": 5220.0,
+              "volume": 1544988
+            },
+            {
+              "date": "2026-12-22",
+              "open": 5190.0,
+              "high": 5210.0,
+              "low": 4840.0,
+              "close": 4945.0,
+              "volume": 899381
+            },
+            {
+              "date": "2026-12-23",
+              "open": 4825.0,
+              "high": 4865.0,
+              "low": 4470.0,
+              "close": 4480.0,
+              "volume": 1261133
+            },
+            {
+              "date": "2026-12-24",
+              "open": 4580.0,
+              "high": 4925.0,
+              "low": 4550.0,
+              "close": 4925.0,
+              "volume": 847293
+            },
+            {
+              "date": "2026-12-28",
+              "open": 4890.0,
+              "high": 5295.0,
+              "low": 4770.0,
+              "close": 5120.0,
+              "volume": 1840073
+            },
+            {
+              "date": "2026-12-29",
+              "open": 5200.0,
+              "high": 5575.0,
+              "low": 5155.0,
+              "close": 5515.0,
+              "volume": 1452942
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 5700.0,
+            "prior_20_avg_volume_shares": 1491551.3,
+            "latest_volume_shares": 1452942,
+            "volume_ratio": 0.97,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "3034",
@@ -31998,7 +36209,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 88,
-          "reason": "IC設計 熱度 99｜上漲比 100%｜收盤高於20日均價"
+          "reason": "IC設計 熱度 99｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 453.0,
+              "high": 456.5,
+              "low": 437.5,
+              "close": 456.5,
+              "volume": 6299452
+            },
+            {
+              "date": "2026-12-01",
+              "open": 454.5,
+              "high": 464.0,
+              "low": 446.5,
+              "close": 450.0,
+              "volume": 5057476
+            },
+            {
+              "date": "2026-12-02",
+              "open": 458.0,
+              "high": 462.0,
+              "low": 446.0,
+              "close": 454.5,
+              "volume": 3274996
+            },
+            {
+              "date": "2026-12-03",
+              "open": 449.5,
+              "high": 458.5,
+              "low": 449.5,
+              "close": 456.0,
+              "volume": 1717041
+            },
+            {
+              "date": "2026-12-04",
+              "open": 456.0,
+              "high": 462.0,
+              "low": 446.0,
+              "close": 449.0,
+              "volume": 1991282
+            },
+            {
+              "date": "2026-12-07",
+              "open": 450.0,
+              "high": 450.0,
+              "low": 428.5,
+              "close": 438.5,
+              "volume": 1804222
+            },
+            {
+              "date": "2026-12-08",
+              "open": 438.0,
+              "high": 455.0,
+              "low": 435.0,
+              "close": 450.5,
+              "volume": 1752822
+            },
+            {
+              "date": "2026-12-09",
+              "open": 444.5,
+              "high": 451.5,
+              "low": 436.5,
+              "close": 439.0,
+              "volume": 1383233
+            },
+            {
+              "date": "2026-12-10",
+              "open": 446.0,
+              "high": 447.0,
+              "low": 436.5,
+              "close": 444.0,
+              "volume": 1169291
+            },
+            {
+              "date": "2026-12-11",
+              "open": 432.5,
+              "high": 439.0,
+              "low": 423.0,
+              "close": 429.5,
+              "volume": 1674702
+            },
+            {
+              "date": "2026-12-14",
+              "open": 437.5,
+              "high": 444.0,
+              "low": 429.5,
+              "close": 438.5,
+              "volume": 1655763
+            },
+            {
+              "date": "2026-12-15",
+              "open": 430.0,
+              "high": 436.0,
+              "low": 423.5,
+              "close": 427.0,
+              "volume": 1492688
+            },
+            {
+              "date": "2026-12-16",
+              "open": 424.0,
+              "high": 436.0,
+              "low": 415.5,
+              "close": 429.0,
+              "volume": 3376125
+            },
+            {
+              "date": "2026-12-17",
+              "open": 437.0,
+              "high": 444.0,
+              "low": 433.5,
+              "close": 433.5,
+              "volume": 2161722
+            },
+            {
+              "date": "2026-12-18",
+              "open": 440.0,
+              "high": 449.0,
+              "low": 437.0,
+              "close": 439.0,
+              "volume": 3073467
+            },
+            {
+              "date": "2026-12-21",
+              "open": 447.0,
+              "high": 457.5,
+              "low": 443.0,
+              "close": 448.0,
+              "volume": 2365485
+            },
+            {
+              "date": "2026-12-22",
+              "open": 449.5,
+              "high": 462.0,
+              "low": 445.0,
+              "close": 445.0,
+              "volume": 2187706
+            },
+            {
+              "date": "2026-12-23",
+              "open": 445.5,
+              "high": 448.5,
+              "low": 437.0,
+              "close": 438.5,
+              "volume": 1508404
+            },
+            {
+              "date": "2026-12-24",
+              "open": 441.5,
+              "high": 444.0,
+              "low": 436.0,
+              "close": 437.0,
+              "volume": 1711289
+            },
+            {
+              "date": "2026-12-28",
+              "open": 437.0,
+              "high": 441.0,
+              "low": 430.0,
+              "close": 433.0,
+              "volume": 1059353
+            },
+            {
+              "date": "2026-12-29",
+              "open": 438.0,
+              "high": 452.0,
+              "low": 430.5,
+              "close": 448.0,
+              "volume": 1457493
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 464.0,
+            "prior_20_avg_volume_shares": 2335825.95,
+            "latest_volume_shares": 1457493,
+            "volume_ratio": 0.62,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         },
         {
           "code": "3090",
@@ -32101,7 +36494,189 @@
             "basis": "前20筆官方收盤價；非日內高低點、委託進場價或停損價"
           },
           "score": 87,
-          "reason": "被動元件 熱度 100｜上漲比 100%｜收盤高於20日均價"
+          "reason": "被動元件 熱度 100｜上漲比 100%｜收盤高於20日均價",
+          "ohlcv": [
+            {
+              "date": "2026-11-30",
+              "open": 111.5,
+              "high": 117.0,
+              "low": 111.5,
+              "close": 116.5,
+              "volume": 2288044
+            },
+            {
+              "date": "2026-12-01",
+              "open": 116.5,
+              "high": 124.5,
+              "low": 116.5,
+              "close": 120.5,
+              "volume": 3759027
+            },
+            {
+              "date": "2026-12-02",
+              "open": 125.0,
+              "high": 125.5,
+              "low": 115.0,
+              "close": 116.0,
+              "volume": 2391560
+            },
+            {
+              "date": "2026-12-03",
+              "open": 118.5,
+              "high": 124.0,
+              "low": 118.0,
+              "close": 124.0,
+              "volume": 2726606
+            },
+            {
+              "date": "2026-12-04",
+              "open": 126.0,
+              "high": 127.0,
+              "low": 118.0,
+              "close": 118.5,
+              "volume": 1958918
+            },
+            {
+              "date": "2026-12-07",
+              "open": 119.0,
+              "high": 123.0,
+              "low": 110.5,
+              "close": 115.0,
+              "volume": 4458873
+            },
+            {
+              "date": "2026-12-08",
+              "open": 114.5,
+              "high": 121.0,
+              "low": 112.0,
+              "close": 118.0,
+              "volume": 2424417
+            },
+            {
+              "date": "2026-12-09",
+              "open": 118.0,
+              "high": 121.0,
+              "low": 112.5,
+              "close": 114.5,
+              "volume": 3494812
+            },
+            {
+              "date": "2026-12-10",
+              "open": 120.5,
+              "high": 121.0,
+              "low": 117.0,
+              "close": 117.5,
+              "volume": 2603234
+            },
+            {
+              "date": "2026-12-11",
+              "open": 111.5,
+              "high": 111.5,
+              "low": 108.5,
+              "close": 110.0,
+              "volume": 1775345
+            },
+            {
+              "date": "2026-12-14",
+              "open": 113.0,
+              "high": 113.5,
+              "low": 104.0,
+              "close": 104.5,
+              "volume": 2606955
+            },
+            {
+              "date": "2026-12-15",
+              "open": 104.0,
+              "high": 106.5,
+              "low": 100.0,
+              "close": 105.0,
+              "volume": 2163106
+            },
+            {
+              "date": "2026-12-16",
+              "open": 103.0,
+              "high": 110.0,
+              "low": 96.6,
+              "close": 109.5,
+              "volume": 2665926
+            },
+            {
+              "date": "2026-12-17",
+              "open": 113.0,
+              "high": 118.0,
+              "low": 112.5,
+              "close": 117.0,
+              "volume": 2282890
+            },
+            {
+              "date": "2026-12-18",
+              "open": 120.0,
+              "high": 121.0,
+              "low": 113.5,
+              "close": 115.0,
+              "volume": 1843115
+            },
+            {
+              "date": "2026-12-21",
+              "open": 118.0,
+              "high": 121.5,
+              "low": 115.0,
+              "close": 120.0,
+              "volume": 2044033
+            },
+            {
+              "date": "2026-12-22",
+              "open": 118.0,
+              "high": 121.5,
+              "low": 117.0,
+              "close": 119.0,
+              "volume": 1685488
+            },
+            {
+              "date": "2026-12-23",
+              "open": 118.0,
+              "high": 119.0,
+              "low": 112.5,
+              "close": 113.0,
+              "volume": 1245936
+            },
+            {
+              "date": "2026-12-24",
+              "open": 116.5,
+              "high": 118.0,
+              "low": 112.5,
+              "close": 118.0,
+              "volume": 1561655
+            },
+            {
+              "date": "2026-12-28",
+              "open": 116.0,
+              "high": 123.5,
+              "low": 114.5,
+              "close": 120.5,
+              "volume": 2785278
+            },
+            {
+              "date": "2026-12-29",
+              "open": 124.0,
+              "high": 126.5,
+              "low": 122.0,
+              "close": 122.0,
+              "volume": 2620906
+            }
+          ],
+          "volume_price_observation": {
+            "basis": "20筆官方原始日K線；未還原除權息；非買賣建議",
+            "prior_20_high": 127.0,
+            "prior_20_avg_volume_shares": 2438260.9,
+            "latest_volume_shares": 2620906,
+            "volume_ratio": 1.07,
+            "price_breakout": false,
+            "volume_expansion": false,
+            "confirmed_price_volume_breakout": false
+          },
+          "ohlcv_source_verified": true,
+          "ohlcv_adjusted_for_corporate_actions": false
         }
       ]
     },
