@@ -4,7 +4,7 @@
   "updated_at": "2026-12-31 23:47",
   "data_date": "2026-12-31",
   "source_data_date": "2026-12-31",
-  "summary": "今日休市（週末例假日）；保留 2026-12-31 歷史收盤，暫停新選股及交易訊號。",
+  "summary": "今日休市：週末例假日；保留 2026-12-31 歷史名單，暫停新選股及交易訊號。",
   "risk": {
     "level": "green",
     "label": "正常",
@@ -36,7 +36,7 @@
   "market": {
     "status": "震盪",
     "mode": "最近收盤",
-    "last_checked_at": "2027-01-01 19:46",
+    "last_checked_at": "2027-01-02 00:23",
     "index": {
       "change_pct": -0.62,
       "data_date": "2026-12-31",
@@ -46,7 +46,7 @@
     },
     "live_count": 0,
     "close_count": 1950,
-    "live_coverage_pct": 0,
+    "live_coverage_pct": 0.0,
     "live_valid": false,
     "stale": true,
     "historical_readonly": true,
@@ -55,13 +55,13 @@
       "attempted": false,
       "market_open": false,
       "quote_refresh_window": false,
-      "updater_time_taipei": "2027-01-01 19:46",
+      "updater_time_taipei": "2027-01-02 00:23",
       "valid_trades": 0,
       "mis_stats": {},
       "required_trades": 500,
       "required_coverage_pct": 35,
       "errors": [],
-      "reason": "TWSE／TPEx 當日官方收盤尚未完成交叉驗證",
+      "reason": "官方休市，不更新即時行情",
       "official_close_refresh": {
         "failures": [
           {
@@ -77,13 +77,19 @@
       "count": 1950,
       "universe_count": 1950
     },
-    "brief": "今日休市（週末例假日）｜最近有效收盤 2026-12-31｜歷史參考，暫停新訊號",
+    "brief": "今日休市（週末例假日）｜最近有效收盤 2026-12-31｜歷史候選僅供研究，不是今日選股",
     "market_data_as_of": "2026-12-31",
     "session_status": "休市",
     "no_new_picks": true,
-    "partial_live": null,
+    "partial_live": {
+      "asof": "2027-01-02 00:23",
+      "verified_count": 0,
+      "coverage_pct": 0.0,
+      "complete": false,
+      "quotes": []
+    },
     "candidate_readiness": "research_only",
-    "status_updated_at": "2027-01-02 00:22",
+    "status_updated_at": "2027-01-02 00:23",
     "session_reason": "週末例假日",
     "next_expected_session": "2027-01-04"
   },
